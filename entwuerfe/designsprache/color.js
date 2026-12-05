@@ -154,14 +154,32 @@
     const text = minContrast(s[8].hex, grounds) >= TARGET.text ? s[8] : s[10];
     const indicator = minContrast(s[8].hex, grounds) >= TARGET.graphic ? s[8] : darkenTo(seed, TARGET.graphic, grounds);
     const nearNegative = deltaE(seed, NEGATIVE) < 0.08 || (seed.h >= 15 && seed.h <= 40 && seed.c > 0.1);
+    /* Farbstufen (--cs-v-accent): getönte Flächen accent-3/accent-2 mit Text ≥4.5, kräftiges Label accent-12,
+       Fokusring accent-9 nur bei ≥3:1 gegen die Gründe */
+    const tint = darkenTo({ l: s[10].l, c: s[10].c, h: s[10].h }, TARGET.dataText, [s[2].hex, s[1].hex, ...grounds]);
+    const strong = minContrast(s[11].hex, [s[2].hex, ...grounds]) >= TARGET.text ? s[11] : darkenTo(s[11], TARGET.text, [s[2].hex, ...grounds]);
+    const focusAccent = minContrast(s[8].hex, grounds) >= TARGET.graphic ? s[8].hex : null;
+    /* Liegt der Akzent nah am Negativ-Rot, wird das Negativ-Rot der App kühler und dunkler (Abstand ΔE ≥ 0.09 zum Akzenttext) */
+    let negative = NEGATIVE;
+    if (nearNegative) {
+      const n0 = parse(NEGATIVE);
+      search: for (let dh = 0; dh <= 40; dh += 2) for (let l = n0.l; l >= 0.4; l -= 0.01) {
+        const o = clamp({ l, c: n0.c, h: (n0.h - dh + 360) % 360 }), hx = hex(o);
+        if (minContrast(hx, grounds) >= TARGET.dataText && deltaE(hx, text.hex) >= 0.091 && deltaE(hx, tint.hex) >= 0.091) { negative = hx; break search; }
+      }
+    }
     return {
       seed, steps: s,
       bgAccent: solid.hex, bgAccentHover: hover.hex, textOnAccent: on,
       textAccent: text.hex, indicator: indicator.hex, border: indicator.hex,
       soft: s[2].hex, focusRing: text.hex, nearNegative,
+      tintText: tint.hex, strongText: strong.hex, focusAccent, negative,
       checks: {
         text: minContrast(text.hex, grounds), onAccent: contrast(on, solid.hex),
         indicator: minContrast(indicator.hex, grounds), focus: minContrast(text.hex, grounds),
+        tint: Math.min(contrast(tint.hex, s[2].hex), contrast(tint.hex, s[1].hex)), strong: minContrast(strong.hex, [s[2].hex, ...grounds]),
+        focusAccent: focusAccent ? minContrast(focusAccent, grounds) : null, negative: minContrast(negative, grounds),
+        negativeGap: deltaE(negative, text.hex),
       },
     };
   }
@@ -223,6 +241,13 @@
       `--cs-color-text-link: ${r.nearNegative ? 'var(--cs-color-text-default)' : r.textAccent};`,
       `--cs-accent-near-negative: ${r.nearNegative ? 1 : 0};`,
       ...r.steps.map((s, i) => `--cs-accent-${i + 1}: ${s.hex};`),
+      /* Farbstufen ausgewogen und kräftig (components.css, Block „Farbstufen“) */
+      `--cs-color-link-accent: ${r.textAccent};`,
+      `--cs-color-bg-accent-wash: ${r.steps[1].hex};`,
+      `--cs-color-text-accent-tint: ${r.tintText};`,
+      `--cs-color-text-accent-strong: ${r.strongText};`,
+      `--cs-color-focus-accent: ${r.focusAccent || 'var(--cs-neutral-text-1)'};`,
+      `--cs-color-negative-app: ${r.negative};`,
     ];
     dataPalette(app.seed, ground).forEach((d) => {
       if (d.swapped) lines.push(`--cs-color-data-${d.id}: ${d.graphic};`, `--cs-color-data-${d.id}-text: ${d.text};`, `--cs-color-data-${d.id}-on: ${d.on};`);
@@ -265,7 +290,7 @@
     } else if (args[0] === 'roles') {
       const t = themes[0];
       const r = roles(args[1], t.ground);
-      console.log(JSON.stringify({ seed: oklchString(r.seed), steps: r.steps.map((x) => x.hex), bgAccent: r.bgAccent, textOnAccent: r.textOnAccent, textAccent: r.textAccent, indicator: r.indicator, nearNegative: r.nearNegative, checks: r.checks }, null, 2));
+      console.log(JSON.stringify({ seed: oklchString(r.seed), steps: r.steps.map((x) => x.hex), bgAccent: r.bgAccent, textOnAccent: r.textOnAccent, textAccent: r.textAccent, indicator: r.indicator, nearNegative: r.nearNegative, tintText: r.tintText, strongText: r.strongText, focusAccent: r.focusAccent, negative: r.negative, checks: r.checks }, null, 2));
     } else {
       console.log('node color.js build | accent <app> | roles "<seed>"');
     }

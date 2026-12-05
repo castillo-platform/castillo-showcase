@@ -226,3 +226,11 @@
 @layer cs.tokens {
   @media (min-resolution: 3dppx) and (not (prefers-contrast: more)) { :root, [data-cs-theme]:not(.cs-app--contrast) { --cs-border-width-hairline: 0.333px; } }
 }
+
+/* Farbstufe (Variante wie --cs-v-list usw., aber zur Laufzeit wählbar): zurueckhaltend | ausgewogen | kraeftig.
+   Gesetzt am Wurzelelement über data-cs-farbe (?farbe=…); Standard ausgewogen. Die Ausprägung steht in components.css, Block „Farbstufen“. */
+@layer cs.tokens {
+  :root { --cs-v-accent: ausgewogen; }
+  :root[data-cs-farbe="zurueckhaltend"] { --cs-v-accent: zurueckhaltend; }
+  :root[data-cs-farbe="kraeftig"] { --cs-v-accent: kraeftig; }
+}

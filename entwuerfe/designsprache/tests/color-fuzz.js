@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Fuzz-Test für color.js: Seed-Raster × alle Theme-Gründe.
-   Prüft Kontrast-Rollen, Monotonie der Stufen 10–12, Parser (hex/rgb/oklch gleichwertig, Unsinn wirft),
+   Prüft Kontrast-Rollen (auch Farbstufen: getönte Flächen, accent-12, Fokus accent-9, Negativ-Rot der App), Monotonie der Stufen 10–12, Parser (hex/rgb/oklch gleichwertig, Unsinn wirft),
    Datenfarben (Grafik ≥3:1, Text ≥4.5:1, Ersatz bei Akzent-Nähe) und Farbfehlsichtigkeit (CVD).
    Aufruf: node tests/color-fuzz.js   (Exit 1 bei einem Fund) */
 'use strict';
@@ -36,6 +36,13 @@ for (let l = 0.3; l <= 0.9001; l += 0.05)
         if (!(L[9] > L[10] && L[10] > L[11])) fail(`${tag}: Stufen 10–12 nicht streng monoton (${L.slice(9).map((x) => x.toFixed(3)).join(' > ')})`);
         for (let i = 1; i < 8; i++) if (!(L[i - 1] > L[i])) fail(`${tag}: Stufen 1–8 nicht monoton bei ${i + 1}`);
         if (r.steps.some((s) => !/^#[0-9a-f]{6}$/.test(s.hex))) fail(`${tag}: ungültiges Hex`);
+        /* Farbstufen ausgewogen/kräftig: Text auf accent-3/accent-2 ≥4.5, Label accent-12 ≥5, Fokus accent-9 nur bei ≥3,
+           Negativ-Rot der App ≥4.5 und mit Abstand zum Akzenttext, wenn der Akzent nah am Rot liegt */
+        if (r.checks.tint < C.TARGET.dataText - 1e-6) fail(`${tag}: Text auf getönter Fläche ${r.checks.tint.toFixed(2)} < 4.5`);
+        if (r.checks.strong < C.TARGET.text - 1e-6) fail(`${tag}: kräftiges Label ${r.checks.strong.toFixed(2)} < 5.0`);
+        if (r.focusAccent && r.checks.focusAccent < 3 - 1e-6) fail(`${tag}: Fokus accent-9 ${r.checks.focusAccent.toFixed(2)} < 3.0`);
+        if (r.checks.negative < C.TARGET.dataText - 1e-6) fail(`${tag}: Negativ-Rot ${r.checks.negative.toFixed(2)} < 4.5`);
+        if (r.nearNegative && r.checks.negativeGap < 0.09 - 1e-6) fail(`${tag}: Negativ-Rot zu nah am Akzenttext (ΔE ${r.checks.negativeGap.toFixed(3)})`);
         const hoverOk = C.contrast(r.textOnAccent, r.bgAccentHover) >= C.TARGET.onAccent - 1e-6;
         if (!hoverOk) fail(`${tag}: Hover-Fläche unter 4.5`);
       }

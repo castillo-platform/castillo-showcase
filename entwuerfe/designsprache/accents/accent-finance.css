@@ -22,6 +22,12 @@
   --cs-accent-10: #1043a8;
   --cs-accent-11: #063a9e;
   --cs-accent-12: #0a2353;
+  --cs-color-link-accent: #1f53b8;
+  --cs-color-bg-accent-wash: #f1f6ff;
+  --cs-color-text-accent-tint: #063a9e;
+  --cs-color-text-accent-strong: #0a2353;
+  --cs-color-focus-accent: #1f53b8;
+  --cs-color-negative-app: #c8102e;
 }
 [data-cs-theme="warm"][data-cs-app="finance"] {
   --cs-color-bg-accent: #1f53b8;
@@ -45,6 +51,12 @@
   --cs-accent-10: #1043a8;
   --cs-accent-11: #063a9e;
   --cs-accent-12: #0a2353;
+  --cs-color-link-accent: #1f53b8;
+  --cs-color-bg-accent-wash: #f1f6ff;
+  --cs-color-text-accent-tint: #063a9e;
+  --cs-color-text-accent-strong: #0a2353;
+  --cs-color-focus-accent: #1f53b8;
+  --cs-color-negative-app: #c8102e;
 }
 [data-cs-theme="praezise"][data-cs-app="finance"] {
   --cs-color-bg-accent: #1f53b8;
@@ -68,5 +80,11 @@
   --cs-accent-10: #1043a8;
   --cs-accent-11: #063a9e;
   --cs-accent-12: #0a2353;
+  --cs-color-link-accent: #1f53b8;
+  --cs-color-bg-accent-wash: #f1f6ff;
+  --cs-color-text-accent-tint: #063a9e;
+  --cs-color-text-accent-strong: #0a2353;
+  --cs-color-focus-accent: #1f53b8;
+  --cs-color-negative-app: #c8102e;
 }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-/* Screenshots Runde 5 für die Durchsicht: node tests/shots.js <zielordner>
+/* Screenshots Runde 6 für die Durchsicht: node tests/shots.js <zielordner>
    Prototypen a/, b/, c/ je App und Sicht, Zustände (Wischen, Stempel, Sheets, Kalender), 402/440 mit Display-Ecken,
-   niiku-Marke, Querformat mit Kamera-Insel, Desktop, WebKit, Vergleichsseite und je Sicht ein Vergleichsbogen 3×3 (Zeilen Richtungen, Spalten Apps). */
+   Farbstufen (zurückhaltend, ausgewogen, kräftig), niiku-Marke, Querformat mit Kamera-Insel, Desktop, WebKit, Vergleichsseite und je Sicht ein Vergleichsbogen 3×3 (Zeilen Richtungen, Spalten Apps). */
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -51,18 +51,36 @@ const CORNERS = `:root{--cs-frame-top:62px;--cs-frame-bottom:34px}
   const errs = [];
   const watch = (pg) => { pg.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
   let p;
-  const shot = async (name, url, fn, opts = {}) => {
-    await p.goto('about:blank'); await p.goto(BASE + url); await wait(p, url.includes('open=more') ? 900 : 400);
-    if (opts.corners) { await p.addStyleTag({ content: CORNERS }); await p.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div id="shotCorners"></div>')); await wait(p, 150); }
-    if (fn) await fn(p);
-    await p.screenshot({ path: path.join(OUT, name + '.png'), fullPage: !!opts.full });
+  /* Parallel: shot() sammelt Aufträge mit ihrem Gerät (CUR); runJobs() arbeitet sie mit JOBS Seiten gleichzeitig ab,
+     je Arbeiter und Gerät ein eigener Browser-Kontext. */
+  const JOBS = Math.max(1, Number((process.argv.find((a) => a.startsWith('--jobs=')) || '').slice(7)) || Math.min(12, Math.floor(require('os').cpus().length / 2)));
+  const engines = {};
+  const engine = (t) => (engines[t] ||= pw[t].launch());
+  let CUR = null; const jobs = [];
+  const shot = (name, url, fn, opts = {}) => { jobs.push({ dev: CUR, name, url, fn, opts }); };
+  const runJobs = async () => {
+    const list = jobs.splice(0); let next = 0;
+    const worker = async () => {
+      const pages = new Map();
+      while (next < list.length) {
+        const j = list[next++];
+        const key = j.dev.type + JSON.stringify(j.dev.opts);
+        if (!pages.has(key)) { const c = await (await engine(j.dev.type)).newContext(j.dev.opts); const pg = await c.newPage(); watch(pg); pages.set(key, pg); }
+        const q = pages.get(key);
+        await q.goto('about:blank'); await q.goto(BASE + j.url); await wait(q, j.url.includes('open=more') ? 900 : 400);
+        if (j.opts.corners) { await q.addStyleTag({ content: CORNERS }); await q.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div id="shotCorners"></div>')); await wait(q, 150); }
+        if (j.fn) await j.fn(q);
+        await q.screenshot({ path: path.join(OUT, j.name + '.png'), fullPage: !!j.opts.full });
+      }
+      for (const q of pages.values()) await q.context().close();
+    };
+    await Promise.all(Array.from({ length: Math.min(JOBS, list.length) }, worker));
   };
   const proto = (d, app, route, q = '') => `${d}/index.html${q}#${app}/${route}`;
   const pos = async (q, fk) => q.evaluate((k) => { const e = document.querySelector(`.cs-page.is-top [data-fk="${k}"]`).getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2 }; }, fk);
 
-  const b = await pw.chromium.launch();
-  const phoneCtx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  p = await phoneCtx.newPage(); watch(p);
+  const b = await engine('chromium');
+  CUR = { type: 'chromium', opts: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
   /* Grundsichten für die Bögen und je App */
   for (const d of Object.keys(DIRS)) for (const app of Object.keys(APPS)) {
     for (const [k, v] of Object.entries(SHEETS)) await shot(`${d}-${app}-${k}`, proto(d, app, v.route[app], v.more ? '?open=more' : ''));
@@ -85,6 +103,10 @@ const CORNERS = `:root{--cs-frame-top:62px;--cs-frame-bottom:34px}
   await shot('a-paper-sheet-ganz', proto('a', 'paper', 'home', '?open=more'), async (q) => { await q.evaluate(() => { const L = document.querySelector('.cs-sheet-layer[data-kind="more"]'); L.scrollTo({ top: L.scrollHeight }); }); await wait(q, 700); });
   await shot('c-finance-grosser-titel-eingeklappt', proto('c', 'finance', 'list'), async (q) => { await q.evaluate(() => scrollTo(0, 300)); await wait(q, 300); });
   await shot('a-paper-liste-gescrollt', proto('a', 'paper', 'list'), async (q) => { await q.evaluate(() => scrollTo(0, 400)); await wait(q, 300); });
+  /* Runde 6: Farbstufen je App; Richtung A in allen Bogen-Sichten, B und C mit Start */
+  const FARBEN = { zurueckhaltend: 'zurückhaltend', ausgewogen: 'ausgewogen', kraeftig: 'kräftig' };
+  for (const f of Object.keys(FARBEN)) for (const d of Object.keys(DIRS)) for (const app of Object.keys(APPS))
+    for (const [k, v] of Object.entries(SHEETS)) if (d === 'a' || k === 'start') await shot(`farbe-${f}-${d}-${app}-${k}`, proto(d, app, v.route[app], `?farbe=${f}${v.more ? '&open=more' : ''}`));
   /* Runde 5: Marke niiku, Löschen abgesetzt, Omni nach Löschen */
   for (const d of Object.keys(DIRS)) await shot(`niiku-${d}-paper-home`, proto(d, 'paper', 'home', '?brand=niiku'));
   await shot('niiku-a-paper-sheet', proto('a', 'paper', 'home', '?brand=niiku&open=more'));
@@ -92,39 +114,31 @@ const CORNERS = `:root{--cs-frame-top:62px;--cs-frame-bottom:34px}
   await shot('a-omni-nach-loeschen', proto('a', 'omni', 'tasks'), async (q) => { await q.click('.cs-page.is-top [data-fk="task:t7"]', { button: 'right' }); await wait(q, 400); await q.keyboard.press('End'); await q.keyboard.press('Enter'); await wait(q, 900); });
   /* Entwurf mit Vollbild-Knopf */
   await shot('kit-entwurf-vollbild-knopf', 'kit/index.html#a/paper/app/phone/home/doc:p2');
-  await phoneCtx.close();
 
   /* Display-Ecken: 402×874 und 440×956 mit Maske */
   for (const [w, h] of [[402, 874], [440, 956]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    p = await ctx.newPage(); watch(p);
+    CUR = { type: 'chromium', opts: { viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
     for (const d of Object.keys(DIRS)) {
       await shot(`ecken-${w}-${d}-paper-home`, proto(d, 'paper', 'home'), null, { corners: true });
       await shot(`ecken-${w}-${d}-finance-vorschlag`, proto(d, 'finance', 'home/suggest:finance'), null, { corners: true });
       await shot(`ecken-${w}-${d}-omni-sheet`, proto(d, 'omni', 'home', '?open=more'), null, { corners: true });
     }
     await shot(`ecken-${w}-a-toast`, proto('a', 'omni', 'tasks'), async (q) => { const r = await pos(q, 'task:t6'); await q.mouse.move(r.x, r.y); await q.mouse.down(); for (let i = 1; i <= 10; i++) { await q.mouse.move(r.x - i * 32, r.y); await wait(q, 16); } await q.mouse.up(); await wait(q, 600); }, { corners: true });
-    await ctx.close();
   }
   /* Querformat: Kamera-Insel links (59 px) */
   for (const [w, h, side] of [[844, 390, 'left'], [932, 430, 'right']]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-    p = await ctx.newPage(); watch(p);
+    CUR = { type: 'chromium', opts: { viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
     for (const d of Object.keys(DIRS)) await shot(`quer-${w}-${d}-paper-home`, proto(d, 'paper', 'home'), async (q) => {
       await q.addStyleTag({ content: `:root{--cs-frame-${side}:59px;--cs-frame-bottom:21px} #shotIsland{position:fixed;top:0;bottom:0;${side}:0;width:59px;background:rgb(255 0 0 / .12);pointer-events:none;z-index:99999}` });
       await q.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div id="shotIsland"></div>')); await wait(q, 200);
     });
-    await ctx.close();
   }
   /* 320 */
-  const tiny = await b.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  p = await tiny.newPage(); watch(p);
+  CUR = { type: 'chromium', opts: { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
   for (const d of Object.keys(DIRS)) await shot(`320-${d}-finance-home`, proto(d, 'finance', 'home'));
   await shot('320-a-omni-kalender', proto('a', 'omni', 'home/day:heute'));
-  await tiny.close();
   /* Desktop */
-  const desk = await b.newContext({ viewport: { width: 1440, height: 900 } });
-  p = await desk.newPage(); watch(p);
+  CUR = { type: 'chromium', opts: { viewport: { width: 1440, height: 900 } } };
   for (const d of Object.keys(DIRS)) {
     await shot(`1440-${d}-paper-detail`, proto(d, 'paper', 'home/doc:p2'));
     await shot(`1440-${d}-finance-home`, proto(d, 'finance', 'home'));
@@ -132,40 +146,41 @@ const CORNERS = `:root{--cs-frame-top:62px;--cs-frame-bottom:34px}
   }
   await shot('vergleich-desktop', 'index.html', async (q) => { await wait(q, 1200); }, { full: true });
   await shot('vergleich-desktop-detail', 'index.html', async (q) => { await q.click('[data-view="detail"]'); await wait(q, 1500); await q.evaluate(() => document.querySelector('.vg-matrix').scrollIntoView()); await wait(q, 300); });
-  await desk.close();
-  const mob = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  p = await mob.newPage(); watch(p);
+  CUR = { type: 'chromium', opts: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } };
   await shot('vergleich-iphone', 'index.html', async (q) => { await wait(q, 1200); }, { full: true });
   await shot('vergleich-iphone-matrix-live', 'index.html', async (q) => { await q.click('[data-view="detail"]'); await wait(q, 400); await q.click('.vg-snap__item:first-child .vg-shot'); await wait(q, 1500); await q.evaluate(() => document.querySelector('.vg-matrix').scrollIntoView()); await wait(q, 300); });
-  await mob.close();
-
-  /* Vergleichsbögen 3×3 */
-  for (const [k, v] of Object.entries(SHEETS)) {
-    SHEET_HTML = `<!doctype html><meta charset="utf-8"><style>
-      body{margin:0;padding:32px;background:#e9eaee;font:600 18px/1.3 system-ui,sans-serif;color:#16181d}
-      h1{font-size:26px;margin:0 0 20px} table{border-collapse:separate;border-spacing:20px 14px;margin:-14px -20px}
-      th{text-align:left;font-size:18px} td img{display:block;width:312px;height:675px;border-radius:28px;box-shadow:0 0 0 1px rgb(0 0 0 / .12)}
-      th[scope=row]{vertical-align:middle;padding-right:8px;white-space:nowrap}</style>
-      <h1>Vergleich · ${v.title}</h1><table><tr><td></td>${Object.values(APPS).map((a) => `<th scope="col">${a}</th>`).join('')}</tr>
-      ${Object.entries(DIRS).map(([d, n]) => `<tr><th scope="row">${n}</th>${Object.keys(APPS).map((a) => `<td><img src="/__out/${d}-${a}-${k}.png"></td>`).join('')}</tr>`).join('')}</table>`;
-    const ctx = await b.newContext({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });
-    p = await ctx.newPage();
-    await p.goto(`http://127.0.0.1:${server.address().port}/__sheet`); await wait(p, 400);
-    await p.screenshot({ path: path.join(OUT, `vergleichsbogen-${k}.png`), fullPage: true });
-    await ctx.close();
-  }
-  await b.close();
 
   /* WebKit iPhone 15 */
-  const wk = await pw.webkit.launch();
-  const wctx = await wk.newContext(pw.devices['iPhone 15']);
-  p = await wctx.newPage(); watch(p);
+  CUR = { type: 'webkit', opts: pw.devices['iPhone 15'] };
   await shot('webkit-iphone15-a-paper-home', proto('a', 'paper', 'home'));
   await shot('webkit-iphone15-b-paper-detail', proto('b', 'paper', 'home/doc:p2'));
   await shot('webkit-iphone15-c-finance-home', proto('c', 'finance', 'home'));
   await shot('webkit-iphone15-a-omni-sheet', proto('a', 'omni', 'home', '?open=more'));
   await shot('webkit-iphone15-a-finance-vorschlag', proto('a', 'finance', 'home/suggest:finance'));
-  await wk.close();
+  const t0 = Date.now();
+  await runJobs();
+  console.log(`${Math.round((Date.now() - t0) / 1000)} s Aufnahmen (${JOBS} parallel)`);
+
+  /* Vergleichsbögen 3×3: Zeilen frei (Richtungen, Sichten oder Farbstufen), Spalten Apps */
+  const bogen = async (file, title, rows) => {
+    SHEET_HTML = `<!doctype html><meta charset="utf-8"><style>
+      body{margin:0;padding:32px;background:#e9eaee;font:600 18px/1.3 system-ui,sans-serif;color:#16181d}
+      h1{font-size:26px;margin:0 0 20px} table{border-collapse:separate;border-spacing:20px 14px;margin:-14px -20px}
+      th{text-align:left;font-size:18px} td img{display:block;width:312px;height:675px;border-radius:28px;box-shadow:0 0 0 1px rgb(0 0 0 / .12)}
+      th[scope=row]{vertical-align:middle;padding-right:8px;white-space:nowrap}</style>
+      <h1>${title}</h1><table><tr><td></td>${Object.values(APPS).map((a) => `<th scope="col">${a}</th>`).join('')}</tr>
+      ${rows.map(([label, img]) => `<tr><th scope="row">${label}</th>${Object.keys(APPS).map((a) => `<td><img src="/__out/${img(a)}.png"></td>`).join('')}</tr>`).join('')}</table>`;
+    const ctx = await b.newContext({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });
+    p = await ctx.newPage();
+    await p.goto(`http://127.0.0.1:${server.address().port}/__sheet`); await wait(p, 400);
+    await p.screenshot({ path: path.join(OUT, `${file}.png`), fullPage: true });
+    await ctx.close();
+  };
+  for (const [k, v] of Object.entries(SHEETS)) await bogen(`vergleichsbogen-${k}`, `Vergleich · ${v.title}`, Object.entries(DIRS).map(([d, n]) => [n, (a) => `${d}-${a}-${k}`]));
+  /* je Farbstufe: Richtung A, Zeilen Start, Liste, Detail, Vorschlag; dazu je Richtung die drei Stufen am Start */
+  for (const [f, fn] of Object.entries(FARBEN)) await bogen(`vergleichsbogen-start-${f}`, `Farbe ${fn} · Richtung A`, ['start', 'liste', 'detail', 'vorschlag'].map((k) => [SHEETS[k].title, (a) => `farbe-${f}-a-${a}-${k}`]));
+  for (const [d, n] of Object.entries(DIRS)) await bogen(`vergleichsbogen-farbstufen-${d}`, `Farbstufen · ${n} · Start`, Object.entries(FARBEN).map(([f, fn]) => [fn, (a) => `farbe-${f}-${d}-${a}-start`]));
+  for (const e of Object.values(engines)) await (await e).close();
   server.close();
   console.log('Screenshots:', OUT, '· Console:', errs.length ? errs.slice(0, 8) : 'leer');
 })();

@@ -22,6 +22,12 @@
   --cs-accent-10: #9c4700;
   --cs-accent-11: #904100;
   --cs-accent-12: #4c1f00;
+  --cs-color-link-accent: #904100;
+  --cs-color-bg-accent-wash: #fff3ed;
+  --cs-color-text-accent-tint: #904100;
+  --cs-color-text-accent-strong: #4c1f00;
+  --cs-color-focus-accent: #b25200;
+  --cs-color-negative-app: #c8102e;
   --cs-color-data-3: #883f73;
   --cs-color-data-3-text: #883f73;
   --cs-color-data-3-on: #ffffff;
@@ -48,6 +54,12 @@
   --cs-accent-10: #9c4700;
   --cs-accent-11: #904100;
   --cs-accent-12: #4c1f00;
+  --cs-color-link-accent: #904100;
+  --cs-color-bg-accent-wash: #fff3ed;
+  --cs-color-text-accent-tint: #904100;
+  --cs-color-text-accent-strong: #4c1f00;
+  --cs-color-focus-accent: #b25200;
+  --cs-color-negative-app: #c8102e;
   --cs-color-data-3: #883f73;
   --cs-color-data-3-text: #883f73;
   --cs-color-data-3-on: #ffffff;
@@ -74,6 +86,12 @@
   --cs-accent-10: #9c4700;
   --cs-accent-11: #904100;
   --cs-accent-12: #4c1f00;
+  --cs-color-link-accent: #b25200;
+  --cs-color-bg-accent-wash: #fff3ed;
+  --cs-color-text-accent-tint: #904100;
+  --cs-color-text-accent-strong: #4c1f00;
+  --cs-color-focus-accent: #b25200;
+  --cs-color-negative-app: #c8102e;
   --cs-color-data-3: #883f73;
   --cs-color-data-3-text: #883f73;
   --cs-color-data-3-on: #ffffff;

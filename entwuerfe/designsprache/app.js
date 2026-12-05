@@ -16,6 +16,17 @@
     niiku: { name: 'niiku', glyph: '<circle cx="12" cy="12" r="8.5" opacity=".35"/><circle cx="12" cy="12" r="4.2"/>' },
   };
   const platformMark = () => `<span class="cs-platform"><svg viewBox="0 0 24 24" aria-hidden="true">${PLATFORM[BRAND].glyph}</svg>${PLATFORM[BRAND].name}</span>`;
+  /* Farbstufe zur Laufzeit (?farbe=zurueckhaltend|ausgewogen|kraeftig), Standard ausgewogen; gilt für Prototyp, Kit und Vergleich */
+  const FARBEN = [{ id: 'zurueckhaltend', label: 'zurückhaltend' }, { id: 'ausgewogen', label: 'ausgewogen' }, { id: 'kraeftig', label: 'kräftig' }];
+  let FARBE = FARBEN.some(f => f.id === PARAMS.get('farbe')) ? PARAMS.get('farbe') : 'ausgewogen';
+  const applyFarbe = () => { document.documentElement.setAttribute('data-cs-farbe', FARBE); document.querySelectorAll('[data-farbe]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.farbe === FARBE))); };
+  applyFarbe();
+  function setFarbe(id) {
+    if (!FARBEN.some(f => f.id === id)) return;
+    FARBE = id; applyFarbe();
+    const q = new URLSearchParams(location.search); id === 'ausgewogen' ? q.delete('farbe') : q.set('farbe', id); q.delete('open');
+    const t = q.toString(); history.replaceState(history.state, '', `${location.pathname}${t ? `?${t}` : ''}${location.hash}`);
+  }
   const keepSearch = () => { const q = new URLSearchParams(location.search); q.delete('open'); q.delete('embed'); const t = q.toString(); return t ? `?${t}` : ''; };
   const PROTO_APPS = ['paper', 'finance', 'omni'];
   const mkInert = v => { const m = document.getElementById('mk'); if (m) m.inert = v; };
@@ -62,8 +73,10 @@
 
   /* =================== Bausteine (HTML) =================== */
   const I = (n, cls = 'cs-i', label = '') => icon(n, cls, label);
-  const dataVars = n => `--cs-ichip-bg:var(--cs-color-data-${n});--cs-ichip-fg:var(--cs-color-data-${n}-on);--cs-ichip-glyph:var(--cs-color-data-${n})`;
+  const dataVars = n => `--cs-ichip-bg:var(--cs-color-data-${n});--cs-ichip-fg:var(--cs-color-data-${n}-on);--cs-ichip-glyph:var(--cs-color-data-${n}-text)`;
   const ichip = (ic, data, cls = '') => `<span class="cs-ichip ${cls}"${data != null ? ` style="${dataVars(data)}"` : ''}>${I(ic)}</span>`;
+  /* App-eigene Objekte (Dokumentarten, Ordner, Ziele, Einkauf): zurückhaltend in Datenfarbe, ab „ausgewogen“ in der App-Palette (components.css, Farbstufen) */
+  const ownChip = (ic, data, cls = '') => `<span class="cs-ichip cs-ichip--own ${cls}" style="${dataVars(data).replace(/--cs-ichip-/g, '--cs-own-')}">${I(ic)}</span>`;
   const mark = (id, cls = '') => Art.mark(id).replace('class="cs-mark"', `class="cs-mark ${cls}"`);
   const initials = t => `<span class="cs-initials" aria-hidden="true">${esc(t)}</span>`;
   const chev = () => I('chevR', 'cs-i cs-row__chev');
@@ -336,7 +349,7 @@
       <p class="cs-suggest__change"><span class="cs-suggest__from">${o.from}</span>${I('arrowRight', 'cs-i cs-suggest__arrow')}<span class="cs-sr"> wird zu </span><span class="cs-suggest__to">${o.to}</span></p>
       <p class="cs-suggest__why">${o.unsure ? `<span class="cs-suggest__check">${I('alert', 'cs-i')}Bitte prüfen.</span> ` : ''}${o.why}</p>
       <a class="cs-suggest__src" href="${hrefFor(o.src.push)}" data-push="${o.src.push}" data-fk="src:${o.id}">${I(o.src.icon)}<span>${o.src.label}</span>${chev()}</a>
-      <div class="cs-suggest__actions">${btn(okLabel, { kind: 'secondary', action: 'sg-ok', id: o.id, compact: true, fk: `btn:sg-ok:${o.id}` })}${o.edit || o.sheet ? btn('Ändern', { kind: 'quiet', action: 'sg-edit', id: o.id, compact: true, fk: `btn:sg-edit:${o.id}` }) : ''}${btn('Verwerfen', { kind: 'quiet cs-btn--muted', action: 'sg-no', id: o.id, compact: true, fk: `btn:sg-no:${o.id}` })}</div>
+      <div class="cs-suggest__actions">${btn(okLabel, { kind: 'secondary cs-btn--accept', action: 'sg-ok', id: o.id, compact: true, fk: `btn:sg-ok:${o.id}` })}${o.edit || o.sheet ? btn('Ändern', { kind: 'quiet', action: 'sg-edit', id: o.id, compact: true, fk: `btn:sg-edit:${o.id}` }) : ''}${btn('Verwerfen', { kind: 'quiet cs-btn--muted', action: 'sg-no', id: o.id, compact: true, fk: `btn:sg-no:${o.id}` })}</div>
     </div></li>`;
   }
 
@@ -421,7 +434,7 @@
           html: `${stats([{ label: 'Gespart', value: `${n0(saved)}${EUR}` }, { label: 'Monatlich', value: `${n0(rate)}${EUR}` }, { label: 'Aktive Ziele', value: `${G.length}` }])}
             <div class="cs-seg-wrap">${segment([{ id: 'active', label: 'Aktiv' }, { id: 'done', label: 'Erreicht' }], seg, 'Ziele filtern')}</div>
             <div data-seg-panel>${seg === 'active'
-              ? group(G.map(g => { const p = Math.round(g.have / g.want * 100); return row({ key: `goal:${g.id}`, push: `goal:${g.id}`, lead: ichip(g.icon, g.data), title: g.name,
+              ? group(G.map(g => { const p = Math.round(g.have / g.want * 100); return row({ key: `goal:${g.id}`, push: `goal:${g.id}`, lead: ownChip(g.icon, g.data), title: g.name,
                   sub: `<span>${n2(g.rate).replace('.00', '')} pro Monat</span>`, value: n2(g.have).replace('.00', ''), meta: `von ${n0(g.want)}`, cls: 'cs-row--goal',
                   extra: `<span class="cs-progressbar" role="progressbar" aria-label="${g.name}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="--c:var(--cs-color-data-${g.data})"><span style="width:${p}%"></span></span>` }); }))
               : empty('target', 'Noch kein Ziel erreicht. Das nächste ist Geschenke, 78 % geschafft.', btn('Ziel anlegen', { kind: 'secondary', action: 'toast', id: 'Neues Ziel: im Entwurf nicht ausgebaut', icon: 'plus', compact: true }))}</div>`,
@@ -444,7 +457,7 @@
             <ul class="cs-previews" role="list">${recent.map(d => `<li><a class="cs-preview" href="${hrefFor(`doc:${d.id}`)}" data-push="doc:${d.id}" data-fk="preview:${d.id}">${thumb(d, 'cs-thumb--md')}<span class="cs-preview__title">${shy(esc(d.title))}</span><span class="cs-preview__meta">${isNewDoc(d) ? dot() : ''}${short(d.date)} · ${d.pages}${NB}S.</span></a></li>`).join('')}</ul>
             ${section('Fällig', sideLink('Alle', 'due', 'Fristen'))}${group(due.map(d => docRow(d)))}
             </div><div>
-            ${section('Nach Art')}${group(kinds.map((k, i) => row({ key: `kind:${k}`, push: `kind:${k}`, lead: ichip(D.docKinds[k], [1, 3, 6, 7, 5][i]), title: k, value: `${docs().filter(d => d.kind === k).length}`, tone: 'cs-muted' })))}
+            ${section('Nach Art')}${group(kinds.map((k, i) => row({ key: `kind:${k}`, push: `kind:${k}`, lead: ownChip(D.docKinds[k], [1, 3, 6, 7, 5][i]), title: k, value: `${docs().filter(d => d.kind === k).length}`, tone: 'cs-muted' })))}
             </div></div>`,
         };
       },
@@ -533,7 +546,7 @@
           title: 'Woche', wide: true,
           html: `${section('Diese Woche', sideText(`${week.length} Gerichte`))}
             <ul class="cs-cards" role="list">${week.map((r, i) => recipeCard(r).replace('<span class="cs-card__title">', `<span class="cs-card__day">${plan[i]}</span><span class="cs-card__title">`)).join('')}</ul>
-            ${section('Einkauf')}${group([row({ key: 'shop', tab: 'shop', lead: ichip('cart', 2), title: `${open} Dinge offen`, sub: '<span>Für 4 Gerichte, 3 Gänge im Laden</span>', cls: 'cs-row--double' })])}
+            ${section('Einkauf')}${group([row({ key: 'shop', tab: 'shop', lead: ownChip('cart', 2), title: `${open} Dinge offen`, sub: '<span>Für 4 Gerichte, 3 Gänge im Laden</span>', cls: 'cs-row--double' })])}
             ${section('Vorschläge')}<ul class="cs-cards" role="list">${D.cook.recipes.filter(r => !r.week).slice(0, 2).map(recipeCard).join('')}</ul>`,
         };
       },
@@ -656,7 +669,7 @@
       const end = new Date(Date.UTC(2026, 11 + months, 1));
       return {
         title: g.name, bar: 'Ziel', h1: 'hero',
-        html: `<div class="cs-hero">${ichip(g.icon, g.data, 'cs-ichip--lg')}<h1 class="cs-hero__title" tabindex="-1">${g.name}</h1><p class="cs-hero__amount">${n0(g.have)}${EUR}</p><p class="cs-hero__sub">von ${n0(g.want)}${NB}€ · ${p}${NB}%</p>
+        html: `<div class="cs-hero">${ownChip(g.icon, g.data, 'cs-ichip--lg')}<h1 class="cs-hero__title" tabindex="-1">${g.name}</h1><p class="cs-hero__amount">${n0(g.have)}${EUR}</p><p class="cs-hero__sub">von ${n0(g.want)}${NB}€ · ${p}${NB}%</p>
             <span class="cs-progressbar cs-progressbar--hero" role="progressbar" aria-label="Fortschritt ${g.name}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="--c:var(--cs-color-data-${g.data})"><span style="width:${p}%"></span></span></div>
           ${kv([{ k: 'Monatlich', v: `${n2(g.rate)}${NB}€`, num: true }, { k: 'Noch offen', v: `${n2(g.want - g.have)}${NB}€`, num: true }, { k: 'Erreicht', v: `${MONL[end.getUTCMonth()]} ${end.getUTCFullYear()}` }, { k: 'Konto', v: 'Tagesgeld', lead: mark('kranich', 'cs-mark--xs') }])}`,
         footer: btn('Einzahlung erfassen', { kind: 'ink', action: 'toast', id: 'Einzahlung: im Entwurf nicht ausgebaut', block: true, icon: 'plus' }),
@@ -763,7 +776,7 @@
       const cur = folderOf(d);
       return {
         title: 'Ordner', h1: 'bar',
-        html: section(`Für ${esc(d.title)}`) + group(FOLDERS.map(f => row({ key: `pickf:${f}`, action: 'pick-folder', id: `${d.id}|${f}`, attrs: `aria-pressed="${f === cur}"`, lead: ichip('folder', f.startsWith('Vers') ? 1 : f.startsWith('Lohn') ? 8 : f.startsWith('Steu') ? 7 : 6), title: esc(f), trail: f === cur ? I('check', 'cs-i cs-tone-accent cs-i--check') : '<span></span>' }))),
+        html: section(`Für ${esc(d.title)}`) + group(FOLDERS.map(f => row({ key: `pickf:${f}`, action: 'pick-folder', id: `${d.id}|${f}`, attrs: `aria-pressed="${f === cur}"`, lead: ownChip('folder', f.startsWith('Vers') ? 1 : f.startsWith('Lohn') ? 8 : f.startsWith('Steu') ? 7 : 6), title: esc(f), trail: f === cur ? I('check', 'cs-i cs-tone-accent cs-i--check') : '<span></span>' }))),
       };
     },
     profil() {
@@ -1071,7 +1084,8 @@
     const out = STANDALONE
       ? `<p class="cs-protoswitch__note">Andere Richtungen und den Vergleich öffnest du im Browser.</p>`
       : `${seg('Richtung', dirs)}<div class="cs-protoswitch__links"><a class="cs-protoswitch__link" href="../index.html" data-fk="proto:back">${I('chevL')}<span>Zurück zum Vergleich</span></a>${fs}</div>`;
-    return `<div class="cs-protoswitch${side ? ' cs-protoswitch--side' : ''}">${seg('App', apps)}${seg('Marke', brands)}${out}</div>`;
+    const farben = FARBEN.map(f => `<button type="button" data-action="proto-farbe" data-id="${f.id}" data-farbe="${f.id}" aria-pressed="${f.id === FARBE}" data-fk="proto:farbe:${f.id}">${f.label}</button>`).join('');
+    return `<div class="cs-protoswitch${side ? ' cs-protoswitch--side' : ''}">${seg('App', apps)}${seg('Farbe', farben)}${seg('Marke', brands)}${out}</div>`;
   }
   function protoChrome() {
     /* Statusleiste in Leistenfarbe; meta, Manifest und html-Hintergrund tragen denselben Wert */
@@ -1587,6 +1601,7 @@
     'sheet-close': () => closeSheet(),
     'proto-app': (b, id) => { if (id === S.app) return; S.app = id; S.tab = 'home'; S.navDepth = 0; window.scrollTo(0, 0); history.replaceState(null, '', hashOf()); render(); appEl.querySelector('h1')?.focus({ preventScroll: true }); },
     'proto-dir': (b, id) => { if (id !== S.theme) location.href = `../${id}/index.html${keepSearch()}${location.hash}`; },
+    'proto-farbe': (b, id) => setFarbe(id),
     'proto-brand': (b, id) => { const q = new URLSearchParams(location.search); q.delete('open'); id === 'niiku' ? q.set('brand', 'niiku') : q.delete('brand'); const t = q.toString(); location.href = `${location.pathname}${t ? `?${t}` : ''}${location.hash}`; },
     'proto-fullscreen': () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); },
     'sheet-profile': () => { closeSheet(); setTimeout(() => go('profil', 'btn:profil'), 10); },
@@ -2023,7 +2038,8 @@
       <h3>Merkmale</h3><ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
       <h3>${a.name} · ${a.note}</h3><ul><li><span><span class="mk-sw" style="background:${r.bgAccent}"></span>Fläche ${r.bgAccent}, Schrift ${r.checks.onAccent.toFixed(1)}:1</span></li><li><span><span class="mk-sw" style="background:${r.textAccent}"></span>Text ${r.textAccent}, ${r.checks.text.toFixed(1)}:1</span></li>${r.nearNegative ? '<li>Nah am Negativ-Rot: Löschen nur als Quiet-Text</li>' : ''}</ul>
       <h3>Zum Ausprobieren</h3><ul><li>Zeile antippen, dann vom linken Rand nach rechts wischen</li><li>Mehr: Sheet ziehen, rastet unter der ersten Kachelreihe und ganz oben</li><li>Aktiven Tab erneut tippen: zur Wurzel, dann nach oben</li><li>Zeile gedrückt halten (oder Rechtsklick): Kontextmenü</li><li>Übersicht, Eingang, Heute: Vorschläge prüfen und übernehmen</li><li>Buchung: Geprüft, Ausblenden mit Widerrufen (Cmd/Strg+Z)</li><li>Übersicht: Aktualisieren zeigt den Ladezustand</li></ul>
-      <h3>Regeln für alle Apps</h3><ul><li>Hauptaktion unten angedockt, über der Tab-Leiste, eine pro Seite</li><li>Geld bestätigen (Übernehmen, Bezahlen) in Tinte, nicht in der App-Farbe</li><li>Kopfaktionen getönt in der App-Farbe, nie als gefüllte Pille</li><li>Rot nur für Destruktives (Löschen); Ausblenden und Verwerfen grau</li><li>Löschen steht abgesetzt am Ende der Detailseite, nie neben der Hauptaktion</li><li>KI-Vorschläge: sichere gesammelt übernehmen, unsichere einzeln prüfen</li></ul>`;
+      <h3>Regeln für alle Apps</h3><ul><li>Hauptaktion unten angedockt, über der Tab-Leiste, eine pro Seite</li><li>Geld bestätigen (Übernehmen, Bezahlen) in Tinte, nicht in der App-Farbe</li><li>Kopfaktionen getönt in der App-Farbe, nie als gefüllte Pille</li><li>Rot nur für Destruktives (Löschen); Ausblenden und Verwerfen grau</li><li>Löschen steht abgesetzt am Ende der Detailseite, nie neben der Hauptaktion</li><li>KI-Vorschläge: sichere gesammelt übernehmen, unsichere einzeln prüfen</li></ul>
+      <h3>Farbe</h3><ul><li>zurückhaltend: App-Farbe in Logo, Tab, Hauptknopf und Punkten</li><li>ausgewogen (Standard): dazu Auswahl, Links, Kopfaktion, Fortschritt, KI-Symbol und app-eigene Symbole in der App-Palette</li><li>kräftig: dazu Sektionsköpfe, Kennzahlen und Vorschlags-Zeile auf getönter Fläche</li><li>Kategorien behalten immer ihre Datenfarben; nie Verläufe, Glas, getönte Seitengründe, farbige Kopfleiste oder Kartenränder</li></ul>`;
   }
   mk.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -2031,12 +2047,13 @@
     if (b.dataset.app) { switchApp(b.dataset.app); return; }
     if (b.dataset.view) { S.view = b.dataset.view; return mockChange(); }
     if (b.dataset.device) { S.device = b.dataset.device; return mockChange(); }
+    if (b.dataset.farbe) { setFarbe(b.dataset.farbe); const full = document.getElementById('mkFull'); if (full) full.href = fullHref(); return; }
     if (b.dataset.step === 'theme') { const i = THEMES.findIndex(x => x.key === S.theme); S.theme = THEMES[(i + Number(b.dataset.by) + THEMES.length) % THEMES.length].key; return mockChange(); }
     if (b.dataset.step === 'app') { const i = APPS.findIndex(x => x.id === S.app); return switchApp(APPS[(i + Number(b.dataset.by) + APPS.length) % APPS.length].id); }
     if (b.id === 'mkNotesBtn') { S.notesOpen = !S.notesOpen; b.setAttribute('aria-expanded', String(S.notesOpen)); document.getElementById('mkNotes').classList.toggle('is-open', S.notesOpen); }
   });
   /* Vollbild: dieselbe Richtung, App und Sicht im Prototyp ohne Entwurfs-Leiste */
-  const fullHref = () => `../${S.theme}/index.html#${S.app}/${S.tab}${S.view === 'app' ? stack().map(e => '/' + e.route).join('') : ''}`;
+  const fullHref = () => `../${S.theme}/index.html${FARBE === 'ausgewogen' ? '' : `?farbe=${FARBE}`}#${S.app}/${S.tab}${S.view === 'app' ? stack().map(e => '/' + e.route).join('') : ''}`;
   document.getElementById('mkFull')?.addEventListener('click', e => { e.currentTarget.href = fullHref(); });
   function switchApp(id) { S.app = id; S.tab = 'home'; S.navDepth = 0; mockChange(); }
   function mockChange() {

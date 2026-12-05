@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/* Erzeugt alle Bilder der Vergleichsseite und der Prototypen (kein Test): node tools/assets.js
+/* Erzeugt alle Bilder der Vergleichsseite und der Prototypen (kein Test): node tools/assets.js [teil] [--jobs=N]
    - <richtung>/icon-180.png, icon-192.png, icon-512.png (Home-Bildschirm)
    - <richtung>/startup-1206x2622.png, startup-1320x2868.png (Startbild iPhone 17/18 Pro und Pro Max)
    - img/hero-<richtung>.jpg und img/hero-niiku.jpg (Paper-Eingang, iPhone-Breite)
    - img/detail-<richtung>.png (Titel, Zeile, Knopf bei 2×)
-   - img/m/<sicht>-<richtung>-<app>.jpg (statische Matrix, Live-iframe erst auf Tippen) */
+   - img/m/<sicht>-<richtung>-<app>[-zurueckhaltend|-kraeftig].jpg (statische Matrix je Farbstufe, Live-iframe erst auf Tippen) */
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -31,10 +31,12 @@ const VIEWS = {
   sheet: { paper: 'paper/home', finance: 'finance/home', omni: 'omni/home' },
   suggest: { paper: 'paper/home/suggest:paper', finance: 'finance/home/suggest:finance', omni: 'omni/home/suggest:omni' },
 };
-const ONLY = process.argv[2]; /* optional: icons | heroes | details | matrix | startup */
+const ONLY = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : ''; /* optional: icons | heroes | details | matrix | startup */
+const JOBS = Math.max(1, Number((process.argv.find((a) => a.startsWith('--jobs=')) || '').slice(7)) || Math.min(12, Math.floor(require('os').cpus().length / 2)));
 const want = (x) => !ONLY || ONLY === x;
 
 (async () => {
+  const t0 = Date.now();
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const BASE = `http://127.0.0.1:${server.address().port}/entwuerfe/designsprache/`;
   const b = await pw.chromium.launch();
@@ -97,14 +99,22 @@ const want = (x) => !ONLY || ONLY === x;
   }
   if (want('matrix')) {
     fs.mkdirSync(path.join(DIR, 'img', 'm'), { recursive: true });
-    const ctx = await phone(1.25); const p = await ctx.newPage();
-    for (const [view, routes] of Object.entries(VIEWS)) for (const d of DIRS) for (const [app, r] of Object.entries(routes)) {
-      await p.goto('about:blank'); await p.goto(`${BASE}${d.k}/index.html${view === 'sheet' ? '?open=more' : ''}#${r}`);
-      await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(view === 'sheet' ? 1000 : 450);
-      await p.screenshot({ path: path.join(DIR, 'img', 'm', `${view}-${d.k}-${app}.jpg`), type: 'jpeg', quality: 70 });
-    }
-    await ctx.close();
+    /* je Farbstufe: ausgewogen ohne Zusatz, die anderen mit -zurueckhaltend / -kraeftig; JOBS Seiten parallel */
+    const items = [];
+    for (const farbe of ['ausgewogen', 'zurueckhaltend', 'kraeftig']) for (const [view, routes] of Object.entries(VIEWS)) for (const d of DIRS) for (const [app, r] of Object.entries(routes)) items.push({ farbe, view, d, app, r });
+    let next = 0;
+    await Promise.all(Array.from({ length: JOBS }, async () => {
+      const ctx = await phone(1.25); const p = await ctx.newPage();
+      while (next < items.length) {
+        const { farbe, view, d, app, r } = items[next++];
+        const q = [view === 'sheet' ? 'open=more' : '', farbe === 'ausgewogen' ? '' : `farbe=${farbe}`].filter(Boolean).join('&');
+        await p.goto('about:blank'); await p.goto(`${BASE}${d.k}/index.html${q ? `?${q}` : ''}#${r}`);
+        await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(view === 'sheet' ? 1000 : 450);
+        await p.screenshot({ path: path.join(DIR, 'img', 'm', `${view}-${d.k}-${app}${farbe === 'ausgewogen' ? '' : `-${farbe}`}.jpg`), type: 'jpeg', quality: 66 });
+      }
+      await ctx.close();
+    }));
   }
   await b.close(); server.close();
-  console.log('Bilder erzeugt');
+  console.log(`Bilder erzeugt, ${Math.round((Date.now() - t0) / 1000)} s (${JOBS} parallel)`);
 })();

@@ -14,7 +14,7 @@
     suggest: { paper: 'paper/home/suggest:paper', finance: 'finance/home/suggest:finance', omni: 'omni/home/suggest:omni' },
   };
   const LABEL = { start: 'Start', list: 'Liste', detail: 'Detail', sheet: 'Mehr-Menü', suggest: 'KI-Vorschlag' };
-  const V = '?v=5';
+  const V = '?v=6';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const full = '<svg class="vg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
   const play = '<svg class="vg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
@@ -39,14 +39,18 @@
   const viewSeg = document.getElementById('vgViews');
   const appSeg = document.getElementById('vgApps');
   const narrow = matchMedia('(max-width: 720px)');
-  let view = 'start', app = 'paper';
-  const src = (k, a) => `${k}/index.html${view === 'sheet' ? '?open=more' : ''}#${VIEWS[view][a]}`;
-  const titleOf = (t, a) => `${NAMES[a]} in Richtung ${t.key.toUpperCase()} ${t.name}, Sicht ${LABEL[view]}`;
-  const shot = (t, a) => `<button class="vg-shot" type="button" data-k="${t.key}" data-app="${a}" aria-label="Live ansehen: ${esc(titleOf(t, a))}"><img src="img/m/${view}-${t.key}-${a}.jpg${V}" width="390" height="844" alt="" loading="lazy"><span class="vg-shot__play">${play}Live</span></button>`;
+  const FARBEN = ['zurueckhaltend', 'ausgewogen', 'kraeftig'];
+  const q0 = new URLSearchParams(location.search).get('farbe');
+  let view = 'start', app = 'paper', farbe = FARBEN.includes(q0) ? q0 : 'ausgewogen';
+  const fq = () => (farbe === 'ausgewogen' ? '' : `farbe=${farbe}`);
+  const suffix = () => (farbe === 'ausgewogen' ? '' : `-${farbe}`);
+  const src = (k, a) => { const q = [view === 'sheet' ? 'open=more' : '', fq()].filter(Boolean).join('&'); return `${k}/index.html${q ? `?${q}` : ''}#${VIEWS[view][a]}`; };
+  const titleOf = (t, a) => `${NAMES[a]} in Richtung ${t.key.toUpperCase()} ${t.name}, Sicht ${LABEL[view]}, Farbe ${farbe.replace('ue', 'ü').replace('ae', 'ä')}`;
+  const shot = (t, a) => `<button class="vg-shot" type="button" data-k="${t.key}" data-app="${a}" aria-label="Live ansehen: ${esc(titleOf(t, a))}"><img src="img/m/${view}-${t.key}-${a}${suffix()}.jpg${V}" width="390" height="844" alt="" loading="lazy"><span class="vg-shot__play">${play}Live</span></button>`;
   const cell = (t, a) => {
     const title = titleOf(t, a);
     return `<div class="vg-cell"><div class="vg-phone">${shot(t, a)}</div>
-      <a class="vg-phone__open" href="${t.key}/index.html#${VIEWS[view][a]}">${full}Vollbild<span class="vg-sr">: ${esc(title)}</span></a></div>`;
+      <a class="vg-phone__open" href="${t.key}/index.html${fq() ? `?${fq()}` : ''}#${VIEWS[view][a]}">${full}Vollbild<span class="vg-sr">: ${esc(title)}</span></a></div>`;
   };
   function draw() {
     if (narrow.matches) {
@@ -69,6 +73,9 @@
   });
   const press = (seg, b) => seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   viewSeg.addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (!b) return; press(viewSeg, b); view = b.dataset.view; draw(); });
+  const farbSeg = document.getElementById('vgFarben');
+  farbSeg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.farbe === farbe)));
+  farbSeg.addEventListener('click', (e) => { const b = e.target.closest('button[data-farbe]'); if (!b) return; press(farbSeg, b); farbe = b.dataset.farbe; draw(); });
   appSeg.addEventListener('click', (e) => { const b = e.target.closest('button[data-app]'); if (!b) return; press(appSeg, b); app = b.dataset.app; draw(); });
   narrow.addEventListener('change', draw);
   draw();

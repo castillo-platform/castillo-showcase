@@ -92,7 +92,7 @@
   @media (max-width: 759px) {
     .mk { gap: 0; padding-left: max(env(safe-area-inset-left), 4px); padding-right: max(env(safe-area-inset-right), 4px); }
     .mk-row { width: 100%; }
-    .mk-lbl, .mk-apps, .mk-count--dir, .mk-count--app, .mk-row--dir .mk-arrow:not(.mk-more), .mk-device-seg { display: none; }
+    .mk-lbl, .mk-apps, .mk-count--dir, .mk-count--app, .mk-row--dir .mk-arrow:not(.mk-more), .mk-device-seg, .mk-farbe-seg { display: none; }
     .mk-dirs { flex: 1; min-width: 0; }
     .mk-dir { flex: 1; min-width: 0; justify-content: center; padding: 0 6px; gap: 6px; }
     .mk-dir span { overflow: hidden; text-overflow: ellipsis; }

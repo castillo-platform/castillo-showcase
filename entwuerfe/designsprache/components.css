@@ -786,6 +786,48 @@
     .cs-stamp { padding: 8px 16px; border-width: 3.5px; font-size: var(--cs-font-size-body); font-family: 'Bricolage Grotesque', var(--cs-font-family-text); }
   }
 
+  /* ================= Farbstufen =================
+     --cs-v-accent (tokens/base.css, zur Laufzeit über data-cs-farbe): zurueckhaltend = Grundform darüber,
+     ausgewogen (Standard) = App-Palette in Bedienung und app-eigenen Objekten, kraeftig = zusätzlich Flächen in accent-2.
+     Kategorien behalten ihre Datenfarben. Geld bestätigen bleibt Tinte. In keiner Stufe: Verläufe, Glas,
+     getönte Seitengründe, farbige Kartenränder, farbige Kopfleiste. Kontrast: Text ≥4.5 (color.js), Grafik ≥3. */
+  .cs-ichip--own { --cs-ichip-bg: var(--cs-own-bg); --cs-ichip-fg: var(--cs-own-fg); --cs-ichip-glyph: var(--cs-own-glyph); }
+  @container style(--cs-v-accent: ausgewogen) or style(--cs-v-accent: kraeftig) {
+    .cs-app {
+      --cs-color-text-link: var(--cs-color-link-accent);
+      --cs-color-focus-ring: var(--cs-color-focus-accent);
+      --cs-color-text-negative: var(--cs-color-negative-app);
+      --cs-color-indicator-negative: var(--cs-color-negative-app);
+      --cs-chip-bg-selected: var(--cs-chip-bg-selected-color, var(--cs-color-bg-accent-soft));
+      --cs-chip-text-selected: var(--cs-chip-text-selected-color, var(--cs-color-text-accent-tint));
+    }
+    /* Tab-Leiste: aktives Icon gefüllt auf getönter Kapsel */
+    .cs-tab[aria-current="page"] .cs-i { fill-opacity: .32; }
+    .cs-tab[aria-current="page"] .cs-tab__icon { background: var(--cs-color-bg-accent-soft); border-radius: 999px; padding: 2px 14px; margin: -2px 0; }
+    /* Segmente: gewählter Teil getönt */
+    .cs-segment__thumb { background: var(--cs-color-bg-accent-soft); box-shadow: none; }
+    .cs-segment button[aria-pressed="true"] { color: var(--cs-color-text-accent-tint); }
+    /* App-eigene Objekte in der App-Palette (Variante tinted, filled, glyph wie oben) */
+    .cs-ichip--own { --cs-ichip-bg: var(--cs-color-bg-accent); --cs-ichip-fg: var(--cs-color-text-on-accent); --cs-ichip-glyph: var(--cs-color-text-accent-tint); }
+    /* Getönte Knöpfe und Kopfaktion: accent-3 mit Akzenttext */
+    .cs-btn--tinted, .cs-btn--accept { background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent-tint); }
+    .cs-capsule__pill { background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent-tint); }
+    .cs-capsule__pill .cs-i { color: var(--cs-color-text-accent-tint); }
+    /* Fortschritt, KI-Symbol, Markierung der ersten Kennzahl */
+    .cs-progressbar > span { background: var(--cs-color-indicator-accent); }
+    .cs-suggest-entry .cs-row__icon, .cs-intro > .cs-i { color: var(--cs-color-text-accent); }
+    .cs-stats > .cs-stat:first-child .cs-stat__label::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--cs-color-indicator-accent); vertical-align: 1px; }
+  }
+  @container style(--cs-v-accent: kraeftig) {
+    /* Sektionsköpfe, Vorschlags-Zeile und Kennzahlen der Startseite auf accent-2 */
+    .cs-section h2 { color: var(--cs-color-text-accent-tint); }
+    .cs-suggest-entry .cs-group { background: var(--cs-color-bg-accent-wash); }
+    .cs-stats { background: var(--cs-color-bg-accent-wash); border-radius: max(var(--cs-group-radius), 8px); margin-left: calc(-1 * var(--cs-space-150)); margin-right: calc(-1 * var(--cs-space-150)); padding-left: var(--cs-space-150); padding-right: var(--cs-space-150); box-shadow: none; }
+    .cs-stats .cs-stat__value { color: var(--cs-color-text-accent-tint); }
+    /* Tab-Leiste: aktives Label in accent-12 */
+    .cs-tab[aria-current="page"] .cs-tab__label { color: var(--cs-color-text-accent-strong); }
+  }
+
   /* ================= Querformat: Safe Areas links und rechts =================
      Hintergründe laufen bis zum Rand, Inhalt und Bedienelemente halten mindestens den Seitenrand oder die Safe Area. */
   @container cs-app (max-width: 899px) { .cs-topbar__inner, .cs-scroll { margin-left: var(--cs-safe-left); margin-right: var(--cs-safe-right); } }

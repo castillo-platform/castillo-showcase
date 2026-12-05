@@ -78,5 +78,8 @@
     --cs-chip-text: var(--cs-color-text-default);
     --cs-chip-bg-selected: var(--cs-color-bg-accent);
     --cs-chip-text-selected: var(--cs-color-text-on-accent);
+    /* Farbstufe ausgewogen und kräftig: Auswahl bleibt gefüllt (B ist schon farbig) */
+    --cs-chip-bg-selected-color: var(--cs-color-bg-accent);
+    --cs-chip-text-selected-color: var(--cs-color-text-on-accent);
   }
 }

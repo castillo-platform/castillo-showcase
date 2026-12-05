@@ -11,8 +11,14 @@
    Runde 5: Querformat mit simulierter Insel (59 px links bzw. rechts), schnelles Zurück/Vor ohne Pause, Zähler nach
    Löschen, Kopfzahl der Paper-Karten, Fokus im Mehr-Sheet, Reduced Motion im Prototyp, axe landmark-one-main,
    Vergleichsseite (gleich hohe Karten, ein Live-Prototyp gleichzeitig, iPhone-Matrix mit App-Umschalter).
-   Aufruf: AXE_DIR=<pfad zu axe-core> node tests/accept.js [--quick] [--only=mock|proto]
-     --quick: nur Richtung A (Schnelllauf; nur als Argument, keine Umgebungsvariable)
+   Runde 6: Farbstufen (zurückhaltend, ausgewogen, kräftig) × Richtung × App: axe-Kontrast, Grafik-Kontrast ≥3
+   (eigene Icons, aktives Tab, Fortschritt, Fokusring), Owner-Regeln (keine Verläufe, kein Glas, kein getönter Grund,
+   keine farbige Kopfleiste, keine farbigen Kartenränder), Schalter im Mehr-Sheet.
+   Aufruf: AXE_DIR=<pfad zu axe-core> node tests/accept.js [--quick] [--only=mock|proto|farbe] [--farbe=<stufe>] [--jobs=N] [--shard=i/n]
+     --jobs: parallele Browser-Kontexte (Standard min(12, Kerne/2)); --shard: nur jede n-te Aufgabe ab i (für mehrere Maschinen) [--jobs=N] [--shard=i/n]
+     --jobs: parallele Browser-Kontexte (Standard min(12, Kerne/2)); --shard: nur jede n-te Aufgabe ab i (für mehrere Maschinen)
+     --quick: nur Richtung A (Schnelllauf; Querformat-Fehler je Richtung zeigt erst der volle Lauf)
+     --farbe: Entwurf und Prototyp in dieser Stufe statt ausgewogen
    Bilder für Vergleichsseite und Installation erzeugt tools/assets.js (kein Test).
    Module: playwright (global oder lokal), axe-core (AXE_DIR oder lokal). */
 'use strict';
@@ -37,6 +43,10 @@ const server = http.createServer((req, res) => {
 let URL = '', BASE = '';
 const QUICK = process.argv.includes('--quick');
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
+/* --farbe=zurueckhaltend|ausgewogen|kraeftig: ganze Abnahme in einer Farbstufe (Standard ausgewogen, wie ohne ?farbe) */
+const FARBE = (process.argv.find((a) => a.startsWith('--farbe=')) || '').slice(8);
+const FARBEN = ['zurueckhaltend', 'ausgewogen', 'kraeftig'];
+const farbeInit = async (ctx, f) => { if (f) await ctx.addInitScript((x) => document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-cs-farbe', x)), f); };
 
 const THEMES = ['a', 'b', 'c'];
 const APPS = ['finance', 'paper', 'omni', 'cook', 'read'];
@@ -58,8 +68,42 @@ const CONFIGS = [
   { name: 'chromium 390 Mehr Kontrast', browser: 'chromium', ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, contrast: 'more' }, device: 'phone', min: 44, themes: ['a', 'b', 'c'] },
 ];
 
+/* Parallel: jede Aufgabe (Konfiguration × Richtung × App bzw. Interaktion) läuft in eigenem Browser-Kontext.
+   Funde landen über AsyncLocalStorage bei ihrer Aufgabe und werden in fester Aufgaben-Reihenfolge ausgegeben. */
+const { AsyncLocalStorage } = require('async_hooks');
+const ALS = new AsyncLocalStorage();
 const findings = [];
-const add = (cfg, where, msg) => findings.push(`[${cfg}] ${where}: ${msg}`);
+const add = (cfg, where, msg) => (ALS.getStore() || findings).push(`[${cfg}] ${where}: ${msg}`);
+const argVal = (k) => (process.argv.find((a) => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
+const JOBS = Math.max(1, Number(argVal('jobs')) || Math.min(12, Math.floor(require('os').cpus().length / 2)));
+const SHARD = argVal('shard') ? argVal('shard').split('/').map(Number) : null; /* i/n: nur jede n-te Aufgabe ab i */
+const browsers = {};
+const browserFor = (type) => (browsers[type] ||= pw[type].launch());
+async function openPage(type, ctxOpts, inits = []) {
+  const browser = await browserFor(type);
+  const ctx = await browser.newContext(typeof ctxOpts === 'string' ? pw.devices[ctxOpts] : ctxOpts);
+  for (const fn of inits) await fn(ctx);
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errs.push(m.text()); });
+  page.on('pageerror', (e) => errs.push(String(e)));
+  return { browser, ctx, page, errs };
+}
+/* Statt fester Pause: Schriften geladen, keine endliche Animation oder Transition läuft, Scrollstände 3 Frames ruhig.
+   Scroll-getriebene und endlose Animationen zählen nicht. min: Mindestzeit (z. B. Sheet, das per Timer aufgeht). */
+async function settle(page, min = 0) {
+  await page.evaluate(async (minMs) => {
+    await document.fonts.ready;
+    const t0 = performance.now(); let last = '', stable = 0;
+    while (performance.now() - t0 < 2500) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const busy = document.getAnimations().some((a) => a.playState === 'running' && (!a.timeline || a.timeline === document.timeline) && a.effect && a.effect.getTiming().iterations !== Infinity);
+      const pos = [scrollY, ...[...document.querySelectorAll('.cs-sheet-layer, [data-scroll]')].map((e) => e.scrollTop)].join(',');
+      stable = !busy && pos === last ? stable + 1 : 0; last = pos;
+      if (stable >= 3 && performance.now() - t0 >= minMs) return;
+    }
+  }, min);
+}
 
 /* ---------- Prüfungen im Browser ---------- */
 function pageChecks(min) {
@@ -418,54 +462,63 @@ function sideCheck({ left, right }) {
 async function axeMain(page) {
   return page.evaluate(async () => { const r = await window.axe.run(document, { runOnly: { type: 'rule', values: ['landmark-one-main'] } }); return r.violations.length === 0; });
 }
-async function protoSuite() {
+const protoInits = (cfg) => [
+  (ctx) => farbeInit(ctx, FARBE),
+  /* Safe Area wie am iPhone (Insel oben, Home-Indikator unten); Playwright kennt env(safe-area-inset-*) nicht */
+  async (ctx) => { if (cfg.corner) await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.style.cssText += ';--cs-frame-top:62px;--cs-frame-bottom:34px')); },
+  async (ctx) => { if (cfg.side) await ctx.addInitScript((sd) => document.addEventListener('DOMContentLoaded', () => document.documentElement.style.cssText += `;--cs-frame-left:${sd.left}px;--cs-frame-right:${sd.right}px;--cs-frame-bottom:21px`), cfg.side); },
+];
+async function protoViews(cfg, theme, app) {
+  const { ctx, page, errs } = await openPage(cfg.browser, cfg.ctx, protoInits(cfg));
   let n = 0;
-  for (const cfg of PROTO_CONFIGS) {
-    const browser = await pw[cfg.browser].launch();
-    const ctx = await browser.newContext(typeof cfg.ctx === 'string' ? pw.devices[cfg.ctx] : cfg.ctx);
-    /* Safe Area wie am iPhone (Insel oben, Home-Indikator unten); Playwright kennt env(safe-area-inset-*) nicht */
-    if (cfg.corner) await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.style.cssText += ';--cs-frame-top:62px;--cs-frame-bottom:34px'));
-    if (cfg.side) await ctx.addInitScript((sd) => document.addEventListener('DOMContentLoaded', () => document.documentElement.style.cssText += `;--cs-frame-left:${sd.left}px;--cs-frame-right:${sd.right}px;--cs-frame-bottom:21px`), cfg.side);
-    const page = await ctx.newPage();
-    const errs = [];
-    page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errs.push(m.text()); });
-    page.on('pageerror', (e) => errs.push(String(e)));
-    const themes = QUICK ? ['a'] : THEMES;
-    for (const theme of themes) for (const app of Object.keys(PROTO_VIEWS)) for (const v of [...PROTO_VIEWS[app], '?more']) {
-      const url = v === '?more' ? `${BASE}${theme}/index.html?open=more#${app}/home` : `${BASE}${theme}/index.html#${app}/${v}`;
-      const where = `${theme}/ ${app}/${v}`;
-      await page.goto('about:blank'); await page.goto(url); await wait(page, v === '?more' ? 900 : 300);
-      const issues = await page.evaluate(pageChecks, cfg.min);
-      issues.filter((i) => !(v === '?more' && /geschlossene Ebene|erreichbare h1/.test(i))).forEach((i) => add(cfg.name, where, i));
-      if (v === '?more' && (await page.evaluate(() => document.querySelector('.cs-sheet-layer[data-kind="more"]').hidden))) add(cfg.name, where, 'Mehr-Sheet öffnet nicht');
-      if (cfg.corner) (await page.evaluate(cornerCheck, { R: 62, buf: 8 })).forEach((i) => add(cfg.name, where, i));
-      if (cfg.side) (await page.evaluate(sideCheck, cfg.side)).forEach((i) => add(cfg.name, where, i));
-      (await axe(page)).forEach((x) => add(cfg.name, where, 'axe ' + x));
-      if (!(await axeMain(page))) add(cfg.name, where, 'axe landmark-one-main: kein main');
-      errs.splice(0).forEach((e) => add(cfg.name, where, 'Console: ' + e));
-      n++;
-    }
-    if (cfg.side) {
-      /* Gegenprobe Querformat: ohne Safe-Area-Rand muss die Prüfung anschlagen */
-      await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#finance/list`); await wait(page, 400);
-      await page.addStyleTag({ content: '.cs-scroll,.cs-topbar__inner{margin-left:0!important;margin-right:0!important}.cs-tabbar{padding-left:0!important;padding-right:0!important}.cs-sidenav{padding-left:8px!important}.cs-main{margin-left:248px!important}' });
-      if (!(await page.evaluate(sideCheck, cfg.side)).length) add(cfg.name, 'Querformat', 'Gegenprobe: Prüfung schlägt nicht an');
-    }
-    if (cfg.corner) {
-      /* Gegenprobe: ohne Seitenabstand in der Tab-Leiste und mit Sheet an der Kante muss die Prüfung anschlagen */
-      await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#paper/home`); await wait(page, 400);
-      await page.addStyleTag({ content: '.cs-tabbar{padding-left:0!important;padding-right:0!important}' });
-      if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).some((i) => /Eingang/.test(i))) add(cfg.name, 'cornerSafe', 'Gegenprobe Tab-Leiste: Prüfung schlägt nicht an');
-      await page.goto('about:blank'); await page.goto(`${BASE}a/index.html?open=more#paper/home`); await wait(page, 900);
-      await page.addStyleTag({ content: '.cs-sheet::after{display:none!important}' });
-      if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).length) add(cfg.name, 'cornerSafe', 'Gegenprobe Sheet ohne Band: Prüfung schlägt nicht an');
-    }
-    if (cfg.interact) for (const theme of themes) { await protoInteractions(page, cfg, theme); errs.splice(0).forEach((e) => add(cfg.name, `${theme} Proto-Interaktion`, 'Console: ' + e)); }
-    if (cfg.interact) { await fullscreenJumps(page, cfg, errs); await protoReducedMotion(browser, cfg); }
-    await browser.close();
-    console.log(`${cfg.name}: fertig`);
+  for (const v of [...PROTO_VIEWS[app], '?more']) {
+    const url = v === '?more' ? `${BASE}${theme}/index.html?open=more#${app}/home` : `${BASE}${theme}/index.html#${app}/${v}`;
+    const where = `${theme}/ ${app}/${v}`;
+    await page.goto('about:blank'); await page.goto(url); await settle(page, v === '?more' ? 250 : 0);
+    const issues = await page.evaluate(pageChecks, cfg.min);
+    issues.filter((i) => !(v === '?more' && /geschlossene Ebene|erreichbare h1/.test(i))).forEach((i) => add(cfg.name, where, i));
+    if (v === '?more' && (await page.evaluate(() => document.querySelector('.cs-sheet-layer[data-kind="more"]').hidden))) add(cfg.name, where, 'Mehr-Sheet öffnet nicht');
+    if (cfg.corner) (await page.evaluate(cornerCheck, { R: 62, buf: 8 })).forEach((i) => add(cfg.name, where, i));
+    if (cfg.side) (await page.evaluate(sideCheck, cfg.side)).forEach((i) => add(cfg.name, where, i));
+    (await axe(page)).forEach((x) => add(cfg.name, where, 'axe ' + x));
+    if (!(await axeMain(page))) add(cfg.name, where, 'axe landmark-one-main: kein main');
+    errs.splice(0).forEach((e) => add(cfg.name, where, 'Console: ' + e));
+    n++;
   }
+  await ctx.close();
   return n;
+}
+async function protoGegen(cfg) {
+  const { ctx, page } = await openPage(cfg.browser, cfg.ctx, protoInits(cfg));
+  if (cfg.side) {
+    /* Gegenprobe Querformat: ohne Safe-Area-Rand muss die Prüfung anschlagen */
+    await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#finance/list`); await settle(page);
+    await page.addStyleTag({ content: '.cs-scroll,.cs-topbar__inner{margin-left:0!important;margin-right:0!important}.cs-tabbar{padding-left:0!important;padding-right:0!important}.cs-sidenav{padding-left:8px!important}.cs-main{margin-left:248px!important}' });
+    if (!(await page.evaluate(sideCheck, cfg.side)).length) add(cfg.name, 'Querformat', 'Gegenprobe: Prüfung schlägt nicht an');
+  }
+  if (cfg.corner) {
+    /* Gegenprobe: ohne Seitenabstand in der Tab-Leiste und mit Sheet an der Kante muss die Prüfung anschlagen */
+    await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#paper/home`); await settle(page);
+    await page.addStyleTag({ content: '.cs-tabbar{padding-left:0!important;padding-right:0!important}' });
+    if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).some((i) => /Eingang/.test(i))) add(cfg.name, 'cornerSafe', 'Gegenprobe Tab-Leiste: Prüfung schlägt nicht an');
+    await page.goto('about:blank'); await page.goto(`${BASE}a/index.html?open=more#paper/home`); await settle(page, 250);
+    await page.addStyleTag({ content: '.cs-sheet::after{display:none!important}' });
+    if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).length) add(cfg.name, 'cornerSafe', 'Gegenprobe Sheet ohne Band: Prüfung schlägt nicht an');
+  }
+  await ctx.close();
+  return 0;
+}
+async function protoInteract(cfg, theme) {
+  const { ctx, page, errs } = await openPage(cfg.browser, cfg.ctx, protoInits(cfg));
+  await protoInteractions(page, cfg, theme); errs.splice(0).forEach((e) => add(cfg.name, `${theme} Proto-Interaktion`, 'Console: ' + e));
+  await ctx.close();
+  return 0;
+}
+async function protoExtra(cfg) {
+  const { browser, ctx, page, errs } = await openPage(cfg.browser, cfg.ctx, protoInits(cfg));
+  await fullscreenJumps(page, cfg, errs); await protoReducedMotion(browser, cfg);
+  await ctx.close();
+  return 0;
 }
 async function protoInteractions(page, cfg, theme) {
   const where = (s) => `${theme} Proto ${s}`;
@@ -649,43 +702,194 @@ async function reducedMotion(browser, cfg) {
   await ctx.close();
 }
 
+/* ---------- Farbstufen: Kontrast und Owner-Regeln je Stufe × Richtung × App ----------
+   Text über axe color-contrast (≥4.5), Grafik (≥3): eigene Icon-Chips, aktives Tab-Icon, Fortschritt, Fokusring.
+   In keiner Stufe: Verläufe, Glas (backdrop-filter), getönter Seitengrund, farbige Kopfleiste, farbige Kartenränder. */
+function colorChecks() {
+  const out = [];
+  const parse = (c) => {
+    let m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);
+    if (m) return [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]];
+    m = c.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/);
+    if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] == null ? 1 : +m[4]];
+    return null;
+  };
+  const over = (top, bot) => [0, 1, 2].map((i) => top[i] * top[3] + bot[i] * (1 - top[3])).concat(1);
+  const bgOf = (el) => {
+    const layers = [];
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } }
+    return layers.reverse().reduce((acc, c) => over(c, acc), [255, 255, 255, 1]);
+  };
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight && !el.closest('[hidden], [inert]'); };
+  const graphic = (el, label, colorOf = (e) => getComputedStyle(e).color, bgEl = el) => {
+    const c = parse(colorOf(el)); if (!c) return;
+    const r = ratio(over(c, bgOf(bgEl)), bgOf(bgEl));
+    if (r < 3) out.push(`Grafik-Kontrast ${r.toFixed(2)} < 3: ${label}`);
+  };
+  document.querySelectorAll('.cs-page.is-top .cs-ichip--own').forEach((e) => vis(e) && graphic(e, 'eigenes Icon'));
+  document.querySelectorAll('.cs-tab[aria-current="page"] .cs-tab__icon').forEach((e) => vis(e) && graphic(e, 'aktives Tab-Icon'));
+  document.querySelectorAll('.cs-page.is-top .cs-progressbar > span').forEach((e) => vis(e) && graphic(e, 'Fortschritt', (x) => getComputedStyle(x).backgroundColor, e.parentElement.parentElement));
+  /* Owner-Regeln */
+  const app = document.querySelector('.cs-app');
+  const neutral = (prop) => getComputedStyle(app).getPropertyValue(prop).trim();
+  for (const el of document.querySelectorAll('#app *')) {
+    const cs = getComputedStyle(el);
+    if (cs.backgroundImage.includes('gradient')) { out.push(`Verlauf: ${el.className}`); break; }
+    if (cs.backdropFilter && cs.backdropFilter !== 'none') { out.push(`Glas (backdrop-filter): ${el.className}`); break; }
+  }
+  const same = (a, b) => { const x = parse(a), y = parse(b); return x && y && x.slice(0, 3).every((v, i) => Math.abs(v - y[i]) < 2); };
+  const hex2rgb = (h) => `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`;
+  const page = document.querySelector('.cs-page.is-top .cs-scroll') || document.querySelector('.cs-page.is-top');
+  const grounds = ['--cs-neutral-page', '--cs-neutral-surface', '--cs-neutral-chrome'].map((v) => hex2rgb(neutral(v)));
+  if (page) { const b = bgOf(page); if (!grounds.some((g) => same(`rgb(${b.slice(0, 3).join(', ')})`, g))) out.push(`Seitengrund getönt: rgb(${b.slice(0, 3).map(Math.round).join(', ')})`); }
+  const bar = document.querySelector('.cs-page.is-top > .cs-topbar');
+  if (bar && vis(bar)) { const c = parse(getComputedStyle(bar).backgroundColor); if (c && c[3] > 0.5 && !grounds.some((g) => same(getComputedStyle(bar).backgroundColor, g))) out.push(`Kopfleiste farbig: ${getComputedStyle(bar).backgroundColor}`); }
+  const acc = neutral('--cs-color-bg-accent') ? parse(hex2rgb(neutral('--cs-color-bg-accent'))) : null;
+  document.querySelectorAll('.cs-page.is-top .cs-group, .cs-page.is-top .cs-card').forEach((g) => {
+    const cs = getComputedStyle(g);
+    for (const side of ['Top', 'Left']) { const w = parseFloat(cs[`border${side}Width`]); const c = parse(cs[`border${side}Color`]); if (w > 0 && c && acc && c[3] > 0 && Math.abs(c[0] - acc[0]) + Math.abs(c[1] - acc[1]) + Math.abs(c[2] - acc[2]) < 40) out.push('Kartenrand in App-Farbe'); }
+  });
+  return [...new Set(out)];
+}
+async function focusContrast(page) {
+  /* erstes fokussierbares Element in der Seite: Fokusring ≥3:1 gegen den Grund */
+  return page.evaluate(() => {
+    const el = document.querySelector('.cs-page.is-top a[href], .cs-page.is-top button'); if (!el) return null;
+    el.focus({ focusVisible: true });
+    const cs = getComputedStyle(el); if (cs.outlineStyle === 'none') return null;
+    const m = cs.outlineColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/); if (!m) return null;
+    let n = el.parentElement, bg = null;
+    for (; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); if (b && (b[4] == null || +b[4] > 0.9)) { bg = b; break; } }
+    bg = bg || [0, 255, 255, 255];
+    const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const L = (r, g, b) => 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    const a = L(+m[1], +m[2], +m[3]), b2 = L(+bg[1], +bg[2], +bg[3]);
+    return (Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05);
+  });
+}
+const FARB_CTX = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+async function farbViews(f, theme, app) {
+  const { ctx, page, errs } = await openPage('chromium', FARB_CTX, [(c) => farbeInit(c, f)]);
+  const name = `Farbe ${f}`;
+  let n = 0;
+  for (const v of VIEWS[app]) {
+    const hash = `${theme}/${app}/${v.replace('{d}', 'phone')}`;
+    await page.goto('about:blank'); await page.goto(`${URL}#${hash}`); await settle(page);
+    if ((await page.evaluate(() => document.documentElement.dataset.csFarbe)) !== f) add(name, hash, 'Stufe nicht gesetzt');
+    (await page.evaluate(colorChecks)).forEach((i) => add(name, hash, i));
+    (await axe(page)).filter((x) => /color-contrast|non-text/.test(x)).forEach((x) => add(name, hash, 'axe ' + x));
+    const fc = await focusContrast(page); if (fc !== null && fc < 3) add(name, hash, `Fokusring-Kontrast ${fc.toFixed(2)} < 3`);
+    errs.splice(0).forEach((e) => add(name, hash, 'Console: ' + e));
+    n++;
+  }
+  await ctx.close();
+  return n;
+}
+async function farbProto(f, theme) {
+  const { ctx, page, errs } = await openPage('chromium', FARB_CTX, [(c) => farbeInit(c, f)]);
+  const name = `Farbe ${f}`;
+  let n = 0;
+  for (const app of ['paper', 'finance', 'omni']) for (const r of ['home', '?more']) {
+    const url = r === '?more' ? `${BASE}${theme}/index.html?farbe=${f}&open=more#${app}/home` : `${BASE}${theme}/index.html?farbe=${f}#${app}/${r}`;
+    await page.goto('about:blank'); await page.goto(url); await settle(page, r === '?more' ? 250 : 0);
+    (await page.evaluate(colorChecks)).forEach((i) => add(name, `${theme}/ ${app}/${r}`, i));
+    (await axe(page)).filter((x) => /color-contrast/.test(x)).forEach((x) => add(name, `${theme}/ ${app}/${r}`, 'axe ' + x));
+    if (r === '?more' && !(await page.evaluate((x) => { const p = [...document.querySelectorAll('.cs-sheet [data-action="proto-farbe"][aria-pressed="true"]')]; return p.length === 1 && p[0].dataset.id === x; }, f))) add(name, `${theme}/ ${app}/${r}`, 'Farbe-Schalter zeigt die Stufe nicht');
+    errs.splice(0).forEach((e) => add(name, `${theme}/ ${app}/${r}`, 'Console: ' + e));
+    n++;
+  }
+  await ctx.close();
+  return n;
+}
+async function farbGegen() {
+  /* Gegenprobe: Verlauf, getönter Grund, blasses Tab-Icon und farbige Kopfleiste müssen anschlagen */
+  const { ctx, page } = await openPage('chromium', FARB_CTX, [(c) => farbeInit(c, 'kraeftig')]);
+  await page.goto('about:blank'); await page.goto(`${URL}#a/paper/app/phone/home/doc:p1`); await settle(page);
+  await page.addStyleTag({ content: '.cs-page.is-top .cs-group{background-image:linear-gradient(#fff,#eee)!important}.cs-page.is-top .cs-scroll{background:#ffe7e1!important}.cs-tab[aria-current="page"] .cs-tab__icon{color:#f4f4f4!important}.cs-page.is-top>.cs-topbar{background:#d54220!important}' }); await settle(page);
+  const hits = await page.evaluate(colorChecks);
+  for (const k of ['Verlauf', 'Seitengrund', 'Tab-Icon', 'Kopfleiste']) if (!hits.some((h) => h.includes(k))) add('Farbe kraeftig', 'Gegenprobe', `${k} schlägt nicht an`);
+  await ctx.close();
+  return 0;
+}
+
+/* ---------- Entwurf (kit/): Aufgaben ---------- */
+const mockInits = (cfg) => [
+  (ctx) => farbeInit(ctx, FARBE),
+  async (ctx) => { if (cfg.text19) await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'html{font-size:19px!important}'; document.head.append(st); })); },
+];
+async function mockViews(cfg, theme, app) {
+  const { ctx, page, errs } = await openPage(cfg.browser, cfg.ctx, mockInits(cfg));
+  let n = 0;
+  for (const v of VIEWS[app]) {
+    const hash = `${theme}/${app}/${v.replace('{d}', cfg.device)}`;
+    await page.goto('about:blank');
+    await page.goto(`${URL}#${hash}`);
+    await settle(page);
+    const issues = await page.evaluate(pageChecks, cfg.min);
+    issues.forEach((i) => add(cfg.name, hash, i));
+    (await axe(page)).forEach((v2) => add(cfg.name, hash, 'axe ' + v2));
+    errs.splice(0).forEach((e) => add(cfg.name, hash, 'Console: ' + e));
+    n++;
+  }
+  await ctx.close();
+  return n;
+}
+async function mockInteract(cfg, theme) {
+  const { ctx, page, errs } = await openPage(cfg.browser, cfg.ctx, mockInits(cfg));
+  if (cfg.interact) { await interactions(page, cfg, theme); errs.splice(0).forEach((e) => add(cfg.name, 'Interaktion', 'Console: ' + e)); }
+  await keyboardRun(page, cfg, theme);
+  await ctx.close();
+  return 0;
+}
+async function mockExtra(cfg) {
+  const browser = await browserFor(cfg.browser);
+  await reducedMotion(browser, cfg); await systemBack(browser, cfg);
+  return 0;
+}
+
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   BASE = `http://127.0.0.1:${server.address().port}/entwuerfe/designsprache/`;
   URL = `${BASE}kit/index.html`;
   const t0 = Date.now();
-  let checked = 0;
-  for (const cfg of ONLY === 'proto' ? [] : CONFIGS) {
-    const browser = await pw[cfg.browser].launch();
-    const ctxOpts = typeof cfg.ctx === 'string' ? pw.devices[cfg.ctx] : cfg.ctx;
-    const ctx = await browser.newContext(ctxOpts);
-    if (cfg.text19) await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'html{font-size:19px!important}'; document.head.append(st); }));
-    const page = await ctx.newPage();
-    const errs = [];
-    page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errs.push(m.text()); });
-    page.on('pageerror', (e) => errs.push(String(e)));
-    const themes = QUICK ? ['a'] : cfg.themes || THEMES;
-    for (const theme of themes) for (const app of APPS) for (const v of VIEWS[app]) {
-      const hash = `${theme}/${app}/${v.replace('{d}', cfg.device)}`;
-      await page.goto('about:blank');
-      await page.goto(`${URL}#${hash}`);
-      await wait(page, 250);
-      const issues = await page.evaluate(pageChecks, cfg.min);
-      issues.forEach((i) => add(cfg.name, hash, i));
-      (await axe(page)).forEach((v2) => add(cfg.name, hash, 'axe ' + v2));
-      errs.splice(0).forEach((e) => add(cfg.name, hash, 'Console: ' + e));
-      checked++;
-    }
-    if (cfg.interact) for (const theme of themes) { await interactions(page, cfg, theme); errs.splice(0).forEach((e) => add(cfg.name, 'Interaktion', 'Console: ' + e)); }
-    if (cfg.interact || cfg.keyboard) for (const theme of themes) await keyboardRun(page, cfg, theme);
-    if (cfg.interact) { await reducedMotion(browser, cfg); await systemBack(browser, cfg); }
-    await browser.close();
-    console.log(`${cfg.name}: fertig`);
+  /* Aufgabenliste in fester Reihenfolge; lange Aufgaben (Interaktionen) starten zuerst */
+  const tasks = [];
+  const T = (label, run, long = false) => tasks.push({ label, run, long });
+  const themesOf = (cfg) => (QUICK ? ['a'] : cfg.themes || THEMES);
+  if (!ONLY || ONLY === 'mock') for (const cfg of CONFIGS) {
+    for (const theme of themesOf(cfg)) for (const app of APPS) T(cfg.name, () => mockViews(cfg, theme, app));
+    if (cfg.interact || cfg.keyboard) for (const theme of themesOf(cfg)) T(cfg.name, () => mockInteract(cfg, theme), true);
+    if (cfg.interact) T(cfg.name, () => mockExtra(cfg), true);
   }
-  if (ONLY !== 'mock') checked += await protoSuite();
+  if (!ONLY || ONLY === 'proto') for (const cfg of PROTO_CONFIGS) {
+    for (const theme of QUICK ? ['a'] : THEMES) for (const app of Object.keys(PROTO_VIEWS)) T(cfg.name, () => protoViews(cfg, theme, app));
+    if (cfg.side || cfg.corner) T(cfg.name, () => protoGegen(cfg));
+    if (cfg.interact) { for (const theme of QUICK ? ['a'] : THEMES) T(cfg.name, () => protoInteract(cfg, theme), true); T(cfg.name, () => protoExtra(cfg), true); }
+  }
+  if (!ONLY || ONLY === 'farbe') for (const f of FARBEN) {
+    for (const theme of QUICK ? ['a'] : THEMES) { for (const app of APPS) T(`Farbe ${f}`, () => farbViews(f, theme, app)); T(`Farbe ${f}`, () => farbProto(f, theme)); }
+    if (f === 'kraeftig') T(`Farbe ${f}`, () => farbGegen());
+  }
+  const mine = tasks.map((t, i) => i).filter((i) => !SHARD || i % SHARD[1] === SHARD[0]);
+  const order = [...mine.filter((i) => tasks[i].long), ...mine.filter((i) => !tasks[i].long)];
+  const left = {}; mine.forEach((i) => { left[tasks[i].label] = (left[tasks[i].label] || 0) + 1; });
+  const results = []; let checked = 0, next = 0;
+  const worker = async () => {
+    while (next < order.length) {
+      const i = order[next++];
+      const out = [];
+      try { const c = await ALS.run(out, () => tasks[i].run()); checked += c || 0; /* erst nach dem await addieren, sonst gehen parallele Zählungen verloren */ } catch (e) { out.push(`[${tasks[i].label}] Aufgabe ${i}: Fehler ${String(e).split('\n')[0]}`); }
+      results[i] = out;
+      if (--left[tasks[i].label] === 0) console.log(`${tasks[i].label}: fertig`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(JOBS, order.length) }, worker));
+  for (const b of Object.values(browsers)) await (await b).close();
   server.close();
-  const uniq = [...new Set(findings)];
-  console.log(`\nAbnahme: ${checked} Ansichten in ${CONFIGS.length} Konfigurationen, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  const uniq = [...new Set([...findings, ...mine.flatMap((i) => results[i] || [])])];
+  console.log(`\nAbnahme: ${checked} Ansichten in ${CONFIGS.length} Konfigurationen, ${((Date.now() - t0) / 1000).toFixed(0)} s (${Math.min(JOBS, order.length)} parallel${SHARD ? `, Shard ${SHARD.join('/')}` : ''})`);
   if (uniq.length) { console.log(`${uniq.length} Fund(e):`); uniq.forEach((f) => console.log('- ' + f)); process.exit(1); }
   console.log('keine Funde');
 })().catch((e) => { console.error(e); process.exit(2); });
