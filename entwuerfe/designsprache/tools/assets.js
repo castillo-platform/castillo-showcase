@@ -65,36 +65,68 @@ const want = (x) => !ONLY || ONLY === x;
   }
   const phone = async (dpr) => b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
   if (want('heroes')) {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 600 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    /* Hero 390×520 (Seitenverhältnis der Karten): an einer sauberen Grenze geschnitten. Alles, was die Höhe nur halb
+       erreicht (Sektion, Karte, Kennzahlen), wird durch Seitengrund ersetzt, damit keine Zeile angeschnitten ist. */
+    const HERO_H = 520;
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const h = await ctx.newPage();
     for (const [name, url] of [...DIRS.map((d) => [d.k, `${d.k}/index.html#paper/home`]), ['niiku', 'a/index.html?brand=niiku#paper/home']]) {
       await h.goto('about:blank'); await h.goto(BASE + url); await h.evaluate(() => document.fonts.ready); await h.waitForTimeout(500);
-      await h.screenshot({ path: path.join(DIR, 'img', `hero-${name}.jpg`), type: 'jpeg', quality: 80 });
+      await h.evaluate((H) => {
+        const pg = document.querySelector('.cs-page.is-top');
+        /* Blöcke: Kennzahlen, Vorschlag und die Inhalte der Startspalten; Sektionsköpfe zählen nicht (sie gehören zum Block darunter) */
+        const blocks = [...pg.querySelectorAll('.cs-largetitle, .cs-stats, .cs-suggest-entry, .cs-start-grid > * > :not(.cs-section)')];
+        const cut = Math.max(...blocks.map((e) => e.getBoundingClientRect().bottom).filter((y) => y <= H - 8));
+        const bg = getComputedStyle(document.documentElement).backgroundColor;
+        const cover = document.createElement('div');
+        cover.style.cssText = `position:fixed;left:0;right:0;top:${Math.ceil(cut) + 2}px;height:${H}px;background:${bg};z-index:2147483647`;
+        document.body.append(cover);
+      }, HERO_H);
+      await h.screenshot({ path: path.join(DIR, 'img', `hero-${name}.jpg`), type: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: 390, height: HERO_H } });
     }
     await ctx.close();
   }
   if (want('details')) {
-    /* Drei Ausschnitte je Richtung bei 2×: Titel (Paper-Eingang), erste Zeile „Fällig“, Hauptknopf (Vorschläge) */
-    const ctx = await phone(2); const p = await ctx.newPage();
-    const clip = async (url, sel, w, center) => {
+    /* Drei Ausschnitte je Richtung bei 2×: Titel (Paper-Eingang), erste Zeile „Fällig“, Knöpfe eines Vorschlags.
+       Zeile und Knöpfe werden als ganze Karte freigestellt (andere Zeilen und Kartenteile ausgeblendet), damit der
+       Ausschnitt keine Kante mitten in einer Fläche hat und nichts angeschnitten ist. Breite 375 (iPhone mini). */
+    const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
+    const clip = async (url, sel, card) => {
       await p.goto('about:blank'); await p.goto(BASE + url); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(450);
-      await p.evaluate((x) => document.querySelector(x).scrollIntoView({ block: 'center' }), sel); await p.waitForTimeout(150);
-      const r = await p.evaluate((x) => { const e = document.querySelector(x).getBoundingClientRect(); return { x: e.left, y: e.top, width: e.width, height: e.height }; }, sel);
-      const cw = Math.min(w, r.width + 8), cx = center ? r.x + r.width / 2 - cw / 2 : Math.max(0, r.x - 4);
-      return (await p.screenshot({ clip: { x: cx, y: Math.max(0, r.y - 4), width: cw, height: r.height + 8 } })).toString('base64');
+      const r = await p.evaluate(({ x, card: c }) => {
+        let el = document.querySelector(x);
+        if (c) {
+          const li = el.closest('.cs-group > li'), g = el.closest('.cs-group');
+          [...g.children].forEach((k) => { if (k !== li) k.style.display = 'none'; });
+          const sg = el.closest('.cs-suggest');
+          if (sg) [...sg.children].forEach((k) => { if (!k.contains(el)) k.style.display = 'none'; });
+          el = g;
+        }
+        /* nur das Ziel zeigen: alles andere unsichtbar, Gründe der Vorfahren bleiben */
+        const st = document.createElement('style'); st.textContent = '.cs-page.is-top *{visibility:hidden}'; document.head.append(st);
+        el.style.visibility = 'visible'; el.querySelectorAll('*').forEach((k) => { if (getComputedStyle(k).visibility === 'hidden') k.style.visibility = 'visible'; });
+        el.scrollIntoView({ block: 'center' });
+        const e = el.getBoundingClientRect(); return { x: e.left, y: e.top, width: e.width, height: e.height };
+      }, { x: sel, card });
+      await p.waitForTimeout(150);
+      const m = 8;
+      return (await p.screenshot({ clip: { x: Math.max(0, r.x - m), y: Math.max(0, r.y - m), width: Math.min(375, r.width + 2 * m), height: r.height + 2 * m } })).toString('base64');
     };
-    for (const d of DIRS) {
-      const title = await clip(`${d.k}/index.html#paper/home`, d.k === 'b' ? '.cs-page.is-top .cs-topbar__title' : '.cs-page.is-top .cs-largetitle h1', 190);
-      const row = await clip(`${d.k}/index.html#paper/home`, '.cs-page.is-top .cs-group .cs-row--thumb', 360);
-      const knopf = await clip(`${d.k}/index.html#paper/home/suggest:paper`, '.cs-page.is-top .cs-suggest__actions', 360);
-      /* Ausschnitte in Gerätepixeln (2×) nebeneinander setzen: die Seite zeigt sie vergrößert */
-      const q = await b.newPage({ viewport: { width: 760, height: 520 } });
-      await q.setContent(`<html><body style="margin:0;background:${d.page};width:760px;height:520px;padding:16px;box-sizing:border-box;display:grid;align-content:start;gap:14px;justify-items:start;overflow:hidden">
-        <img src="data:image/png;base64,${title}"><img src="data:image/png;base64,${row}"><img src="data:image/png;base64,${knopf}"></body></html>`);
-      await q.waitForTimeout(100);
-      fs.writeFileSync(path.join(DIR, 'img', `detail-${d.k}.png`), await q.screenshot());
-      await q.close();
-    }
+    const sets = [];
+    for (const d of DIRS) sets.push({ d, imgs: [
+      await clip(`${d.k}/index.html#paper/home`, d.k === 'b' ? '.cs-page.is-top .cs-topbar__title' : '.cs-page.is-top .cs-largetitle h1', false),
+      await clip(`${d.k}/index.html#paper/home`, '.cs-page.is-top .cs-group .cs-row--thumb', true),
+      await clip(`${d.k}/index.html#paper/home/suggest:paper`, '.cs-page.is-top .cs-suggest__actions', true),
+    ] });
+    /* Ausschnitte in Gerätepixeln (2×) untereinander auf dem Seitengrund; alle drei Bilder gleich hoch (das höchste zählt) */
+    const q = await b.newPage({ viewport: { width: 760, height: 400 } });
+    const html = (d, imgs, H) => `<html><body style="margin:0;background:${d.page};width:760px;${H ? `height:${H}px;` : ''}padding:16px;box-sizing:border-box;display:grid;align-content:start;gap:14px;justify-items:start;overflow:hidden">${imgs.map((i) => `<img src="data:image/png;base64,${i}">`).join('')}</body></html>`;
+    let H = 0;
+    for (const { d, imgs } of sets) { await q.setContent(html(d, imgs)); await q.waitForTimeout(50); H = Math.max(H, await q.evaluate(() => Math.ceil(document.body.scrollHeight))); }
+    await q.setViewportSize({ width: 760, height: H });
+    for (const { d, imgs } of sets) { await q.setContent(html(d, imgs, H)); await q.waitForTimeout(100); fs.writeFileSync(path.join(DIR, 'img', `detail-${d.k}.png`), await q.screenshot()); }
+    await q.close();
+    console.log(`Detailbilder 760×${H} (width/height in vergleich.js nachziehen)`);
     await ctx.close();
   }
   if (want('matrix')) {

@@ -18,6 +18,7 @@
 
   const TARGET = { text: 5.0, onAccent: 4.5, graphic: 3.0, dataText: 4.5 };
   const NEGATIVE = '#c8102e';
+  const POSITIVE = '#17733a';
   const LIGHT_L = [0.988, 0.972, 0.945, 0.915, 0.88, 0.835, 0.775, 0.7];
   const LIGHT_C = [0.06, 0.12, 0.22, 0.34, 0.46, 0.6, 0.75, 0.9];
 
@@ -156,16 +157,32 @@
     const nearNegative = deltaE(seed, NEGATIVE) < 0.08 || (seed.h >= 15 && seed.h <= 40 && seed.c > 0.1);
     /* Farbstufen (--cs-v-accent): getönte Flächen accent-3/accent-2 mit Text ≥4.5, kräftiges Label accent-12,
        Fokusring accent-9 nur bei ≥3:1 gegen die Gründe */
-    const tint = darkenTo({ l: s[10].l, c: s[10].c, h: s[10].h }, TARGET.dataText, [s[2].hex, s[1].hex, ...grounds]);
-    const strong = minContrast(s[11].hex, [s[2].hex, ...grounds]) >= TARGET.text ? s[11] : darkenTo(s[11], TARGET.text, [s[2].hex, ...grounds]);
-    const focusAccent = minContrast(s[8].hex, grounds) >= TARGET.graphic ? s[8].hex : null;
+    /* Getönte Flächen in fester Chroma (nicht Prozent-Mischung), damit jede App auf den ersten Blick ihre Farbe zeigt:
+       wash = Vorschlags-Zeile (ausgewogen), page = Seiten-, Kopf- und Tab-Grund (kräftig, Karten bleiben weiss),
+       card = Kennzahl-Karte (kräftig). Helligkeit folgt dem Seitengrund des Themes. */
+    const pageL = Math.min(parse(ground.page).l, 0.962);
+    const tone = (l, c) => { const o = clamp({ l, c, h: seed.h }); return { ...o, hex: hex(o) }; };
+    const wash = tone(0.962, 0.032), page = tone(pageL, 0.042), card = tone(pageL - 0.05, 0.07);
+    const tintGrounds = [s[2].hex, s[1].hex, wash.hex, page.hex, card.hex, ...grounds];
+    const tint = darkenTo({ l: s[10].l, c: s[10].c, h: s[10].h }, TARGET.dataText, tintGrounds);
+    /* Neutraler Zweittext und Icons auf den getönten Gründen: Text ≥4.5, Grafik ≥3 */
+    const n2 = parse(ground.text2 || '#5b616b'), n3 = parse(ground.text3 || '#868c96');
+    const tGrounds = [page.hex, card.hex, wash.hex, s[2].hex];
+    const muted = minContrast(hex(n2), tGrounds) >= TARGET.dataText ? { ...n2, hex: hex(n2) } : darkenTo(n2, TARGET.dataText, tGrounds);
+    const pos0 = parse(POSITIVE);
+    const positive = minContrast(POSITIVE, tGrounds) >= TARGET.dataText ? POSITIVE : darkenTo(pos0, TARGET.dataText, tGrounds).hex;
+    const subtle = minContrast(hex(n3), tGrounds) >= TARGET.graphic ? { ...n3, hex: hex(n3) } : darkenTo(n3, TARGET.graphic, tGrounds);
+    const strong = minContrast(s[11].hex, [s[2].hex, page.hex, ...grounds]) >= TARGET.text ? s[11] : darkenTo(s[11], TARGET.text, [s[2].hex, page.hex, ...grounds]);
+    const focusAccent = minContrast(s[8].hex, [page.hex, ...grounds]) >= TARGET.graphic ? s[8].hex : null;
+    /* Links und Chevrons in kräftig auf getöntem Grund: Akzenttext, sonst tint */
+    const linkTint = minContrast(text.hex, [page.hex, ...grounds]) >= TARGET.dataText ? text.hex : tint.hex;
     /* Liegt der Akzent nah am Negativ-Rot, wird das Negativ-Rot der App kühler und dunkler (Abstand ΔE ≥ 0.09 zum Akzenttext) */
     let negative = NEGATIVE;
     if (nearNegative) {
       const n0 = parse(NEGATIVE);
       search: for (let dh = 0; dh <= 40; dh += 2) for (let l = n0.l; l >= 0.4; l -= 0.01) {
         const o = clamp({ l, c: n0.c, h: (n0.h - dh + 360) % 360 }), hx = hex(o);
-        if (minContrast(hx, grounds) >= TARGET.dataText && deltaE(hx, text.hex) >= 0.091 && deltaE(hx, tint.hex) >= 0.091) { negative = hx; break search; }
+        if (minContrast(hx, [page.hex, card.hex, ...grounds]) >= TARGET.dataText && deltaE(hx, text.hex) >= 0.091 && deltaE(hx, tint.hex) >= 0.091) { negative = hx; break search; }
       }
     }
     return {
@@ -174,10 +191,13 @@
       textAccent: text.hex, indicator: indicator.hex, border: indicator.hex,
       soft: s[2].hex, focusRing: text.hex, nearNegative,
       tintText: tint.hex, strongText: strong.hex, focusAccent, negative,
+      washBg: wash.hex, pageBg: page.hex, cardBg: card.hex, mutedTint: muted.hex, subtleTint: subtle.hex, linkTint, positiveTint: positive,
       checks: {
         text: minContrast(text.hex, grounds), onAccent: contrast(on, solid.hex),
         indicator: minContrast(indicator.hex, grounds), focus: minContrast(text.hex, grounds),
-        tint: Math.min(contrast(tint.hex, s[2].hex), contrast(tint.hex, s[1].hex)), strong: minContrast(strong.hex, [s[2].hex, ...grounds]),
+        tint: minContrast(tint.hex, tintGrounds), strong: minContrast(strong.hex, [s[2].hex, page.hex, ...grounds]),
+        mutedTint: minContrast(muted.hex, tGrounds), subtleTint: minContrast(subtle.hex, tGrounds), linkTint: minContrast(linkTint, [page.hex, ...grounds]), positiveTint: minContrast(positive, tGrounds),
+        pageTint: deltaE(page.hex, ground.page), cardTint: deltaE(card.hex, ground.surface),
         focusAccent: focusAccent ? minContrast(focusAccent, grounds) : null, negative: minContrast(negative, grounds),
         negativeGap: deltaE(negative, text.hex),
       },
@@ -243,7 +263,13 @@
       ...r.steps.map((s, i) => `--cs-accent-${i + 1}: ${s.hex};`),
       /* Farbstufen ausgewogen und kräftig (components.css, Block „Farbstufen“) */
       `--cs-color-link-accent: ${r.textAccent};`,
-      `--cs-color-bg-accent-wash: ${r.steps[1].hex};`,
+      `--cs-color-bg-accent-wash: ${r.washBg};`,
+      `--cs-color-bg-accent-page: ${r.pageBg};`,
+      `--cs-color-bg-accent-card: ${r.cardBg};`,
+      `--cs-color-text-muted-tint: ${r.mutedTint};`,
+      `--cs-color-text-subtle-tint: ${r.subtleTint};`,
+      `--cs-color-link-tint: ${r.linkTint};`,
+      `--cs-color-positive-tint: ${r.positiveTint};`,
       `--cs-color-text-accent-tint: ${r.tintText};`,
       `--cs-color-text-accent-strong: ${r.strongText};`,
       `--cs-color-focus-accent: ${r.focusAccent || 'var(--cs-neutral-text-1)'};`,
@@ -266,7 +292,8 @@
     return THEMES.map((t) => {
       const css = fs.readFileSync(path.join(dir, 'themes', t.id + '.css'), 'utf8');
       const get = (name) => { const m = css.match(new RegExp(`--cs-neutral-${name}:\\s*(#[0-9a-fA-F]{6})`)); if (!m) throw new Error(`${t.id}: --cs-neutral-${name} fehlt`); return m[1].toLowerCase(); };
-      return { id: t.id, ground: { page: get('page'), surface: get('surface') } };
+      const txt = (n) => { const m = css.match(new RegExp(`--cs-neutral-text-${n}:\\s*(#[0-9a-fA-F]{6})`)); return m ? m[1].toLowerCase() : undefined; };
+      return { id: t.id, ground: { page: get('page'), surface: get('surface'), text2: txt(2), text3: txt(3) } };
     });
   }
   function cli(args) {
@@ -290,7 +317,7 @@
     } else if (args[0] === 'roles') {
       const t = themes[0];
       const r = roles(args[1], t.ground);
-      console.log(JSON.stringify({ seed: oklchString(r.seed), steps: r.steps.map((x) => x.hex), bgAccent: r.bgAccent, textOnAccent: r.textOnAccent, textAccent: r.textAccent, indicator: r.indicator, nearNegative: r.nearNegative, tintText: r.tintText, strongText: r.strongText, focusAccent: r.focusAccent, negative: r.negative, checks: r.checks }, null, 2));
+      console.log(JSON.stringify({ seed: oklchString(r.seed), steps: r.steps.map((x) => x.hex), bgAccent: r.bgAccent, textOnAccent: r.textOnAccent, textAccent: r.textAccent, indicator: r.indicator, nearNegative: r.nearNegative, tintText: r.tintText, strongText: r.strongText, focusAccent: r.focusAccent, negative: r.negative, washBg: r.washBg, pageBg: r.pageBg, cardBg: r.cardBg, mutedTint: r.mutedTint, subtleTint: r.subtleTint, linkTint: r.linkTint, checks: r.checks }, null, 2));
     } else {
       console.log('node color.js build | accent <app> | roles "<seed>"');
     }

@@ -14,19 +14,19 @@
     suggest: { paper: 'paper/home/suggest:paper', finance: 'finance/home/suggest:finance', omni: 'omni/home/suggest:omni' },
   };
   const LABEL = { start: 'Start', list: 'Liste', detail: 'Detail', sheet: 'Mehr-Menü', suggest: 'KI-Vorschlag' };
-  const V = '?v=6';
+  const V = '?v=8';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const full = '<svg class="vg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
   const play = '<svg class="vg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
 
   /* Karten */
   document.getElementById('vgCards').innerHTML = THEMES.map((t) => `<li class="vg-card">
-    <img class="vg-card__hero" src="img/hero-${t.key}.jpg${V}" width="390" height="600" alt="Richtung ${t.key.toUpperCase()} ${esc(t.name)}: Paper-Eingang auf dem iPhone">
+    <img class="vg-card__hero" src="img/hero-${t.key}.jpg${V}" width="390" height="520" alt="Richtung ${t.key.toUpperCase()} ${esc(t.name)}: Paper-Eingang auf dem iPhone">
     <div class="vg-card__body">
       <h3><span class="vg-badge">${t.key.toUpperCase()}</span> ${esc(t.name)}</h3>
       <p>${esc(t.character)}</p>
       <ul class="vg-points">${t.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-      <figure class="vg-detail"><img src="img/detail-${t.key}.png${V}" width="760" height="520" alt="Ausschnitt bei 2×: Titel, Zeile und Knopf in Richtung ${t.key.toUpperCase()}" loading="lazy"><figcaption>Titel, Zeile, Knopf bei 2×</figcaption></figure>
+      <figure class="vg-detail"><img src="img/detail-${t.key}.png${V}" width="760" height="654" alt="Ausschnitt bei 2×: Titel, Zeile und Knopf in Richtung ${t.key.toUpperCase()}" loading="lazy"><figcaption>Titel, Zeile, Knopf bei 2×</figcaption></figure>
       <div class="vg-card__actions">
         <div class="vg-try"><a class="vg-btn" href="${t.key}/index.html">${full}Ausprobieren</a><p class="vg-try__hint">Auf dem iPhone: Teilen → Zum Home-Bildschirm.</p></div>
         <img class="vg-qr" src="img/qr-${t.key}.svg" width="88" height="88" alt="QR-Code zu Richtung ${t.key.toUpperCase()} fürs iPhone">
@@ -46,11 +46,15 @@
   const suffix = () => (farbe === 'ausgewogen' ? '' : `-${farbe}`);
   const src = (k, a) => { const q = [view === 'sheet' ? 'open=more' : '', fq()].filter(Boolean).join('&'); return `${k}/index.html${q ? `?${q}` : ''}#${VIEWS[view][a]}`; };
   const titleOf = (t, a) => `${NAMES[a]} in Richtung ${t.key.toUpperCase()} ${t.name}, Sicht ${LABEL[view]}, Farbe ${farbe.replace('ue', 'ü').replace('ae', 'ä')}`;
-  const shot = (t, a) => `<button class="vg-shot" type="button" data-k="${t.key}" data-app="${a}" aria-label="Live ansehen: ${esc(titleOf(t, a))}"><img src="img/m/${view}-${t.key}-${a}${suffix()}.jpg${V}" width="390" height="844" alt="" loading="lazy"><span class="vg-shot__play">${play}Live</span></button>`;
+  /* Bild: Antippen startet den Prototyp (Maus und Finger). Die Bedienung für Tastatur und Screenreader ist der
+     Live-Knopf unter dem Bild, damit kein Knopf auf dem Handybild liegt und die Tab-Leiste frei bleibt.
+     Bilder laden sofort (kein loading=lazy): im seitlichen Wischen am iPhone soll keine Kachel leer erscheinen. */
+  const shot = (t, a) => `<button class="vg-shot" type="button" data-k="${t.key}" data-app="${a}" tabindex="-1" aria-hidden="true"><img src="img/m/${view}-${t.key}-${a}${suffix()}.jpg${V}" width="390" height="844" alt="" decoding="async"></button>`;
   const cell = (t, a) => {
     const title = titleOf(t, a);
     return `<div class="vg-cell"><div class="vg-phone">${shot(t, a)}</div>
-      <a class="vg-phone__open" href="${t.key}/index.html${fq() ? `?${fq()}` : ''}#${VIEWS[view][a]}">${full}Vollbild<span class="vg-sr">: ${esc(title)}</span></a></div>`;
+      <div class="vg-cell__bar"><button class="vg-live" type="button" data-k="${t.key}" data-app="${a}" aria-label="Live ansehen: ${esc(title)}">${play}Live</button>
+      <a class="vg-phone__open" href="${t.key}/index.html${fq() ? `?${fq()}` : ''}#${VIEWS[view][a]}">${full}Vollbild<span class="vg-sr">: ${esc(title)}</span></a></div></div>`;
   };
   function draw() {
     if (narrow.matches) {
@@ -63,11 +67,13 @@
   }
   /* Höchstens ein Live-Prototyp: der vorige wird wieder zum Bild */
   box.addEventListener('click', (e) => {
-    const b = e.target.closest('.vg-shot'); if (!b) return;
+    const b = e.target.closest('.vg-shot, .vg-live'); if (!b) return;
+    const ph = b.closest('.vg-cell').querySelector('.vg-phone');
+    if (ph.querySelector('iframe')) return;
     const live = box.querySelector('.vg-phone iframe');
-    if (live) live.parentElement.innerHTML = shot(THEMES.find((t) => t.key === live.dataset.k), live.dataset.app);
+    if (live) { const c = live.closest('.vg-cell'); live.parentElement.innerHTML = shot(THEMES.find((t) => t.key === live.dataset.k), live.dataset.app); c.querySelector('.vg-live').setAttribute('aria-pressed', 'false'); }
     const t = THEMES.find((x) => x.key === b.dataset.k);
-    const ph = b.parentElement;
+    b.closest('.vg-cell').querySelector('.vg-live').setAttribute('aria-pressed', 'true');
     ph.innerHTML = `<iframe src="${src(t.key, b.dataset.app)}" title="${esc(`${NAMES[b.dataset.app]} in Richtung ${t.key.toUpperCase()} ${t.name}, live`)}" data-k="${t.key}" data-app="${b.dataset.app}"></iframe>`;
     ph.querySelector('iframe').focus();
   });

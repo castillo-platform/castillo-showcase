@@ -73,7 +73,7 @@
   .cs-icon-button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--cs-radius-250); color: var(--cs-color-text-default); flex: none; transition: background-color var(--cs-motion-duration-release) var(--cs-motion-easing-standard); }
   .cs-icon-button .cs-i { width: 22px; height: 22px; }
   .cs-icon-button.is-pressed { background: var(--cs-color-bg-pressed); transition: none; }
-  .cs-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); display: grid; place-items: center; letter-spacing: 0; flex: none; }
+  .cs-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent-tint); /* ≥4.5 auf accent-3 (color.js) */ font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); display: grid; place-items: center; letter-spacing: 0; flex: none; }
   .cs-avatar[data-initials]::before { content: attr(data-initials); }
   .cs-back { min-height: 44px; display: flex; align-items: center; gap: var(--cs-space-025); margin-left: calc(-1 * var(--cs-space-150)); padding-right: var(--cs-space-100); color: var(--cs-color-text-link); font-size: var(--cs-font-size-body); font-weight: var(--cs-font-weight-medium); flex: none; border-radius: var(--cs-radius-250); max-width: 45%; }
   .cs-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -98,9 +98,16 @@
   .cs-page--large.is-collapsed:not(.cs-page--has-sticky) .cs-topbar { box-shadow: 0 var(--cs-border-width-hairline) 0 var(--cs-color-border-separator); }
   .cs-page--large .cs-topbar__title { position: absolute; left: 60px; right: 60px; justify-content: center; font-size: var(--cs-font-size-headline); font-family: var(--cs-font-family-text); font-weight: var(--cs-font-weight-semibold); }
   .cs-page--large .cs-scroll { padding-top: var(--cs-safe-top); }
-  .cs-largetitle { display: flex; align-items: center; gap: var(--cs-space-150); min-height: 52px; padding: var(--cs-space-100) calc(var(--cs-page-margin) - var(--cs-space-150)) var(--cs-space-050) var(--cs-page-margin); }
-  .cs-largetitle h1 { flex: 1; min-width: 0; font-family: var(--cs-font-family-title); font-size: var(--cs-font-size-large-title); line-height: var(--cs-line-height-large-title); font-weight: var(--cs-font-weight-bold); letter-spacing: var(--cs-largetitle-tracking, -0.022em); text-wrap: balance; display: flex; align-items: baseline; gap: var(--cs-space-100); }
+  .cs-largetitle { display: flex; align-items: center; gap: var(--cs-space-100); min-height: 52px; padding: var(--cs-space-100) calc(var(--cs-page-margin) - var(--cs-space-150)) var(--cs-space-050) var(--cs-page-margin); }
+  .cs-largetitle h1 { flex: 1; min-width: 0; font-family: var(--cs-font-family-title); font-size: min(var(--cs-font-size-large-title), 9.5cqi); line-height: var(--cs-line-height-large-title); font-weight: var(--cs-font-weight-bold); letter-spacing: var(--cs-largetitle-tracking, -0.022em); text-wrap: balance; display: flex; align-items: baseline; gap: var(--cs-space-100); }
   .cs-largetitle h1:focus { outline: none; }
+  /* Titel und Kopfaktionen teilen sich die Zeile: wird es eng (schmales Gerät, grosse Schrift), schrumpft der Titel
+     wie bei iOS bis 9.5 % der Zeilenbreite und die Kapsel zeigt nur ihr Symbol (Name bleibt für Screenreader) */
+  .cs-largetitle { container: cs-largetitle / inline-size; }
+  @container cs-largetitle (max-width: 22em) {
+    .cs-largetitle .cs-capsule__pill > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .cs-largetitle .cs-capsule__pill { padding-left: 10px; padding-right: 10px; }
+  }
   .cs-largetitle .cs-count { font-size: 1.375rem; }
 
   /* Linie: Seiten mit angehefteter Suche tragen die Linie unter der Suche */
@@ -117,7 +124,7 @@
   .cs-section { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--cs-space-150); margin: var(--cs-space-300) 0 var(--cs-space-075); padding: 0 var(--cs-section-inset); min-height: 20px; scroll-margin-top: 120px; }
   .cs-section h2 { font-family: var(--cs-section-font); font-size: var(--cs-section-size); font-weight: var(--cs-section-weight); color: var(--cs-section-color); line-height: var(--cs-line-height-subhead); letter-spacing: 0; text-wrap: balance; }
   .cs-section__side { color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .cs-section__link { color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); min-height: 44px; min-width: 44px; margin: -14px calc(-1 * var(--cs-space-100)) -10px 0; padding: 0 var(--cs-space-100); display: flex; align-items: center; justify-content: flex-end; border-radius: var(--cs-radius-200); }
+  .cs-section__link { color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); min-height: 44px; min-width: 44px; margin: -14px calc(-1 * var(--cs-space-100)) -6px 0; padding: 0 var(--cs-space-100); display: flex; align-items: center; justify-content: flex-end; border-radius: var(--cs-radius-200); }
 
   /* ================= Gruppen und Zeilen ================= */
   .cs-group { background: var(--cs-color-bg-surface); border-radius: var(--cs-group-radius); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-group-border), var(--cs-group-shadow, 0 0 #0000); overflow: hidden; }
@@ -198,7 +205,7 @@
   .cs-stats .cs-stat:first-child { padding-left: var(--cs-section-inset); }
   .cs-stat + .cs-stat::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; border-left: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
   .cs-stat__value { order: -1; font-family: var(--cs-stat-font, var(--cs-font-family-text)); font-size: min(var(--cs-stat-value-size), 7cqi); font-weight: var(--cs-font-weight-semibold); letter-spacing: -0.025em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: proportional-nums; }
-  .cs-stat__label { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); margin-top: var(--cs-space-025); text-wrap: balance; overflow-wrap: anywhere; }
+  .cs-stat__label { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); margin-top: var(--cs-space-025); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; /* zu schmal: Silbentrennung statt Notumbruch */ }
   .cs-stat__delta { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); font-weight: var(--cs-font-weight-medium); margin-top: var(--cs-space-025); text-wrap: balance; }
 
   /* Sehr schmal (320 px, iPhone SE 1. Gen.): zwei Kennzahlen nebeneinander, die dritte als eigene Zeile darunter */
@@ -340,9 +347,10 @@
   .cs-kv { display: block; }
   .cs-kv__row { position: relative; display: flex; align-items: center; gap: var(--cs-space-150); min-height: 50px; padding: var(--cs-space-150) var(--cs-row-padding-x); }
   .cs-kv__row + .cs-kv__row::before { content: ''; position: absolute; top: 0; right: 0; left: var(--cs-row-padding-x); border-top: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
-  .cs-kv dt { flex: none; width: 104px; color: var(--cs-color-text-muted); }
+  /* Schlüssel mindestens 104 px; bei grosser Schrift breiter statt über den Rand */
+  .cs-kv dt { flex: none; min-width: 104px; max-width: 45%; color: var(--cs-color-text-muted); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
   .cs-kv dd { flex: 1; min-width: 0; display: flex; justify-content: flex-end; align-items: center; gap: var(--cs-space-100); font-weight: var(--cs-font-weight-medium); text-align: right; }
-  .cs-kv__value { min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cs-kv__value { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cs-kv__value--num { font-variant-numeric: tabular-nums; }
   .cs-kv dd .cs-i { width: 18px; height: 18px; color: var(--cs-color-text-muted); }
   .cs-kv__swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
@@ -412,9 +420,10 @@
   .cs-footer .cs-btn, .cs-confirm__actions .cs-btn { border-radius: 999px; }
   .cs-sheet .cs-group { background: var(--cs-color-bg-page); }
   .cs-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cs-space-050); margin-bottom: var(--cs-space-200); }
-  .cs-tile { display: flex; flex-direction: column; align-items: center; gap: var(--cs-space-100); padding: var(--cs-space-150) 0 var(--cs-space-100); border-radius: var(--cs-radius-300); min-height: 92px; min-width: 0; transition: background-color var(--cs-motion-spring-effects), transform var(--cs-motion-spring-effects-fast), border-radius var(--cs-motion-spring-effects-fast); }
+  .cs-tile { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--cs-space-100); padding: var(--cs-space-150) 0 var(--cs-space-100); border-radius: var(--cs-radius-300); min-height: 92px; min-width: 0; transition: background-color var(--cs-motion-spring-effects), transform var(--cs-motion-spring-effects-fast), border-radius var(--cs-motion-spring-effects-fast); }
   .cs-tile.is-pressed { background: var(--cs-color-bg-pressed); transform: scale(var(--cs-press-scale)); border-radius: calc(var(--cs-radius-300) - var(--cs-press-radius-step)); }
-  .cs-tile__label { font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); text-align: center; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+  /* Beschriftung bleibt in der eigenen Kachel: lange Wörter trennen auf zwei Zeilen statt in die Nachbarkachel zu laufen */
+  .cs-tile__label { font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); text-align: center; line-height: 1.2; max-width: 100%; padding: 0 2px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
   /* ================= Toast ================= */
   .cs-toast-layer { position: absolute; left: 0; right: 0; bottom: calc(var(--cs-tabbar-height) + var(--cs-safe-bottom) + var(--cs-space-150) + var(--cs-toast-lift, 0px)); z-index: var(--cs-z-toast); display: flex; justify-content: center; pointer-events: none; padding: 0 var(--cs-space-200); }
@@ -456,7 +465,7 @@
   .cs-tokline code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: var(--cs-font-size-subhead); color: var(--cs-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .cs-tokline b { font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: var(--cs-space-075); white-space: nowrap; }
   .cs-tokline i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 .5px var(--cs-color-border-ring-mark); flex: none; }
-  .cs-accentrow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--cs-space-100); }
+  .cs-accentrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75em, 1fr)); /* bricht um, statt App-Namen zu quetschen */ gap: var(--cs-space-100); }
   .cs-accentrow li { display: flex; flex-direction: column; gap: var(--cs-space-050); min-width: 0; }
   .cs-accentrow .cs-accentrow__solid { min-height: 36px; border-radius: var(--cs-radius-200); display: grid; place-items: center; font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); }
   .cs-accentrow .cs-accentrow__text { font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -568,6 +577,8 @@
   .cs-thumb--md .cs-thumb__pages, .cs-thumb--lg .cs-thumb__pages { right: 6px; bottom: 6px; min-width: 22px; height: 20px; line-height: 20px; border-radius: 6px; font-size: 12px; }
   .cs-preview__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: var(--cs-space-100); font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); font-weight: var(--cs-font-weight-semibold); text-wrap: pretty; hyphens: var(--cs-hyphens, auto); -webkit-hyphens: var(--cs-hyphens, auto); overflow-wrap: break-word; }
   .cs-preview__meta { display: flex; align-items: center; font-size: var(--cs-font-size-subhead); color: var(--cs-color-text-muted); margin-top: 2px; }
+  /* Metazeile einzeilig: Punkt und Text bleiben zusammen, zu lang endet mit Ellipse */
+  .cs-preview__metatext { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .cs-card__day { display: block; margin-top: var(--cs-space-100); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-accent); }
   .cs-card__day + .cs-card__title { margin-top: 0; }
@@ -787,10 +798,14 @@
   }
 
   /* ================= Farbstufen =================
-     --cs-v-accent (tokens/base.css, zur Laufzeit über data-cs-farbe): zurueckhaltend = Grundform darüber,
-     ausgewogen (Standard) = App-Palette in Bedienung und app-eigenen Objekten, kraeftig = zusätzlich Flächen in accent-2.
+     --cs-v-accent (tokens/base.css, zur Laufzeit über data-cs-farbe):
+     zurueckhaltend = Farbe nur in Logo, aktivem Tab, Hauptknopf und Punkten.
+     ausgewogen (Standard) = dazu Kennzahlen und Sektionsköpfe in App-Farbe, app-eigene Icon-Chips in der App-Palette,
+       Vorschlags-Zeile getönt, aktiver Tab als getönte Pille.
+     kraeftig = dazu getönter Seiten-, Kopf- und Tab-Grund (Karten bleiben weiss), stärker getönte Kennzahl-Karte,
+       Links und Chevrons in App-Farbe. Die getönten Gründe kommen aus color.js (feste Chroma, Kontrast geprüft).
      Kategorien behalten ihre Datenfarben. Geld bestätigen bleibt Tinte. In keiner Stufe: Verläufe, Glas,
-     getönte Seitengründe, farbige Kartenränder, farbige Kopfleiste. Kontrast: Text ≥4.5 (color.js), Grafik ≥3. */
+     farbige Kartenränder, dunkle Flächen. Kontrast: Text ≥4.5, Grafik ≥3. */
   .cs-ichip--own { --cs-ichip-bg: var(--cs-own-bg); --cs-ichip-fg: var(--cs-own-fg); --cs-ichip-glyph: var(--cs-own-glyph); }
   @container style(--cs-v-accent: ausgewogen) or style(--cs-v-accent: kraeftig) {
     .cs-app {
@@ -800,8 +815,9 @@
       --cs-color-indicator-negative: var(--cs-color-negative-app);
       --cs-chip-bg-selected: var(--cs-chip-bg-selected-color, var(--cs-color-bg-accent-soft));
       --cs-chip-text-selected: var(--cs-chip-text-selected-color, var(--cs-color-text-accent-tint));
+      --cs-section-color: var(--cs-color-text-accent-tint);
     }
-    /* Tab-Leiste: aktives Icon gefüllt auf getönter Kapsel */
+    /* Tab-Leiste: aktives Icon gefüllt auf getönter Pille */
     .cs-tab[aria-current="page"] .cs-i { fill-opacity: .32; }
     .cs-tab[aria-current="page"] .cs-tab__icon { background: var(--cs-color-bg-accent-soft); border-radius: 999px; padding: 2px 14px; margin: -2px 0; }
     /* Segmente: gewählter Teil getönt */
@@ -817,13 +833,28 @@
     .cs-progressbar > span { background: var(--cs-color-indicator-accent); }
     .cs-suggest-entry .cs-row__icon, .cs-intro > .cs-i { color: var(--cs-color-text-accent); }
     .cs-stats > .cs-stat:first-child .cs-stat__label::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--cs-color-indicator-accent); vertical-align: 1px; }
+    /* Sektionsköpfe und Kennzahlen in App-Farbe, Vorschlags-Zeile getönt */
+    .cs-section h2, .cs-section__head h2 { color: var(--cs-color-text-accent-tint); }
+    .cs-stats .cs-stat__value { color: var(--cs-color-text-accent-tint); }
+    .cs-suggest-entry .cs-group { background: var(--cs-color-bg-accent-wash); }
   }
   @container style(--cs-v-accent: kraeftig) {
-    /* Sektionsköpfe, Vorschlags-Zeile und Kennzahlen der Startseite auf accent-2 */
-    .cs-section h2 { color: var(--cs-color-text-accent-tint); }
-    .cs-suggest-entry .cs-group { background: var(--cs-color-bg-accent-wash); }
-    .cs-stats { background: var(--cs-color-bg-accent-wash); border-radius: max(var(--cs-group-radius), 8px); margin-left: calc(-1 * var(--cs-space-150)); margin-right: calc(-1 * var(--cs-space-150)); padding-left: var(--cs-space-150); padding-right: var(--cs-space-150); box-shadow: none; }
-    .cs-stats .cs-stat__value { color: var(--cs-color-text-accent-tint); }
+    /* Getönter Grund für Seite, Kopf- und Tab-Leiste; Zweittext und Icons auf geprüfte Stufen */
+    .cs-app {
+      --cs-color-bg-page: var(--cs-color-bg-accent-page);
+      --cs-color-bg-chrome: var(--cs-color-bg-accent-page);
+      --cs-topbar-bg: var(--cs-color-bg-accent-page);
+      --cs-color-text-muted: var(--cs-color-text-muted-tint);
+      --cs-color-text-subtle: var(--cs-color-text-subtle-tint);
+      --cs-color-text-link: var(--cs-color-link-tint);
+      --cs-color-text-positive: var(--cs-color-positive-tint);
+      background: var(--cs-color-bg-page);
+    }
+    /* Kennzahl-Karte und Vorschlags-Zeile stärker getönt */
+    .cs-suggest-entry .cs-group { background: var(--cs-color-bg-accent-card); }
+    .cs-stats { background: var(--cs-color-bg-accent-card); border-radius: max(var(--cs-group-radius), 8px); margin-left: calc(-1 * var(--cs-space-150)); margin-right: calc(-1 * var(--cs-space-150)); padding-left: var(--cs-space-150); padding-right: var(--cs-space-150); box-shadow: none; }
+    /* Links und Chevrons in App-Farbe */
+    .cs-row__chev, .cs-suggest__arrow { color: var(--cs-color-link-tint); }
     /* Tab-Leiste: aktives Label in accent-12 */
     .cs-tab[aria-current="page"] .cs-tab__label { color: var(--cs-color-text-accent-strong); }
   }
@@ -835,7 +866,8 @@
   .cs-footer { padding-left: max(var(--cs-page-margin), calc(var(--cs-page-margin) + var(--cs-safe-left))); padding-right: max(var(--cs-page-margin), calc(var(--cs-page-margin) + var(--cs-safe-right))); }
   .cs-tabbar { padding-left: max(var(--cs-corner-safe), var(--cs-safe-left)); padding-right: max(var(--cs-corner-safe), var(--cs-safe-right)); }
   .cs-toast-layer { padding-left: max(var(--cs-space-200), var(--cs-safe-left)); padding-right: max(var(--cs-space-200), var(--cs-safe-right)); }
-  .cs-sheet { left: max(var(--cs-sheet-inset), var(--cs-safe-left)); right: max(var(--cs-sheet-inset), var(--cs-safe-right)); }
+  /* nur schmal: breit ist das Sheet ein zentrierter Dialog (left 50 %), sonst rutscht er halb aus dem Bild */
+  @container cs-app (max-width: 899px) { .cs-sheet { left: max(var(--cs-sheet-inset), var(--cs-safe-left)); right: max(var(--cs-sheet-inset), var(--cs-safe-right)); } }
   /* Plattform-Marke (castillo oder niiku), kommt zur Laufzeit */
   .cs-platform { display: inline-flex; align-items: center; gap: 6px; margin-right: var(--cs-space-100); padding: 4px 10px 4px 6px; border-radius: 999px; background: var(--cs-color-bg-fill); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); }
   .cs-platform svg { width: 18px; height: 18px; fill: var(--cs-color-text-default); }

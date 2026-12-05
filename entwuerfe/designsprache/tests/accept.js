@@ -12,10 +12,12 @@
    Löschen, Kopfzahl der Paper-Karten, Fokus im Mehr-Sheet, Reduced Motion im Prototyp, axe landmark-one-main,
    Vergleichsseite (gleich hohe Karten, ein Live-Prototyp gleichzeitig, iPhone-Matrix mit App-Umschalter).
    Runde 6: Farbstufen (zurückhaltend, ausgewogen, kräftig) × Richtung × App: axe-Kontrast, Grafik-Kontrast ≥3
-   (eigene Icons, aktives Tab, Fortschritt, Fokusring), Owner-Regeln (keine Verläufe, kein Glas, kein getönter Grund,
-   keine farbige Kopfleiste, keine farbigen Kartenränder), Schalter im Mehr-Sheet.
-   Aufruf: AXE_DIR=<pfad zu axe-core> node tests/accept.js [--quick] [--only=mock|proto|farbe] [--farbe=<stufe>] [--jobs=N] [--shard=i/n]
-     --jobs: parallele Browser-Kontexte (Standard min(12, Kerne/2)); --shard: nur jede n-te Aufgabe ab i (für mehrere Maschinen) [--jobs=N] [--shard=i/n]
+   (eigene Icons, aktives Tab, Fortschritt, Fokusring), Owner-Regeln (keine Verläufe, kein Glas, keine farbigen
+   Kartenränder; getönter Seiten-, Kopf- und Tab-Grund nur und immer in kräftig, Karten dort weiss), Schalter im Mehr-Sheet.
+   Runde 7: Layout (tests/layout-checks.js: Überschneidungen, Überlauf, abgeschnittener Text, Notumbruch) in jeder
+   Entwurfs- und Prototyp-Ansicht und als Matrix Vergleich/Kit/Prototypen × 8 Breiten × 3 Stufen × 2 Marken, mit
+   Gegenprobe; Links: jede öffentliche URL (tests/public-urls.js) lädt und rendert, keine veröffentlichte Datei fehlt.
+   Aufruf: AXE_DIR=<pfad zu axe-core> node tests/accept.js [--quick] [--only=mock|proto|farbe|layout|links] [--farbe=<stufe>] [--jobs=N] [--shard=i/n]
      --jobs: parallele Browser-Kontexte (Standard min(12, Kerne/2)); --shard: nur jede n-te Aufgabe ab i (für mehrere Maschinen)
      --quick: nur Richtung A (Schnelllauf; Querformat-Fehler je Richtung zeigt erst der volle Lauf)
      --farbe: Entwurf und Prototyp in dieser Stufe statt ausgewogen
@@ -29,6 +31,8 @@ const globalDir = (() => { try { return require('child_process').execSync('npm r
 const pw = load(['playwright', path.join(globalDir, 'playwright')]);
 const axePath = (() => { for (const d of [process.env.AXE_DIR, path.join(__dirname, 'node_modules/axe-core'), path.join(globalDir, 'axe-core')].filter(Boolean)) { const f = path.join(d, 'axe.min.js'); if (fs.existsSync(f)) return f; } throw new Error('axe-core fehlt (AXE_DIR setzen)'); })();
 const AXE = fs.readFileSync(axePath, 'utf8');
+const { layoutChecks } = require('./layout-checks.js');
+const PUBLIC = require('./public-urls.js');
 /* Über HTTP ausliefern: WebKit meldet bei file:// eigene Zugriffsfehler in der Console */
 const http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
@@ -480,6 +484,7 @@ async function protoViews(cfg, theme, app) {
     if (v === '?more' && (await page.evaluate(() => document.querySelector('.cs-sheet-layer[data-kind="more"]').hidden))) add(cfg.name, where, 'Mehr-Sheet öffnet nicht');
     if (cfg.corner) (await page.evaluate(cornerCheck, { R: 62, buf: 8 })).forEach((i) => add(cfg.name, where, i));
     if (cfg.side) (await page.evaluate(sideCheck, cfg.side)).forEach((i) => add(cfg.name, where, i));
+    (await page.evaluate(layoutChecks)).forEach((i) => add(cfg.name, where, 'Layout: ' + i));
     (await axe(page)).forEach((x) => add(cfg.name, where, 'axe ' + x));
     if (!(await axeMain(page))) add(cfg.name, where, 'axe landmark-one-main: kein main');
     errs.splice(0).forEach((e) => add(cfg.name, where, 'Console: ' + e));
@@ -653,13 +658,16 @@ async function fullscreenJumps(page, cfg, errs) {
   await page.goto('about:blank'); await page.goto(`${BASE}index.html`); await wait(page, 600);
   (await page.evaluate(pageChecksCompare)).forEach((i) => add(cfg.name, 'Vergleich', i));
   (await axe(page)).forEach((x) => add(cfg.name, 'Vergleich', 'axe ' + x));
+  /* Gegenprobe: eine Live-Pille unten rechts auf dem Handybild muss anschlagen */
+  const g = await page.evaluate((fn) => { const ph = document.querySelector('#vgMatrix .vg-phone'); const pill = document.createElement('span'); pill.className = 'gegenprobe-pille'; pill.style.cssText = 'position:absolute;right:10px;bottom:10px;width:60px;height:32px;background:#000'; ph.append(pill); const hits = (0, eval)(`(${fn})`)(); pill.remove(); return hits; }, pageChecksCompare.toString());
+  if (!g.some((h) => h.includes('gegenprobe-pille'))) add(cfg.name, 'Vergleich', 'Gegenprobe Tab-Leiste schlägt nicht an');
   if (!(await axeMain(page))) add(cfg.name, 'Vergleich', 'axe landmark-one-main: kein main');
   await page.click('[data-view="detail"]'); await wait(page, 300);
   const narrow = await page.evaluate(() => matchMedia('(max-width: 720px)').matches);
   if (narrow) { await page.click('#vgApps [data-app="finance"]'); await wait(page, 200); }
   const sel = narrow ? '.vg-snap__item:nth-child(2) .vg-phone__open' : '.vg-table tbody tr:nth-child(2) td:nth-child(3) .vg-phone__open';
   /* Ein Live-Prototyp gleichzeitig */
-  const shots = narrow ? ['.vg-snap__item:nth-child(1) .vg-shot', '.vg-snap__item:nth-child(2) .vg-shot'] : ['.vg-table tbody tr:nth-child(1) td:nth-child(2) .vg-shot', '.vg-table tbody tr:nth-child(3) td:nth-child(4) .vg-shot'];
+  const shots = narrow ? ['.vg-snap__item:nth-child(1) .vg-live', '.vg-snap__item:nth-child(2) .vg-shot'] : ['.vg-table tbody tr:nth-child(1) td:nth-child(2) .vg-live', '.vg-table tbody tr:nth-child(3) td:nth-child(4) .vg-shot'];
   for (const s of shots) { await page.click(s); await wait(page, 300); }
   const nIf = await page.evaluate(() => document.querySelectorAll('#vgMatrix iframe').length);
   if (nIf !== 1) add(cfg.name, 'Vergleich', `${nIf} Live-Prototypen gleichzeitig`);
@@ -679,7 +687,23 @@ function pageChecksCompare() {
   if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`Seite breiter als Fenster (${document.documentElement.scrollWidth})`);
   document.querySelectorAll('a[href], button').forEach((el) => { if (el.closest('p, li') && getComputedStyle(el).display === 'inline') return; /* Links im Fließtext */ const r = el.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5)) out.push(`Tap-Ziel ${Math.round(r.width)}×${Math.round(r.height)}: ${el.textContent.trim().slice(0, 30)}`); });
   if (document.querySelectorAll('h1').length !== 1) out.push('nicht genau eine h1');
-  return out;
+  /* Matrix-Kacheln: nichts liegt über der Tab-Leiste im Handybild (unterste 83 von 844 px: 49 Leiste + 34 Home-Indikator),
+     und jedes Bild ist geladen (keine leere Kachel) */
+  for (const ph of document.querySelectorAll('#vgMatrix .vg-phone')) {
+    const r = ph.getBoundingClientRect(); if (!r.width) continue;
+    const top = r.top + r.height * (844 - 83) / 844;
+    const media = ph.querySelector('img, iframe');
+    for (const el of document.querySelectorAll('body *')) {
+      if (el === media || el.contains(media) || ph.contains(el) && el.matches('.vg-shot') || media && media.contains(el)) continue;
+      const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) < 0.05) continue;
+      if (!ph.contains(el) && cs.position !== 'absolute' && cs.position !== 'fixed') continue;
+      const e = el.getBoundingClientRect(); if (e.width < 1 || e.height < 1) continue;
+      if (e.left < r.right - 1 && e.right > r.left + 1 && e.top < r.bottom - 1 && e.bottom > top + 1) { out.push(`verdeckt die Tab-Leiste im Handybild: ${el.className || el.tagName}`); break; }
+    }
+    const img = ph.querySelector('img');
+    if (img && !(img.complete && img.naturalWidth > 0)) out.push(`Kachel leer (Bild nicht geladen): ${img.getAttribute('src')}`);
+  }
+  return [...new Set(out)];
 }
 
 async function protoReducedMotion(browser, cfg) {
@@ -704,7 +728,8 @@ async function reducedMotion(browser, cfg) {
 
 /* ---------- Farbstufen: Kontrast und Owner-Regeln je Stufe × Richtung × App ----------
    Text über axe color-contrast (≥4.5), Grafik (≥3): eigene Icon-Chips, aktives Tab-Icon, Fortschritt, Fokusring.
-   In keiner Stufe: Verläufe, Glas (backdrop-filter), getönter Seitengrund, farbige Kopfleiste, farbige Kartenränder. */
+   In keiner Stufe: Verläufe, Glas (backdrop-filter), farbige Kartenränder. Getönter Seiten-, Kopf- und Tab-Grund nur und
+   immer in kräftig, Karten bleiben dort weiss. */
 function colorChecks() {
   const out = [];
   const parse = (c) => {
@@ -743,9 +768,28 @@ function colorChecks() {
   const hex2rgb = (h) => `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`;
   const page = document.querySelector('.cs-page.is-top .cs-scroll') || document.querySelector('.cs-page.is-top');
   const grounds = ['--cs-neutral-page', '--cs-neutral-surface', '--cs-neutral-chrome'].map((v) => hex2rgb(neutral(v)));
-  if (page) { const b = bgOf(page); if (!grounds.some((g) => same(`rgb(${b.slice(0, 3).join(', ')})`, g))) out.push(`Seitengrund getönt: rgb(${b.slice(0, 3).map(Math.round).join(', ')})`); }
+  /* zurückhaltend und ausgewogen: Seiten- und Kopfgrund neutral. kräftig: beide im getönten App-Grund, Karten weiss */
+  const strong = document.documentElement.dataset.csFarbe === 'kraeftig';
+  const tinted = hex2rgb(neutral('--cs-color-bg-accent-page') || '#000000');
+  const rgbOf = (b) => `rgb(${b.slice(0, 3).map(Math.round).join(', ')})`;
+  if (page) {
+    const b = rgbOf(bgOf(page));
+    if (!strong && !grounds.some((g) => same(b, g))) out.push(`Seitengrund getönt: ${b}`);
+    if (strong && !same(b, tinted)) out.push(`Seitengrund in kräftig nicht getönt: ${b}`);
+  }
   const bar = document.querySelector('.cs-page.is-top > .cs-topbar');
-  if (bar && vis(bar)) { const c = parse(getComputedStyle(bar).backgroundColor); if (c && c[3] > 0.5 && !grounds.some((g) => same(getComputedStyle(bar).backgroundColor, g))) out.push(`Kopfleiste farbig: ${getComputedStyle(bar).backgroundColor}`); }
+  if (bar && vis(bar)) {
+    const bc = getComputedStyle(bar).backgroundColor, c = parse(bc);
+    if (!strong && c && c[3] > 0.5 && !grounds.some((g) => same(bc, g))) out.push(`Kopfleiste farbig: ${bc}`);
+    if (strong && !same(rgbOf(bgOf(bar)), tinted)) out.push(`Kopfleiste in kräftig nicht getönt: ${bc}`);
+  }
+  const tabbar = document.querySelector('.cs-tabbar');
+  if (strong && tabbar && vis(tabbar) && !same(rgbOf(bgOf(tabbar)), tinted)) out.push(`Tab-Leiste in kräftig nicht getönt: ${getComputedStyle(tabbar).backgroundColor}`);
+  if (strong) document.querySelectorAll('.cs-page.is-top .cs-group').forEach((g) => {
+    if (g.closest('.cs-suggest-entry, .cs-sheet') || !vis(g)) return;
+    const b = parse(getComputedStyle(g).backgroundColor);
+    if (b && b[3] > 0.5 && same(getComputedStyle(g).backgroundColor, tinted)) out.push('Karte in kräftig nicht weiss');
+  });
   const acc = neutral('--cs-color-bg-accent') ? parse(hex2rgb(neutral('--cs-color-bg-accent'))) : null;
   document.querySelectorAll('.cs-page.is-top .cs-group, .cs-page.is-top .cs-card').forEach((g) => {
     const cs = getComputedStyle(g);
@@ -805,12 +849,17 @@ async function farbProto(f, theme) {
 }
 async function farbGegen() {
   /* Gegenprobe: Verlauf, getönter Grund, blasses Tab-Icon und farbige Kopfleiste müssen anschlagen */
-  const { ctx, page } = await openPage('chromium', FARB_CTX, [(c) => farbeInit(c, 'kraeftig')]);
-  await page.goto('about:blank'); await page.goto(`${URL}#a/paper/app/phone/home/doc:p1`); await settle(page);
-  await page.addStyleTag({ content: '.cs-page.is-top .cs-group{background-image:linear-gradient(#fff,#eee)!important}.cs-page.is-top .cs-scroll{background:#ffe7e1!important}.cs-tab[aria-current="page"] .cs-tab__icon{color:#f4f4f4!important}.cs-page.is-top>.cs-topbar{background:#d54220!important}' }); await settle(page);
-  const hits = await page.evaluate(colorChecks);
-  for (const k of ['Verlauf', 'Seitengrund', 'Tab-Icon', 'Kopfleiste']) if (!hits.some((h) => h.includes(k))) add('Farbe kraeftig', 'Gegenprobe', `${k} schlägt nicht an`);
-  await ctx.close();
+  for (const f of ['ausgewogen', 'kraeftig']) {
+    const { ctx, page } = await openPage('chromium', FARB_CTX, [(c) => farbeInit(c, f)]);
+    await page.goto('about:blank'); await page.goto(`${URL}#a/paper/app/phone/home/doc:p1`); await settle(page);
+    /* ausgewogen: getönter Grund und farbige Kopfleiste verboten; kräftig: neutraler Grund und weisse Kopf-/Tab-Leiste verboten */
+    const ground = f === 'kraeftig' ? '#ffffff' : '#ffe7e1', bar = f === 'kraeftig' ? '#ffffff' : '#d54220';
+    await page.addStyleTag({ content: `.cs-page.is-top .cs-group{background-image:linear-gradient(#fff,#eee)!important}.cs-page.is-top .cs-scroll,.cs-page.is-top{background:${ground}!important}.cs-tab[aria-current="page"] .cs-tab__icon{color:#f4f4f4!important}.cs-page.is-top>.cs-topbar{background:${bar}!important}.cs-tabbar{background:#fff!important}` }); await settle(page);
+    const hits = await page.evaluate(colorChecks);
+    const keys = f === 'kraeftig' ? ['Verlauf', 'Seitengrund', 'Tab-Icon', 'Kopfleiste', 'Tab-Leiste'] : ['Verlauf', 'Seitengrund', 'Tab-Icon', 'Kopfleiste'];
+    for (const k of keys) if (!hits.some((h) => h.includes(k))) add(`Farbe ${f}`, 'Gegenprobe', `${k} schlägt nicht an`);
+    await ctx.close();
+  }
   return 0;
 }
 
@@ -829,6 +878,7 @@ async function mockViews(cfg, theme, app) {
     await settle(page);
     const issues = await page.evaluate(pageChecks, cfg.min);
     issues.forEach((i) => add(cfg.name, hash, i));
+    (await page.evaluate(layoutChecks)).forEach((i) => add(cfg.name, hash, 'Layout: ' + i));
     (await axe(page)).forEach((v2) => add(cfg.name, hash, 'axe ' + v2));
     errs.splice(0).forEach((e) => add(cfg.name, hash, 'Console: ' + e));
     n++;
@@ -846,6 +896,93 @@ async function mockInteract(cfg, theme) {
 async function mockExtra(cfg) {
   const browser = await browserFor(cfg.browser);
   await reducedMotion(browser, cfg); await systemBack(browser, cfg);
+  return 0;
+}
+
+/* ---------- Runde 7: Layout-Matrix und öffentliche Links ----------
+   Layout: Einstiegsseiten (Vergleich, Kit, Prototypen je App, Mehr-Sheet) bei 8 Breiten × 3 Farbstufen × 2 Marken
+   auf Überschneidungen, Überlauf, abgeschnittenen Text und Notumbrüche (tests/layout-checks.js). */
+const LAYOUT_W = { 375: 812, 402: 874, 440: 956, 768: 1024, 1024: 768, 1280: 800, 1440: 900, 1920: 1080 };
+const LAYOUT_PAGES = ['index.html', 'kit/index.html', ...THEMES.flatMap((d) => ['paper', 'finance', 'omni'].flatMap((a) => [`${d}/index.html#${a}/home`, `${d}/index.html?open=more#${a}/home`]))];
+async function layoutTask(pg, w) {
+  const mobile = w < 768;
+  const { ctx, page, errs } = await openPage('chromium', { viewport: { width: w, height: LAYOUT_W[w] }, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+  let n = 0;
+  for (const f of FARBEN) for (const brand of ['', 'niiku']) {
+    const [file0, hash] = pg.split('#'); const [file, qs] = file0.split('?'); const q = new URLSearchParams(qs || '');
+    if (f !== 'ausgewogen') q.set('farbe', f); if (brand) q.set('brand', brand);
+    const u = `${file}${q.toString() ? `?${q}` : ''}${hash ? `#${hash}` : ''}`;
+    const where = `${w} ${u}`;
+    await page.goto('about:blank'); await page.goto(BASE + u); await settle(page, q.has('open') ? 250 : 0);
+    (await page.evaluate(layoutChecks)).forEach((i) => add('Layout', where, i));
+    if (file === 'index.html') {
+      await page.waitForFunction(() => [...document.querySelectorAll('#vgMatrix img')].every((i) => i.complete), null, { timeout: 5000 }).catch(() => {});
+      (await page.evaluate(pageChecksCompare)).forEach((i) => add('Layout', where, i));
+    }
+    errs.splice(0).forEach((e) => add('Layout', where, 'Console: ' + e));
+    n++;
+  }
+  await ctx.close();
+  return n;
+}
+/* Gegenprobe: eine erzwungene Überschneidung, ein Notumbruch und ein Überlauf müssen anschlagen */
+async function layoutGegen() {
+  const { ctx, page } = await openPage('chromium', { viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#paper/home`); await settle(page);
+  await page.addStyleTag({ content: '.cs-page.is-top .cs-section__link{transform:translateX(-300px)}.cs-page.is-top .cs-stat__label{width:30px!important;overflow-wrap:anywhere}.cs-page.is-top .cs-section h2{width:20px!important;white-space:nowrap!important}' }); await settle(page);
+  const hits = await page.evaluate(layoutChecks);
+  for (const k of ['Überschneidung', 'Notumbruch', 'läuft über']) if (!hits.some((h) => h.includes(k))) add('Layout', 'Gegenprobe', `${k} schlägt nicht an`);
+  await ctx.close();
+  return 0;
+}
+/* Links: jede öffentliche URL lädt (200), rendert und behält ihren Zustand; keine veröffentlichte Datei fehlt */
+async function linksTask(list) {
+  const { ctx, page, errs } = await openPage('chromium', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  let n = 0;
+  for (const p of list) {
+    const where = PUBLIC.PUBLISHED + p.url;
+    await page.goto('about:blank');
+    const res = await page.goto(BASE + p.url);
+    if (!res || res.status() !== 200) { add('Links', where, `HTTP ${res ? res.status() : 'keine Antwort'}`); continue; }
+    if (p.kind === 'manifest') {
+      let m = null; try { m = JSON.parse(await res.text()); } catch { add('Links', where, 'Manifest kein JSON'); }
+      if (m) for (const [k, v] of Object.entries(PUBLIC.MANIFEST)) if (m[k] !== v) add('Links', where, `Manifest ${k} ist ${JSON.stringify(m[k])}, erwartet ${JSON.stringify(v)}`);
+      n++; continue;
+    }
+    await settle(page, p.more ? 250 : 0);
+    const st = await page.evaluate(() => ({
+      hash: location.hash.slice(1), farbe: document.documentElement.dataset.csFarbe || document.querySelector('#vgFarben [aria-pressed="true"]')?.dataset.farbe,
+      matrixFarbe: [...document.querySelectorAll('#vgMatrix img')].map((i) => i.getAttribute('src')).join(' '),
+      h1: (document.querySelector('.cs-page.is-top h1, .vg h1, main h1, h1')?.textContent || '').trim(),
+      proto: !!document.querySelector('.cs-page.is-top .cs-scroll *'),
+      kit: !!document.querySelector('#mkStage .cs-app *'),
+      vg: !!document.querySelector('#vgMatrix *'),
+      brand: (document.querySelector('.cs-platform')?.textContent || '').trim(),
+      more: document.querySelector('.cs-sheet-layer[data-kind="more"]') ? !document.querySelector('.cs-sheet-layer[data-kind="more"]').hidden : false,
+      anchors: [...document.querySelectorAll('[id]')].map((e) => e.id),
+    }));
+    if (!st.h1) add('Links', where, 'keine Überschrift gerendert');
+    if (p.kind === 'proto' && !st.proto) add('Links', where, 'Prototyp leer');
+    if (p.kind === 'kit' && !st.kit) add('Links', where, 'Kit zeigt keine App');
+    if (p.kind === 'vergleich' && !st.vg) add('Links', where, 'Matrix leer');
+    if (p.hash && st.hash !== p.hash) add('Links', where, `Route springt auf #${st.hash}`);
+    if (p.farbe && st.farbe !== p.farbe) add('Links', where, `Farbstufe ${st.farbe} statt ${p.farbe}`);
+    if (p.kind === 'vergleich' && p.farbe && p.farbe !== 'ausgewogen' && !st.matrixFarbe.includes(`-${p.farbe}.jpg`)) add('Links', where, 'Matrix zeigt nicht die Bilder der Stufe');
+    if (p.brand && st.brand !== p.brand) add('Links', where, `Marke „${st.brand}“ statt ${p.brand}`);
+    if (p.more && !st.more) add('Links', where, 'Mehr-Sheet nicht offen');
+    if (p.anchor && !st.anchors.includes(p.anchor)) add('Links', where, `Anker #${p.anchor} fehlt`);
+    errs.splice(0).forEach((e) => add('Links', where, 'Console: ' + e));
+    n++;
+  }
+  await ctx.close();
+  return n;
+}
+function filesTask() {
+  /* jede veröffentlichte (in HEAD eingecheckte) Datei existiert noch unter demselben Pfad */
+  let files = [];
+  try { files = require('child_process').execSync('git ls-tree -r --name-only HEAD -- .', { cwd: path.join(__dirname, '..'), encoding: 'utf8' }).split('\n').filter(Boolean); } catch (e) { add('Links', 'Dateien', 'git ls-tree nicht möglich: ' + String(e).split('\n')[0]); return 0; }
+  const gone = files.filter((f) => !fs.existsSync(path.join(__dirname, '..', f)));
+  gone.forEach((f) => add('Links', 'Dateien', `veröffentlichte Datei fehlt: ${f}`));
   return 0;
 }
 
@@ -870,7 +1007,16 @@ async function mockExtra(cfg) {
   }
   if (!ONLY || ONLY === 'farbe') for (const f of FARBEN) {
     for (const theme of QUICK ? ['a'] : THEMES) { for (const app of APPS) T(`Farbe ${f}`, () => farbViews(f, theme, app)); T(`Farbe ${f}`, () => farbProto(f, theme)); }
-    if (f === 'kraeftig') T(`Farbe ${f}`, () => farbGegen());
+    if (f === 'kraeftig') T('Farbe Gegenprobe', () => farbGegen());
+  }
+  if (!ONLY || ONLY === 'layout') {
+    for (const pg of LAYOUT_PAGES) for (const w of Object.keys(LAYOUT_W).map(Number)) T('Layout', () => layoutTask(pg, w));
+    T('Layout', () => layoutGegen());
+  }
+  if (!ONLY || ONLY === 'links') {
+    const all = PUBLIC.pages();
+    for (let i = 0; i < all.length; i += 16) { const chunk = all.slice(i, i + 16); T('Links', () => linksTask(chunk)); }
+    T('Links', async () => filesTask());
   }
   const mine = tasks.map((t, i) => i).filter((i) => !SHARD || i % SHARD[1] === SHARD[0]);
   const order = [...mine.filter((i) => tasks[i].long), ...mine.filter((i) => !tasks[i].long)];

@@ -26,13 +26,13 @@
   .mk-row { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 44px; }
   .mk-lbl { font-size: 14px; font-weight: 500; color: #5b616b; margin-right: 4px; }
   .mk-arrow { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: #16181d; flex: none; }
-  .mk-dirs { display: flex; gap: 2px; }
+  .mk-dirs { display: flex; gap: 8px; }
   .mk-dir { height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #5b616b; white-space: nowrap; }
   .mk-dir b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: rgb(0 0 0 / .06); color: #16181d; font-size: 14px; font-weight: 600; }
   .mk-dir[aria-pressed="true"] { color: #16181d; font-weight: 600; background: rgb(0 0 0 / .06); }
   .mk-dir[aria-pressed="true"] b { background: #16181d; color: #fff; }
-  .mk-apps { display: flex; gap: 2px; }
-  .mk-app { height: 44px; padding: 0 10px 0 6px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #5b616b; white-space: nowrap; }
+  .mk-apps { display: flex; gap: 8px; }
+  .mk-app { height: 44px; padding: 0 12px 0 8px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #5b616b; white-space: nowrap; }
   .mk-app[aria-pressed="true"] { color: #16181d; font-weight: 600; background: rgb(0 0 0 / .06); }
   .mk-logo { width: 26px; height: 26px; border-radius: 22%; display: grid; place-items: center; color: #fff; flex: none; }
   .mk-logo svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
@@ -45,6 +45,15 @@
   .mk-seg button { isolation: isolate; }
   .mk-seg .mk-i { width: 18px; height: 18px; }
   .mk-spacer { flex: 1; }
+  /* Werkzeuge (Vollbild, Vergleich, Ansicht, Farbe, Gerät) als ein Block: passt er nicht neben die Apps,
+     rutscht er geschlossen in die nächste Zeile und bricht dort selbst um. Nichts schrumpft unter seinen Inhalt. */
+  .mk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+  @media (min-width: 760px) {
+    .mk-row { flex-wrap: wrap; }
+    .mk-row > *, .mk-tools > * { flex: none; }
+    .mk-row > .mk-spacer { flex: 1 0 16px; }
+    .mk-row--app .mk-tools { flex: 0 1 auto; }
+  }
   .mk-cur { display: none; }
   .mk-more { display: none; }
 
@@ -100,6 +109,7 @@
     .mk-cur .mk-count { font-weight: 500; }
     .mk-more { display: grid; }
     .mk-spacer { display: none; }
+    .mk-tools { display: contents; }
     .mk-stage { padding: 0; gap: 0; display: block; position: relative; overflow: hidden; }
     .mk-notes { position: absolute; inset: 0 0 auto 0; z-index: 70; width: auto; max-height: 100%; overflow: auto; background: var(--mk-bg, #fff); padding: 12px 16px 20px; box-shadow: 0 .5px 0 rgb(0 0 0 / .12), 0 12px 24px rgb(0 0 0 / .08); }
     .mk-device--phone, .mk-device--desktop {
@@ -114,6 +124,19 @@
   .mk-full--quiet { background: none; color: #16181d; }
   .mk-full:focus-visible { outline: 2px solid #16181d; outline-offset: 2px; }
   @media (max-width: 559px) { .mk-full--quiet { display: none; } }
+  /* iPhone-Breite: Vollbild nur als Symbol, damit App-Name und Zähler Platz haben */
+  @media (max-width: 459px) {
+    .mk-full span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .mk-full { padding: 0; width: 44px; }
+    .mk-seg button { padding: 0 10px; }
+  }
+  /* iPhone-Breite: App-Wechsler zeigt Name und Zähler, das Logo entfällt (die App selbst trägt es) */
+  @media (max-width: 409px) {
+    .mk-seg button { padding: 0 8px; min-width: 44px; justify-content: center; }
+    .mk-cur { gap: 6px; }
+    .mk-cur .mk-logo { display: none; }
+    .mk-row--app { gap: 2px; }
+  }
   @media (max-width: 359px) {
     .mk-full span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .mk-full { padding: 0; }

@@ -24,6 +24,7 @@
   function setFarbe(id) {
     if (!FARBEN.some(f => f.id === id)) return;
     FARBE = id; applyFarbe();
+    if (PROTO) protoChrome();
     const q = new URLSearchParams(location.search); id === 'ausgewogen' ? q.delete('farbe') : q.set('farbe', id); q.delete('open');
     const t = q.toString(); history.replaceState(history.state, '', `${location.pathname}${t ? `?${t}` : ''}${location.hash}`);
   }
@@ -66,7 +67,7 @@
   const short = s => { const d = dt(s); return `${d.getUTCDate()}.${NB}${MON[d.getUTCMonth()]}`; };
   const dayLabel = s => { const n = days(s); if (n === 0) return 'Heute'; if (n === -1) return 'Gestern'; const d = dt(s); return `${WD[d.getUTCDay()]}, ${d.getUTCDate()}.${NB}${MON[d.getUTCMonth()]}`; };
   /* Weiche Trennstellen für lange Komposita in schmalen Kacheln: nicht jede Engine trennt Deutsch (WebKit unter Linux nicht). */
-  const shy = (s) => s.replace(/(kosten|beitrags|lohn|steuer)((?:ab)?rechnung)/gi, '$1\u00AD$2');
+  const shy = (s) => s.replace(/(kosten|beitrags|lohn|steuer)((?:ab)?rechnung)/gi, '$1\u00AD$2').replace(/(neben)(kosten)/gi, '$1\u00AD$2').replace(/(zahn)(reinigung)/gi, '$1\u00AD$2');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
   const pct = v => `${String(v).replace('-', MINUS)}${NB}%`;
@@ -454,7 +455,7 @@
             ${suggestEntry('paper')}
             <div class="cs-start-grid"><div>
             ${section('Zuletzt eingegangen', sideText(`${recent.length}${NB}Dokumente${neu.length ? `, ${neu.length}${NB}neu` : ''}`))}
-            <ul class="cs-previews" role="list">${recent.map(d => `<li><a class="cs-preview" href="${hrefFor(`doc:${d.id}`)}" data-push="doc:${d.id}" data-fk="preview:${d.id}">${thumb(d, 'cs-thumb--md')}<span class="cs-preview__title">${shy(esc(d.title))}</span><span class="cs-preview__meta">${isNewDoc(d) ? dot() : ''}${short(d.date)} · ${d.pages}${NB}S.</span></a></li>`).join('')}</ul>
+            <ul class="cs-previews" role="list">${recent.map(d => `<li><a class="cs-preview" href="${hrefFor(`doc:${d.id}`)}" data-push="doc:${d.id}" data-fk="preview:${d.id}">${thumb(d, 'cs-thumb--md')}<span class="cs-preview__title">${shy(esc(d.title))}</span><span class="cs-preview__meta">${isNewDoc(d) ? dot() : ''}<span class="cs-preview__metatext">${short(d.date)} · ${d.pages}${NB}S.</span></span></a></li>`).join('')}</ul>
             ${section('Fällig', sideLink('Alle', 'due', 'Fristen'))}${group(due.map(d => docRow(d)))}
             </div><div>
             ${section('Nach Art')}${group(kinds.map((k, i) => row({ key: `kind:${k}`, push: `kind:${k}`, lead: ownChip(D.docKinds[k], [1, 3, 6, 7, 5][i]), title: k, value: `${docs().filter(d => d.kind === k).length}`, tone: 'cs-muted' })))}
@@ -2039,7 +2040,7 @@
       <h3>${a.name} · ${a.note}</h3><ul><li><span><span class="mk-sw" style="background:${r.bgAccent}"></span>Fläche ${r.bgAccent}, Schrift ${r.checks.onAccent.toFixed(1)}:1</span></li><li><span><span class="mk-sw" style="background:${r.textAccent}"></span>Text ${r.textAccent}, ${r.checks.text.toFixed(1)}:1</span></li>${r.nearNegative ? '<li>Nah am Negativ-Rot: Löschen nur als Quiet-Text</li>' : ''}</ul>
       <h3>Zum Ausprobieren</h3><ul><li>Zeile antippen, dann vom linken Rand nach rechts wischen</li><li>Mehr: Sheet ziehen, rastet unter der ersten Kachelreihe und ganz oben</li><li>Aktiven Tab erneut tippen: zur Wurzel, dann nach oben</li><li>Zeile gedrückt halten (oder Rechtsklick): Kontextmenü</li><li>Übersicht, Eingang, Heute: Vorschläge prüfen und übernehmen</li><li>Buchung: Geprüft, Ausblenden mit Widerrufen (Cmd/Strg+Z)</li><li>Übersicht: Aktualisieren zeigt den Ladezustand</li></ul>
       <h3>Regeln für alle Apps</h3><ul><li>Hauptaktion unten angedockt, über der Tab-Leiste, eine pro Seite</li><li>Geld bestätigen (Übernehmen, Bezahlen) in Tinte, nicht in der App-Farbe</li><li>Kopfaktionen getönt in der App-Farbe, nie als gefüllte Pille</li><li>Rot nur für Destruktives (Löschen); Ausblenden und Verwerfen grau</li><li>Löschen steht abgesetzt am Ende der Detailseite, nie neben der Hauptaktion</li><li>KI-Vorschläge: sichere gesammelt übernehmen, unsichere einzeln prüfen</li></ul>
-      <h3>Farbe</h3><ul><li>zurückhaltend: App-Farbe in Logo, Tab, Hauptknopf und Punkten</li><li>ausgewogen (Standard): dazu Auswahl, Links, Kopfaktion, Fortschritt, KI-Symbol und app-eigene Symbole in der App-Palette</li><li>kräftig: dazu Sektionsköpfe, Kennzahlen und Vorschlags-Zeile auf getönter Fläche</li><li>Kategorien behalten immer ihre Datenfarben; nie Verläufe, Glas, getönte Seitengründe, farbige Kopfleiste oder Kartenränder</li></ul>`;
+      <h3>Farbe</h3><ul><li>zurückhaltend: App-Farbe nur in Logo, aktivem Tab, Hauptknopf und Punkten</li><li>ausgewogen (Standard): dazu Kennzahlen, Sektionsköpfe, Auswahl, Links, Kopfaktion, Fortschritt, KI-Symbol und app-eigene Symbole in der App-Palette, Vorschlags-Zeile leicht getönt, aktiver Tab als getönte Pille</li><li>kräftig: dazu Seite, Kopf- und Tab-Leiste im getönten App-Grund, Karten bleiben weiss; Kennzahl-Karte stärker getönt, Links und Chevrons in App-Farbe</li><li>Kategorien behalten immer ihre Datenfarben; nie Verläufe, Glas, dunkle Flächen oder farbige Kartenränder; getönte Gründe nur in kräftig</li></ul>`;
   }
   mk.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
