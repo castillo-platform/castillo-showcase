@@ -1,0 +1,72 @@
+/* Erzeugt von color.js (node color.js build). Nicht von Hand ändern. */
+@layer cs.accent {
+[data-cs-theme="ruhig"][data-cs-app="finance"] {
+  --cs-color-bg-accent: #1f53b8;
+  --cs-color-bg-accent-hover: #1346ab;
+  --cs-color-bg-accent-soft: #e3edff;
+  --cs-color-text-accent: #1f53b8;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #1f53b8;
+  --cs-color-border-accent: #1f53b8;
+  --cs-color-focus-ring: #1f53b8;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #f9fbff;
+  --cs-accent-2: #f1f6ff;
+  --cs-accent-3: #e3edff;
+  --cs-accent-4: #d4e4ff;
+  --cs-accent-5: #c3d8ff;
+  --cs-accent-6: #accaff;
+  --cs-accent-7: #8eb6ff;
+  --cs-accent-8: #689cfd;
+  --cs-accent-9: #1f53b8;
+  --cs-accent-10: #1043a8;
+  --cs-accent-11: #063a9e;
+  --cs-accent-12: #0a2353;
+}
+[data-cs-theme="warm"][data-cs-app="finance"] {
+  --cs-color-bg-accent: #1f53b8;
+  --cs-color-bg-accent-hover: #1346ab;
+  --cs-color-bg-accent-soft: #e3edff;
+  --cs-color-text-accent: #1f53b8;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #1f53b8;
+  --cs-color-border-accent: #1f53b8;
+  --cs-color-focus-ring: #1f53b8;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #f9fbff;
+  --cs-accent-2: #f1f6ff;
+  --cs-accent-3: #e3edff;
+  --cs-accent-4: #d4e4ff;
+  --cs-accent-5: #c3d8ff;
+  --cs-accent-6: #accaff;
+  --cs-accent-7: #8eb6ff;
+  --cs-accent-8: #689cfd;
+  --cs-accent-9: #1f53b8;
+  --cs-accent-10: #1043a8;
+  --cs-accent-11: #063a9e;
+  --cs-accent-12: #0a2353;
+}
+[data-cs-theme="praezise"][data-cs-app="finance"] {
+  --cs-color-bg-accent: #1f53b8;
+  --cs-color-bg-accent-hover: #1346ab;
+  --cs-color-bg-accent-soft: #e3edff;
+  --cs-color-text-accent: #1f53b8;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #1f53b8;
+  --cs-color-border-accent: #1f53b8;
+  --cs-color-focus-ring: #1f53b8;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #f9fbff;
+  --cs-accent-2: #f1f6ff;
+  --cs-accent-3: #e3edff;
+  --cs-accent-4: #d4e4ff;
+  --cs-accent-5: #c3d8ff;
+  --cs-accent-6: #accaff;
+  --cs-accent-7: #8eb6ff;
+  --cs-accent-8: #689cfd;
+  --cs-accent-9: #1f53b8;
+  --cs-accent-10: #1043a8;
+  --cs-accent-11: #063a9e;
+  --cs-accent-12: #0a2353;
+}
+}

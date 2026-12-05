@@ -1,0 +1,77 @@
+/* Theme C · Präzise. Nur Token-Werte. Der grosse einklappende Titel ist eine Komponenten-Variante;
+   das Theme wählt sie über --cs-theme-topbar-variant. */
+@layer cs.theme {
+  [data-cs-theme="praezise"] {
+    --cs-theme-topbar-variant: large;
+
+    /* Neutrals (iOS-Grau) */
+    --cs-neutral-page: #f2f2f7;
+    --cs-neutral-surface: #ffffff;
+    --cs-neutral-chrome: #ffffff;
+    --cs-neutral-fill: rgb(118 118 128 / .12);
+    --cs-neutral-text-1: #1c1c1e;
+    --cs-neutral-text-2: #66666c;
+    --cs-neutral-text-3: #8e8e93;
+    --cs-neutral-separator: #dcdce1;
+    --cs-neutral-border-input: #7f7f85;
+
+    /* Schriften */
+    --cs-font-family-text: 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --cs-font-family-title: var(--cs-font-family-text);
+    --cs-font-family-hero: var(--cs-font-family-text);
+    --cs-font-feature-text: normal;
+
+    /* Kopf: kompakte Leiste 16/600, grosser Titel 32/700 */
+    --cs-topbar-bg: var(--cs-color-bg-page);
+    --cs-topbar-line: transparent;
+    --cs-title-size: var(--cs-font-size-headline);
+    --cs-title-weight: var(--cs-font-weight-semibold);
+    --cs-title-tracking: var(--cs-letter-spacing-body);
+
+    /* Sektionsköpfe */
+    --cs-section-font: var(--cs-font-family-text);
+    --cs-section-size: var(--cs-font-size-subhead);
+    --cs-section-weight: var(--cs-font-weight-medium);
+    --cs-section-color: var(--cs-color-text-muted);
+    --cs-section-inset: var(--cs-space-200);
+
+    /* Dichte */
+    --cs-page-margin: var(--cs-space-200);
+    --cs-row-height-single: 48px;
+    --cs-row-height-double: 58px;
+    --cs-row-height-media: 64px;
+    --cs-row-height-tall: 76px;
+    --cs-row-padding-x: var(--cs-space-200);
+    --cs-row-gap: var(--cs-space-150);
+
+    /* Flächen und Radien */
+    --cs-group-radius: var(--cs-radius-250);
+    --cs-group-border: transparent;
+    --cs-icon-chip-size: 29px;
+    --cs-icon-chip-radius: 7px;
+    --cs-thumb-radius: var(--cs-radius-100);
+    --cs-cover-radius: var(--cs-radius-250);
+    --cs-button-radius: var(--cs-radius-250);
+    --cs-search-radius: var(--cs-radius-200);
+    --cs-segment-radius: 9px;
+    --cs-sheet-radius: var(--cs-radius-400);
+    --cs-toast-radius: var(--cs-radius-250);
+
+    /* Kennzahlen und Hero */
+    --cs-stat-bg: var(--cs-color-bg-surface);
+    --cs-stat-radius: var(--cs-radius-250);
+    --cs-stat-padding-y: var(--cs-space-150);
+    --cs-stat-line: transparent;
+    --cs-stat-value-size: 22px;
+    --cs-hero-size: 40px;
+    --cs-hero-weight: var(--cs-font-weight-semibold);
+
+    /* Chips */
+    --cs-chip-radius: 9px;
+    --cs-chip-bg: var(--cs-color-bg-fill);
+    --cs-chip-border: transparent;
+    --cs-chip-text: var(--cs-color-text-default);
+    --cs-chip-bg-selected: var(--cs-color-bg-accent);
+    --cs-chip-text-selected: var(--cs-color-text-on-accent);
+  }
+}

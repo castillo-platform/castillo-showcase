@@ -1,0 +1,152 @@
+/* cs · Token-Basis. Reihenfolge der Ebenen für das ganze System. */
+@layer cs.reset, cs.tokens, cs.theme, cs.accent, cs.components, cs.mock;
+
+/* Schema:
+   --cs-{category}-{property}-{role}-{emphasis}-{state}   z. B. --cs-color-text-accent, --cs-color-bg-accent-hover
+   --cs-{component}-{property}-{state}                    z. B. --cs-tabbar-height, --cs-chip-bg-selected
+   Ebene 1 Basis:      Skalen (space, radius, z, motion, type) und --cs-neutral-* (Theme setzt sie)
+   Ebene 2 Semantik:   --cs-color-* (Rollen). Akzent-Rollen kommen aus accents/accent-<app>.css
+   Ebene 3 Komponente: --cs-{component}-* (Theme setzt Dichte, Radien, Chip-Stil)
+   Komponenten lesen nur Ebene 2 und 3. Keine rohen Farben, keine --cs-accent-N in Komponenten. */
+
+@layer cs.tokens {
+  :root, [data-cs-theme] {
+    color-scheme: light;
+
+    /* ---- Ebene 1: Abstände (4er-Raster) ---- */
+    --cs-space-025: 2px;
+    --cs-space-050: 4px;
+    --cs-space-075: 6px;
+    --cs-space-100: 8px;
+    --cs-space-150: 12px;
+    --cs-space-200: 16px;
+    --cs-space-250: 20px;
+    --cs-space-300: 24px;
+    --cs-space-400: 32px;
+    --cs-space-500: 40px;
+    --cs-space-600: 48px;
+
+    /* ---- Radien ---- */
+    --cs-radius-050: 4px;
+    --cs-radius-100: 6px;
+    --cs-radius-150: 8px;
+    --cs-radius-200: 10px;
+    --cs-radius-250: 12px;
+    --cs-radius-300: 14px;
+    --cs-radius-350: 16px;
+    --cs-radius-400: 20px;
+    --cs-radius-500: 28px;
+    --cs-radius-full: 999px;
+
+    /* ---- Z-Ebenen ---- */
+    --cs-z-base: 0;
+    --cs-z-raised: 1;
+    --cs-z-sticky: 10;
+    --cs-z-nav: 20;
+    --cs-z-sheet: 30;
+    --cs-z-toast: 40;
+
+    /* ---- Bewegung ---- */
+    --cs-motion-easing-standard: cubic-bezier(.32, .72, 0, 1);
+    --cs-motion-easing-exit: cubic-bezier(.4, 0, 1, 1);
+    --cs-motion-duration-press: 60ms;
+    --cs-motion-duration-tab: 120ms;
+    --cs-motion-duration-release: 150ms;
+    --cs-motion-duration-collapse: 250ms;
+    --cs-motion-duration-push: 400ms;
+    --cs-motion-duration-sheet: 500ms;
+
+    /* ---- Typo-Rampe (Apple Dynamic Type „Medium“) ---- */
+    --cs-font-size-large-title: 32px;  --cs-line-height-large-title: 38px;
+    --cs-font-size-title-1: 26px;      --cs-line-height-title-1: 32px;
+    --cs-font-size-title-2: 22px;      --cs-line-height-title-2: 28px;
+    --cs-font-size-title-3: 19px;      --cs-line-height-title-3: 24px;
+    --cs-font-size-headline: 16px;     --cs-line-height-headline: 21px;
+    --cs-font-size-body: 16px;         --cs-line-height-body: 22px;
+    --cs-font-size-callout: 15px;      --cs-line-height-callout: 20px;
+    --cs-font-size-subhead: 14px;      --cs-line-height-subhead: 19px;
+    --cs-font-size-tab: 12px;          /* einzige Ausnahme der 14-px-Regel, mit Badge */
+    --cs-font-size-badge: 12px;
+    --cs-font-weight-regular: 400;
+    --cs-font-weight-medium: 500;
+    --cs-font-weight-semibold: 600;
+    --cs-font-weight-bold: 700;
+    --cs-letter-spacing-body: -0.011em;
+    --cs-letter-spacing-title: -0.02em;
+
+    /* ---- Linien, Schatten ---- */
+    --cs-border-width-hairline: 0.5px;
+    --cs-border-width-input: 1px;
+    --cs-shadow-sm: 0 1px 2px rgb(16 24 40 / .06);
+    --cs-shadow-md: 0 4px 12px rgb(16 24 40 / .08), 0 1px 2px rgb(16 24 40 / .04);
+    --cs-shadow-lg: 0 12px 32px rgb(16 24 40 / .12), 0 2px 6px rgb(16 24 40 / .05);
+
+    /* ---- Ebene 2: Rollen (Neutrals kommen aus dem Theme) ---- */
+    --cs-color-bg-page: var(--cs-neutral-page);
+    --cs-color-bg-surface: var(--cs-neutral-surface);
+    --cs-color-bg-chrome: var(--cs-neutral-chrome);
+    --cs-color-bg-fill: var(--cs-neutral-fill);
+    --cs-color-bg-hover: rgb(0 0 0 / .04);
+    --cs-color-bg-pressed: rgb(0 0 0 / .11);
+    --cs-color-bg-skeleton: rgb(0 0 0 / .06);
+    --cs-color-bg-scrim: rgb(0 0 0 / .2);
+    --cs-color-bg-negative-soft: rgb(200 16 46 / .08);
+    --cs-color-bg-badge: #c8102e;
+    --cs-color-text-default: var(--cs-neutral-text-1);
+    --cs-color-text-muted: var(--cs-neutral-text-2);
+    --cs-color-text-subtle: var(--cs-neutral-text-3);
+    --cs-color-text-positive: #17733a;
+    --cs-color-text-negative: #c8102e;
+    --cs-color-text-warning: #8a5c00;
+    --cs-color-text-on-badge: #ffffff;
+    --cs-color-text-on-data: #ffffff;
+    --cs-color-border-separator: var(--cs-neutral-separator);
+    --cs-color-border-input: var(--cs-neutral-border-input);
+    --cs-color-border-ring-mark: rgb(0 0 0 / .08);
+    --cs-color-indicator-positive: #1a7f37;
+    --cs-color-indicator-negative: #c8102e;
+    --cs-color-indicator-handle: rgb(0 0 0 / .15);
+
+    /* Akzent-Rollen: Fallback, falls keine accent-<app>.css geladen ist */
+    --cs-color-bg-accent: #1f4fc1;
+    --cs-color-bg-accent-hover: #1a43a8;
+    --cs-color-bg-accent-soft: #e4ebfb;
+    --cs-color-text-accent: #1f4fc1;
+    --cs-color-text-on-accent: #ffffff;
+    --cs-color-indicator-accent: #1f4fc1;
+    --cs-color-border-accent: #1f4fc1;
+    --cs-color-focus-ring: #1f4fc1;
+
+    /* ---- Ebene 3: Komponenten (gemeinsame Werte; Theme überschreibt Dichte/Stil) ---- */
+    --cs-safe-top: var(--cs-frame-top, env(safe-area-inset-top, 0px));
+    --cs-safe-bottom: var(--cs-frame-bottom, env(safe-area-inset-bottom, 0px));
+    --cs-topbar-height: 44px;
+    --cs-tabbar-height: 49px;
+    --cs-tabbar-icon-size: 24px;
+    --cs-tabbar-stroke: 1.75;
+    --cs-tabbar-stroke-active: 2.25;
+    --cs-row-lead-size: 40px;
+    --cs-button-height: 50px;
+    --cs-button-height-compact: 44px;
+    --cs-button-height-desktop: 36px;
+    --cs-chip-height: 32px;
+    --cs-search-height: 36px;
+    --cs-segment-height: 32px;
+    --cs-badge-height: 18px;
+    --cs-grabber-width: 36px;
+    --cs-grabber-height: 5px;
+    --cs-content-max-list: 720px;
+    --cs-content-max-dashboard: 1120px;
+    --cs-sidenav-width: 248px;
+    --cs-icon-stroke: 1.75;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root, [data-cs-theme] {
+      --cs-motion-duration-tab: 1ms;
+      --cs-motion-duration-collapse: 150ms;
+      --cs-motion-duration-push: 150ms;
+      --cs-motion-duration-sheet: 150ms;
+    }
+  }
+}

@@ -1,0 +1,119 @@
+/* Entwurfs-Hülle: Leiste, Bühne, Gerätrahmen, Notizen. Gehört nicht zur App und nicht zum System. */
+@layer cs.mock {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; flex-direction: column; min-height: 100dvh; height: 100dvh; overflow: hidden;
+    background: #e6e8ec; color: #16181d;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 16px; line-height: 22px;
+    font-feature-settings: 'cv11' 1, 'ss03' 1; -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body *, body *::before, body *::after { box-sizing: border-box; }
+  .mk-i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .mk-skip { position: absolute; left: 8px; top: 8px; z-index: 100; padding: 12px 16px; border-radius: 12px; background: #fff; color: #16181d; font-weight: 600; box-shadow: 0 4px 12px rgb(0 0 0 / .12); transform: translateY(-200%); text-decoration: none; }
+  .mk-skip:focus-visible { transform: none; outline: 2px solid #1f4fc1; outline-offset: 2px; }
+  .mk button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+  .mk :focus-visible { outline: 2px solid #1f4fc1; outline-offset: -2px; border-radius: 10px; }
+
+  /* ---------- Leiste ---------- */
+  .mk {
+    flex: none; position: relative; z-index: 5;
+    padding: max(env(safe-area-inset-top), 4px) max(env(safe-area-inset-right), 12px) 4px max(env(safe-area-inset-left), 12px);
+    background: var(--mk-bg, #fff); box-shadow: 0 .5px 0 rgb(0 0 0 / .12);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px;
+  }
+  .mk-row { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 44px; }
+  .mk-lbl { font-size: 14px; font-weight: 500; color: #5b616b; margin-right: 4px; }
+  .mk-arrow { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: #16181d; flex: none; }
+  .mk-dirs { display: flex; gap: 2px; }
+  .mk-dir { height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #5b616b; white-space: nowrap; }
+  .mk-dir b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: rgb(0 0 0 / .06); color: #16181d; font-size: 14px; font-weight: 600; }
+  .mk-dir[aria-pressed="true"] { color: #16181d; font-weight: 600; background: rgb(0 0 0 / .06); }
+  .mk-dir[aria-pressed="true"] b { background: #16181d; color: #fff; }
+  .mk-rec { font-size: 12px; line-height: 18px; font-weight: 600; padding: 0 6px; border-radius: 5px; background: #e3f1e7; color: #13612f; letter-spacing: .01em; }
+  .mk-apps { display: flex; gap: 2px; }
+  .mk-app { height: 44px; padding: 0 10px 0 6px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #5b616b; white-space: nowrap; }
+  .mk-app[aria-pressed="true"] { color: #16181d; font-weight: 600; background: rgb(0 0 0 / .06); }
+  .mk-logo { width: 26px; height: 26px; border-radius: 22%; display: grid; place-items: center; color: #fff; flex: none; }
+  .mk-logo svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk-count { font-size: 14px; color: #5b616b; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }
+  .mk-seg { display: flex; padding: 0 2px; position: relative; }
+  .mk-seg::before { content: ''; position: absolute; inset: 6px 0; border-radius: 11px; background: rgb(0 0 0 / .06); }
+  .mk-seg button { position: relative; height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: #5b616b; white-space: nowrap; }
+  .mk-seg button[aria-pressed="true"] { color: #16181d; font-weight: 600; }
+  .mk-seg button[aria-pressed="true"]::before { content: ''; position: absolute; inset: 8px 2px; border-radius: 9px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 .5px rgb(0 0 0 / .08); z-index: -1; }
+  .mk-seg button { isolation: isolate; }
+  .mk-seg .mk-i { width: 18px; height: 18px; }
+  .mk-spacer { flex: 1; }
+  .mk-cur { display: none; }
+  .mk-more { display: none; }
+
+  /* ---------- Bühne ---------- */
+  .mk-stage { flex: 1; min-height: 0; overflow: auto; display: flex; justify-content: safe center; align-items: flex-start; gap: 32px; padding: 24px; }
+  .mk-device { position: relative; flex: none; overflow: hidden; background: #fff; isolation: isolate; }
+  .mk-device--phone {
+    width: 390px; height: 844px; border-radius: 52px;
+    box-shadow: 0 0 0 11px #1c1d21, 0 0 0 12px #3a3c42, 0 30px 60px rgb(16 24 40 / .22);
+    margin: 12px;
+    --cs-frame-top: 47px; --cs-frame-bottom: 34px;
+  }
+  .mk-device--desktop {
+    width: min(1280px, calc(100vw - 48px)); height: max(600px, calc(100dvh - 150px)); border-radius: 12px;
+    box-shadow: 0 0 0 .5px rgb(0 0 0 / .14), 0 20px 50px rgb(16 24 40 / .16);
+    --cs-frame-top: 0px; --cs-frame-bottom: 0px;
+  }
+  .mk-status { position: absolute; inset: 0 0 auto 0; height: 47px; z-index: 60; pointer-events: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 46px; font: 600 16px/1 -apple-system, 'Inter', system-ui, sans-serif; color: #000; letter-spacing: -.01em; }
+  .mk-status svg { height: 12px; width: auto; fill: currentColor; }
+  .mk-status__r { display: flex; gap: 6px; align-items: center; }
+  .mk-island { position: absolute; top: 11px; left: 50%; width: 120px; height: 35px; margin-left: -60px; border-radius: 20px; background: #000; z-index: 61; pointer-events: none; }
+  .mk-home { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #000; z-index: 61; pointer-events: none; }
+  .mk-device--desktop .mk-status, .mk-device--desktop .mk-island, .mk-device--desktop .mk-home { display: none; }
+
+  /* ---------- Notizen ---------- */
+  .mk-notes { flex: none; width: 300px; padding-top: 12px; font-size: 15px; line-height: 21px; color: #2a2e35; }
+  .mk-notes h2 { margin: 0 0 4px; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mk-notes h3 { margin: 20px 0 6px; font-size: 14px; font-weight: 600; color: #5b616b; }
+  .mk-notes ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .mk-notes li { display: flex; gap: 8px; }
+  .mk-notes li::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #868c96; margin-top: 8px; }
+  .mk-notes p { margin: 0; }
+  .mk-notes code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; }
+  .mk-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .15); }
+
+  @media (min-width: 1100px) { .mk-device--desktop { width: min(1280px, calc(100vw - 48px - 332px)); } }
+  @media (max-width: 1099px) {
+    .mk-notes { display: none; }
+    .mk-notes.is-open { display: block; position: absolute; right: 0; top: 0; z-index: 70; height: 100%; overflow: auto; padding: 16px 20px; background: var(--mk-bg, #fff); box-shadow: -12px 0 24px rgb(0 0 0 / .08); }
+    .mk-stage { position: relative; }
+    .mk-more { display: grid; }
+  }
+
+  /* ---------- Schmal: kompakte Leiste, App füllt den Bildschirm ---------- */
+  @media (max-width: 759px) {
+    .mk { gap: 0; padding-left: max(env(safe-area-inset-left), 4px); padding-right: max(env(safe-area-inset-right), 4px); }
+    .mk-row { width: 100%; }
+    .mk-lbl, .mk-apps, .mk-count--dir, .mk-count--app, .mk-row--dir .mk-arrow:not(.mk-more), .mk-device-seg { display: none; }
+    .mk-dirs { flex: 1; min-width: 0; }
+    .mk-dir { flex: 1; min-width: 0; justify-content: center; padding: 0 6px; gap: 6px; }
+    .mk-dir .mk-rec { display: none; }
+    .mk-dir span { overflow: hidden; text-overflow: ellipsis; }
+    .mk-cur { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 44px; justify-content: center; font-size: 15px; font-weight: 600; white-space: nowrap; }
+    .mk-cur .mk-count { font-weight: 500; }
+    .mk-more { display: grid; }
+    .mk-spacer { display: none; }
+    .mk-stage { padding: 0; gap: 0; display: block; position: relative; overflow: hidden; }
+    .mk-notes { position: absolute; inset: 0 0 auto 0; z-index: 70; width: auto; max-height: 100%; overflow: auto; background: var(--mk-bg, #fff); padding: 12px 16px 20px; box-shadow: 0 .5px 0 rgb(0 0 0 / .12), 0 12px 24px rgb(0 0 0 / .08); }
+    .mk-device--phone, .mk-device--desktop {
+      width: 100%; height: 100%; margin: 0; border-radius: 0; box-shadow: none;
+      --cs-frame-top: 0px; --cs-frame-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .mk-status, .mk-island, .mk-home { display: none; }
+  }
+  @media (min-width: 760px) and (max-height: 960px) {
+    .mk-stage { align-items: flex-start; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .mk-arrow:hover, .mk-dir:hover, .mk-app:hover, .mk-more:hover { background: rgb(0 0 0 / .05); }
+  }
+}

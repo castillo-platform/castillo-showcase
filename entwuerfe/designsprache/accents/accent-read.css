@@ -1,0 +1,81 @@
+/* Erzeugt von color.js (node color.js build). Nicht von Hand ändern. */
+@layer cs.accent {
+[data-cs-theme="ruhig"][data-cs-app="read"] {
+  --cs-color-bg-accent: #b25200;
+  --cs-color-bg-accent-hover: #a04900;
+  --cs-color-bg-accent-soft: #ffe7db;
+  --cs-color-text-accent: #904100;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #b25200;
+  --cs-color-border-accent: #b25200;
+  --cs-color-focus-ring: #904100;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #fffaf7;
+  --cs-accent-2: #fff3ed;
+  --cs-accent-3: #ffe7db;
+  --cs-accent-4: #ffdac7;
+  --cs-accent-5: #fdcbb1;
+  --cs-accent-6: #f8b996;
+  --cs-accent-7: #eea175;
+  --cs-accent-8: #de844e;
+  --cs-accent-9: #b25200;
+  --cs-accent-10: #9c4700;
+  --cs-accent-11: #904100;
+  --cs-accent-12: #4c1f00;
+  --cs-color-data-3: #883f73;
+  --cs-color-data-3-text: #883f73;
+  --cs-color-data-3-on: #ffffff;
+}
+[data-cs-theme="warm"][data-cs-app="read"] {
+  --cs-color-bg-accent: #b25200;
+  --cs-color-bg-accent-hover: #a04900;
+  --cs-color-bg-accent-soft: #ffe7db;
+  --cs-color-text-accent: #904100;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #b25200;
+  --cs-color-border-accent: #b25200;
+  --cs-color-focus-ring: #904100;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #fffaf7;
+  --cs-accent-2: #fff3ed;
+  --cs-accent-3: #ffe7db;
+  --cs-accent-4: #ffdac7;
+  --cs-accent-5: #fdcbb1;
+  --cs-accent-6: #f8b996;
+  --cs-accent-7: #eea175;
+  --cs-accent-8: #de844e;
+  --cs-accent-9: #b25200;
+  --cs-accent-10: #9c4700;
+  --cs-accent-11: #904100;
+  --cs-accent-12: #4c1f00;
+  --cs-color-data-3: #883f73;
+  --cs-color-data-3-text: #883f73;
+  --cs-color-data-3-on: #ffffff;
+}
+[data-cs-theme="praezise"][data-cs-app="read"] {
+  --cs-color-bg-accent: #b25200;
+  --cs-color-bg-accent-hover: #a04900;
+  --cs-color-bg-accent-soft: #ffe7db;
+  --cs-color-text-accent: #904100;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #b25200;
+  --cs-color-border-accent: #b25200;
+  --cs-color-focus-ring: #904100;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #fffaf7;
+  --cs-accent-2: #fff3ed;
+  --cs-accent-3: #ffe7db;
+  --cs-accent-4: #ffdac7;
+  --cs-accent-5: #fdcbb1;
+  --cs-accent-6: #f8b996;
+  --cs-accent-7: #eea175;
+  --cs-accent-8: #de844e;
+  --cs-accent-9: #b25200;
+  --cs-accent-10: #9c4700;
+  --cs-accent-11: #904100;
+  --cs-accent-12: #4c1f00;
+  --cs-color-data-3: #883f73;
+  --cs-color-data-3-text: #883f73;
+  --cs-color-data-3-on: #ffffff;
+}
+}

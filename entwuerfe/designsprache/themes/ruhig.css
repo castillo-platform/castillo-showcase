@@ -1,0 +1,76 @@
+/* Theme A · Ruhig (Empfehlung). Nur Token-Werte: Neutrals, Schriften, Radien, Dichte, Chip-Stil. */
+@layer cs.theme {
+  :root, [data-cs-theme="ruhig"] {
+    --cs-theme-topbar-variant: default;   /* default | large: von der Shell gelesen */
+
+    /* Neutrals (kühl) */
+    --cs-neutral-page: #f4f5f7;
+    --cs-neutral-surface: #ffffff;
+    --cs-neutral-chrome: #ffffff;
+    --cs-neutral-fill: rgb(118 118 128 / .12);
+    --cs-neutral-text-1: #16181d;
+    --cs-neutral-text-2: #5b616b;
+    --cs-neutral-text-3: #868c96;
+    --cs-neutral-separator: #e4e6ea;
+    --cs-neutral-border-input: #80868f;
+
+    /* Schriften */
+    --cs-font-family-text: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --cs-font-family-title: var(--cs-font-family-text);
+    --cs-font-family-hero: var(--cs-font-family-text);
+    --cs-font-feature-text: 'cv11' 1, 'ss03' 1;
+
+    /* Kopf */
+    --cs-topbar-bg: var(--cs-color-bg-chrome);
+    --cs-topbar-line: var(--cs-color-border-separator);
+    --cs-title-size: var(--cs-font-size-title-2);
+    --cs-title-weight: var(--cs-font-weight-bold);
+    --cs-title-tracking: var(--cs-letter-spacing-title);
+
+    /* Sektionsköpfe */
+    --cs-section-font: var(--cs-font-family-text);
+    --cs-section-size: var(--cs-font-size-subhead);
+    --cs-section-weight: var(--cs-font-weight-medium);
+    --cs-section-color: var(--cs-color-text-muted);
+    --cs-section-inset: var(--cs-space-050);
+
+    /* Dichte */
+    --cs-page-margin: var(--cs-space-200);
+    --cs-row-height-single: 48px;
+    --cs-row-height-double: 56px;
+    --cs-row-height-media: 64px;
+    --cs-row-height-tall: 76px;
+    --cs-row-padding-x: var(--cs-space-200);
+    --cs-row-gap: var(--cs-space-150);
+
+    /* Flächen und Radien */
+    --cs-group-radius: var(--cs-radius-300);
+    --cs-group-border: transparent;
+    --cs-icon-chip-size: 32px;
+    --cs-icon-chip-radius: 9px;
+    --cs-thumb-radius: var(--cs-radius-150);
+    --cs-cover-radius: var(--cs-radius-300);
+    --cs-button-radius: var(--cs-radius-250);
+    --cs-search-radius: var(--cs-radius-200);
+    --cs-segment-radius: 9px;
+    --cs-sheet-radius: var(--cs-radius-400);
+    --cs-toast-radius: var(--cs-radius-300);
+
+    /* Kennzahlen und Hero */
+    --cs-stat-bg: transparent;
+    --cs-stat-radius: 0;
+    --cs-stat-padding-y: var(--cs-space-050);
+    --cs-stat-line: var(--cs-color-border-separator);
+    --cs-stat-value-size: 26px;
+    --cs-hero-size: 44px;
+    --cs-hero-weight: var(--cs-font-weight-semibold);
+
+    /* Chips */
+    --cs-chip-radius: var(--cs-radius-full);
+    --cs-chip-bg: var(--cs-color-bg-surface);
+    --cs-chip-border: var(--cs-color-border-separator);
+    --cs-chip-text: var(--cs-color-text-default);
+    --cs-chip-bg-selected: var(--cs-color-text-default);
+    --cs-chip-text-selected: var(--cs-color-bg-surface);
+  }
+}

@@ -1,0 +1,90 @@
+/* Erzeugt von color.js (node color.js build). Nicht von Hand ändern. */
+@layer cs.accent {
+[data-cs-theme="ruhig"][data-cs-app="cook"] {
+  --cs-color-bg-accent: #4f8157;
+  --cs-color-bg-accent-hover: #44754c;
+  --cs-color-bg-accent-soft: #e5f1e6;
+  --cs-color-text-accent: #407248;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #578a5f;
+  --cs-color-border-accent: #578a5f;
+  --cs-color-focus-ring: #407248;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #f9fcf9;
+  --cs-accent-2: #f1f8f2;
+  --cs-accent-3: #e5f1e6;
+  --cs-accent-4: #d7e9d8;
+  --cs-accent-5: #c7dfc9;
+  --cs-accent-6: #b3d3b7;
+  --cs-accent-7: #9bc29f;
+  --cs-accent-8: #7eac84;
+  --cs-accent-9: #578a5f;
+  --cs-accent-10: #497b51;
+  --cs-accent-11: #407248;
+  --cs-accent-12: #1d3420;
+  --cs-color-data-2: #883f73;
+  --cs-color-data-2-text: #883f73;
+  --cs-color-data-2-on: #ffffff;
+  --cs-color-data-6: #4796c0;
+  --cs-color-data-6-text: #2477a0;
+  --cs-color-data-6-on: #ffffff;
+}
+[data-cs-theme="warm"][data-cs-app="cook"] {
+  --cs-color-bg-accent: #4f8157;
+  --cs-color-bg-accent-hover: #44754c;
+  --cs-color-bg-accent-soft: #e5f1e6;
+  --cs-color-text-accent: #3e7046;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #578a5f;
+  --cs-color-border-accent: #578a5f;
+  --cs-color-focus-ring: #3e7046;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #f9fcf9;
+  --cs-accent-2: #f1f8f2;
+  --cs-accent-3: #e5f1e6;
+  --cs-accent-4: #d7e9d8;
+  --cs-accent-5: #c7dfc9;
+  --cs-accent-6: #b3d3b7;
+  --cs-accent-7: #9bc29f;
+  --cs-accent-8: #7eac84;
+  --cs-accent-9: #578a5f;
+  --cs-accent-10: #497b51;
+  --cs-accent-11: #3e7046;
+  --cs-accent-12: #1d3420;
+  --cs-color-data-2: #883f73;
+  --cs-color-data-2-text: #883f73;
+  --cs-color-data-2-on: #ffffff;
+  --cs-color-data-6: #4392bc;
+  --cs-color-data-6-text: #1f749c;
+  --cs-color-data-6-on: #ffffff;
+}
+[data-cs-theme="praezise"][data-cs-app="cook"] {
+  --cs-color-bg-accent: #4f8157;
+  --cs-color-bg-accent-hover: #44754c;
+  --cs-color-bg-accent-soft: #e5f1e6;
+  --cs-color-text-accent: #407248;
+  --cs-color-text-on-accent: #ffffff;
+  --cs-color-indicator-accent: #578a5f;
+  --cs-color-border-accent: #578a5f;
+  --cs-color-focus-ring: #407248;
+  --cs-accent-near-negative: 0;
+  --cs-accent-1: #f9fcf9;
+  --cs-accent-2: #f1f8f2;
+  --cs-accent-3: #e5f1e6;
+  --cs-accent-4: #d7e9d8;
+  --cs-accent-5: #c7dfc9;
+  --cs-accent-6: #b3d3b7;
+  --cs-accent-7: #9bc29f;
+  --cs-accent-8: #7eac84;
+  --cs-accent-9: #578a5f;
+  --cs-accent-10: #497b51;
+  --cs-accent-11: #407248;
+  --cs-accent-12: #1d3420;
+  --cs-color-data-2: #883f73;
+  --cs-color-data-2-text: #883f73;
+  --cs-color-data-2-on: #ffffff;
+  --cs-color-data-6: #4694bf;
+  --cs-color-data-6-text: #23769f;
+  --cs-color-data-6-on: #ffffff;
+}
+}

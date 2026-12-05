@@ -1,0 +1,81 @@
+/* Erzeugt von color.js (node color.js build). Nicht von Hand ändern. */
+@layer cs.tokens {
+[data-cs-theme="ruhig"] {
+  --cs-color-data-1: #2a80e2;
+  --cs-color-data-1-text: #146fd1;
+  --cs-color-data-1-on: #ffffff;
+  --cs-color-data-2: #25984d;
+  --cs-color-data-2-text: #00813a;
+  --cs-color-data-2-on: #ffffff;
+  --cs-color-data-3: #cb5a00;
+  --cs-color-data-3-text: #b95200;
+  --cs-color-data-3-on: #ffffff;
+  --cs-color-data-4: #d63f71;
+  --cs-color-data-4-text: #cb3368;
+  --cs-color-data-4-on: #ffffff;
+  --cs-color-data-5: #8460d2;
+  --cs-color-data-5-text: #7e5acc;
+  --cs-color-data-5-on: #ffffff;
+  --cs-color-data-6: #00999f;
+  --cs-color-data-6-text: #007d82;
+  --cs-color-data-6-on: #ffffff;
+  --cs-color-data-7: #a28137;
+  --cs-color-data-7-text: #8a6a1d;
+  --cs-color-data-7-on: #ffffff;
+  --cs-color-data-8: #667383;
+  --cs-color-data-8-text: #647081;
+  --cs-color-data-8-on: #ffffff;
+}
+[data-cs-theme="warm"] {
+  --cs-color-data-1: #2a80e2;
+  --cs-color-data-1-text: #0e6ccd;
+  --cs-color-data-1-on: #ffffff;
+  --cs-color-data-2: #25984d;
+  --cs-color-data-2-text: #007d37;
+  --cs-color-data-2-on: #ffffff;
+  --cs-color-data-3: #cb5a00;
+  --cs-color-data-3-text: #b34f00;
+  --cs-color-data-3-on: #ffffff;
+  --cs-color-data-4: #d63f71;
+  --cs-color-data-4-text: #c83065;
+  --cs-color-data-4-on: #ffffff;
+  --cs-color-data-5: #8460d2;
+  --cs-color-data-5-text: #7c57c9;
+  --cs-color-data-5-on: #ffffff;
+  --cs-color-data-6: #00999f;
+  --cs-color-data-6-text: #00797e;
+  --cs-color-data-6-on: #ffffff;
+  --cs-color-data-7: #a28137;
+  --cs-color-data-7-text: #88681a;
+  --cs-color-data-7-on: #ffffff;
+  --cs-color-data-8: #667383;
+  --cs-color-data-8-text: #616e7f;
+  --cs-color-data-8-on: #ffffff;
+}
+[data-cs-theme="praezise"] {
+  --cs-color-data-1: #2a80e2;
+  --cs-color-data-1-text: #126ecf;
+  --cs-color-data-1-on: #ffffff;
+  --cs-color-data-2: #25984d;
+  --cs-color-data-2-text: #008039;
+  --cs-color-data-2-on: #ffffff;
+  --cs-color-data-3: #cb5a00;
+  --cs-color-data-3-text: #b55000;
+  --cs-color-data-3-on: #ffffff;
+  --cs-color-data-4: #d63f71;
+  --cs-color-data-4-text: #c93267;
+  --cs-color-data-4-on: #ffffff;
+  --cs-color-data-5: #8460d2;
+  --cs-color-data-5-text: #7d58ca;
+  --cs-color-data-5-on: #ffffff;
+  --cs-color-data-6: #00999f;
+  --cs-color-data-6-text: #007a80;
+  --cs-color-data-6-on: #ffffff;
+  --cs-color-data-7: #a28137;
+  --cs-color-data-7-text: #8a6a1d;
+  --cs-color-data-7-on: #ffffff;
+  --cs-color-data-8: #667383;
+  --cs-color-data-8-text: #647081;
+  --cs-color-data-8-on: #ffffff;
+}
+}
