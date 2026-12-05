@@ -726,6 +726,8 @@
   .cs-li--swipe { overflow: hidden; }
   .cs-li--swipe > .cs-row { position: relative; z-index: 1; background: var(--cs-color-bg-surface); touch-action: pan-y; transform: translateX(var(--sx, 0px)); transition: transform var(--cs-motion-spring-spatial); }
   .cs-li--swipe.is-swiping > .cs-row { transition: none; }
+  /* Trennlinie über der deckenden Zeile (Zeile hat z-index 1) */
+  .cs-group > li.cs-li--swipe:not([hidden]) ~ li.cs-li--swipe::before { z-index: 2; }
   .cs-swipe__acts { position: absolute; top: 0; bottom: 0; right: 0; display: flex; }
   .cs-swipe__btn { width: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); }
   .cs-swipe__btn .cs-i { width: 22px; height: 22px; }
@@ -782,6 +784,9 @@
     .cs-group { background: transparent; box-shadow: inset 0 var(--cs-border-width-hairline) 0 var(--cs-color-border-separator), inset 0 calc(-1 * var(--cs-border-width-hairline)) 0 var(--cs-color-border-separator); }
     .cs-section { margin-top: var(--cs-space-250); }
     .cs-row.is-pressed { background: var(--cs-color-bg-fill); }
+    /* Wischbare Zeilen decken die Aktionen mit dem Seitengrund ab, nicht mit Weiss (sonst weisse Inseln in kräftig) */
+    .cs-li--swipe > .cs-row { background: var(--cs-color-bg-page); }
+    .cs-group:has(> .cs-li--swipe) { box-shadow: none; border-block: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
   }
   @container style(--cs-v-stats: line) {
     .cs-stats { display: flex; flex-wrap: wrap; column-gap: var(--cs-space-250); row-gap: var(--cs-space-050); box-shadow: inset 0 calc(-1 * var(--cs-border-width-hairline)) 0 var(--cs-stat-line); }
