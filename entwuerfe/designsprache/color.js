@@ -219,7 +219,8 @@
       `--cs-color-text-on-accent: ${r.textOnAccent};`,
       `--cs-color-indicator-accent: ${r.indicator};`,
       `--cs-color-border-accent: ${r.border};`,
-      `--cs-color-focus-ring: ${r.focusRing};`,
+      /* Links: Akzenttext; liegt der Akzent nah am Negativ-Rot, Text neutral und nur das Icon im Akzent */
+      `--cs-color-text-link: ${r.nearNegative ? 'var(--cs-color-text-default)' : r.textAccent};`,
       `--cs-accent-near-negative: ${r.nearNegative ? 1 : 0};`,
       ...r.steps.map((s, i) => `--cs-accent-${i + 1}: ${s.hex};`),
     ];

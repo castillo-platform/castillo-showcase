@@ -6,6 +6,36 @@
   const D = CsData, APPS = CsBrand.APPS, THEMES = CsBrand.THEMES;
   const appEl = document.getElementById('app');
   const frame = document.getElementById('mkDeviceFrame');
+  /* Prototyp a/, b/, c/: eine Richtung, ohne Entwurfs-Leiste, Dokument scrollt (iOS: Statusleisten-Tap, Scroll-Anchoring, 120 Hz) */
+  const PROTO = document.documentElement.dataset.csProto || null;
+  const PARAMS = new URLSearchParams(location.search);
+  /* Plattform-Marke zur Laufzeit (Chart-Values): castillo ist der Standard, niiku eine erfundene Beispielmarke */
+  const BRAND = PARAMS.get('brand') === 'niiku' ? 'niiku' : 'castillo';
+  const PLATFORM = {
+    castillo: { name: 'castillo', glyph: '<path d="M4 20V9h3V6h2v3h2V5h2v4h2V6h2v3h3v11h-6v-5h-4v5z"/>' },
+    niiku: { name: 'niiku', glyph: '<circle cx="12" cy="12" r="8.5" opacity=".35"/><circle cx="12" cy="12" r="4.2"/>' },
+  };
+  const platformMark = () => `<span class="cs-platform"><svg viewBox="0 0 24 24" aria-hidden="true">${PLATFORM[BRAND].glyph}</svg>${PLATFORM[BRAND].name}</span>`;
+  const keepSearch = () => { const q = new URLSearchParams(location.search); q.delete('open'); q.delete('embed'); const t = q.toString(); return t ? `?${t}` : ''; };
+  const PROTO_APPS = ['paper', 'finance', 'omni'];
+  const mkInert = v => { const m = document.getElementById('mk'); if (m) m.inert = v; };
+  /* Scrollstand einer Seite: die oberste Seite scrollt im Prototyp mit dem Dokument, eingefrorene Seiten intern */
+  const inFlow = sec => PROTO && !sec.classList.contains('is-frozen');
+  const scY = sec => (inFlow(sec) ? window.scrollY : sec.querySelector('[data-scroll]').scrollTop);
+  const setScY = (sec, y) => { if (inFlow(sec)) window.scrollTo(0, y); else sec.querySelector('[data-scroll]').scrollTop = y; };
+  function freeze(sec) {
+    if (!sec || !inFlow(sec)) return;
+    const y = window.scrollY;
+    sec.classList.add('is-frozen');
+    sec.querySelector('[data-scroll]').scrollTop = y;
+    if (sec._key) S.scroll.set(sec._key, y);
+  }
+  function unfreeze(sec) {
+    if (!PROTO || !sec || !sec.classList.contains('is-frozen')) return;
+    const y = sec.querySelector('[data-scroll]').scrollTop;
+    sec.classList.remove('is-frozen');
+    window.scrollTo(0, y);
+  }
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* =================== Format (de-CH, echtes Minus, € mit festem Leerzeichen) =================== */
@@ -32,7 +62,7 @@
 
   /* =================== Bausteine (HTML) =================== */
   const I = (n, cls = 'cs-i', label = '') => icon(n, cls, label);
-  const dataVars = n => `--cs-ichip-bg:var(--cs-color-data-${n});--cs-ichip-fg:var(--cs-color-data-${n}-on)`;
+  const dataVars = n => `--cs-ichip-bg:var(--cs-color-data-${n});--cs-ichip-fg:var(--cs-color-data-${n}-on);--cs-ichip-glyph:var(--cs-color-data-${n})`;
   const ichip = (ic, data, cls = '') => `<span class="cs-ichip ${cls}"${data != null ? ` style="${dataVars(data)}"` : ''}>${I(ic)}</span>`;
   const mark = (id, cls = '') => Art.mark(id).replace('class="cs-mark"', `class="cs-mark ${cls}"`);
   const initials = t => `<span class="cs-initials" aria-hidden="true">${esc(t)}</span>`;
@@ -57,7 +87,7 @@
     const end = (o.value || o.meta) ? `<span class="cs-row__end">${o.value ? `<span class="cs-row__value ${o.tone || ''}">${o.value}</span>` : ''}${o.meta ? `<span class="cs-row__meta ${o.metaTone || ''}">${o.meta}</span>` : ''}</span>` : '<span></span>';
     const trail = o.push || o.tab ? chev() : (o.trail || '<span></span>');
     const extra = o.extra ? `<span class="cs-row__extra">${o.extra}</span>` : '';
-    return `<li data-id="${o.key}"${o.liCls ? ` class="${o.liCls}"` : ''}><${tag} class="${cls}" ${attrs} data-fk="${o.key}">${lead}<span class="cs-row__body">${title}${sub}${snip}</span>${end}${trail}${extra}</${tag}></li>`;
+    return `<li data-id="${o.key}"${o.liCls ? ` class="${o.liCls}"` : ''}><${tag} class="${cls}" ${attrs} data-fk="${o.key}">${lead}<span class="cs-row__body">${title}${sub}${snip}</span>${end}${trail}${extra}</${tag}>${o.after || ''}</li>`;
   }
   const group = (items, cls = '') => `<ul class="cs-group ${cls}" role="list">${items.join('')}</ul>`;
   let uid = 0;
@@ -106,7 +136,7 @@
   /* =================== Zustand =================== */
   const TABS = {
     finance: [{ id: 'home', label: 'Übersicht', icon: 'house' }, { id: 'list', label: 'Buchungen', icon: 'arrows', badge: () => bookings().filter(b => b.isNew && !S.checked.has(b.id)).length }, { id: 'goals', label: 'Ziele', icon: 'target' }],
-    paper: [{ id: 'home', label: 'Eingang', icon: 'inbox', badge: () => docs().filter(d => d.isNew).length }, { id: 'list', label: 'Dokumente', icon: 'file' }, { id: 'due', label: 'Fristen', icon: 'calendar' }],
+    paper: [{ id: 'home', label: 'Eingang', icon: 'inbox', badge: () => docs().filter(d => isNewDoc(d)).length }, { id: 'list', label: 'Dokumente', icon: 'file' }, { id: 'due', label: 'Fristen', icon: 'calendar' }],
     omni: [{ id: 'home', label: 'Heute', icon: 'sun' }, { id: 'tasks', label: 'Aufgaben', icon: 'listChecks' }, { id: 'mail', label: 'Mail', icon: 'mail', badge: () => mails().filter(m => m.unread && !S.read.has(m.id)).length }],
     cook: [{ id: 'home', label: 'Woche', icon: 'calendar' }, { id: 'list', label: 'Rezepte', icon: 'chefHat' }, { id: 'shop', label: 'Einkauf', icon: 'cart', badge: () => D.cook.shopping.filter(s => !S.shop.has(s.id)).length }],
     read: [{ id: 'home', label: 'Neu', icon: 'newspaper', badge: () => D.read.articles.filter(a => a.unread && !S.read.has(a.id)).length }, { id: 'list', label: 'Artikel', icon: 'book' }, { id: 'sources', label: 'Quellen', icon: 'rss' }],
@@ -117,7 +147,7 @@
     theme: 'a', app: 'finance', view: 'app', device: 'phone', tab: 'home',
     stacks: {}, focusKeys: {}, scroll: new Map(), filter: {},
     hidden: new Set(), checked: new Set(), cats: {}, paid: new Set(), done: new Set(['t9']), shop: new Set(['s4', 's7']), read: new Set(),
-    gone: new Set(), folders: {}, planned: new Set(), dismissed: new Set(), applied: new Set(), sent: new Set(), extraTasks: [],
+    gone: new Set(), filed: new Set(), taskGone: new Set(), later: new Set(), folders: {}, planned: new Set(), dismissed: new Set(), applied: new Set(), sent: new Set(), extraTasks: [],
     recent: { paper: ['Nordlicht', 'Steuerbescheid', 'Nebenkosten 2025'] }, textPlus: false, contrast: false,
     navDepth: 0, busy: false, lastHash: '', sheetOpen: false, notesOpen: false,
   };
@@ -131,9 +161,10 @@
   const filt = key => (S.filter[`${S.app}/${key}`] ||= { q: '', chip: 'all', seg: null, searching: false });
 
   /* =================== Hash =================== */
-  const ROUTE_RE = /^(booking|account|doc|receipt|cat|goal|mail|recipe|article|source|kind|suggest|folder):[\w%.-]+$|^profil$/;
+  const ROUTE_RE = /^(booking|account|doc|receipt|cat|goal|mail|recipe|article|source|kind|suggest|folder|day):[\w%.-]+$|^profil$/;
   function parseHash(h) {
     const p = decodeURIComponent(h.replace(/^#/, '')).split('/').filter(Boolean);
+    if (PROTO) { if (!APPS.some(a => a.id === p[0])) p.unshift('paper'); p.unshift(PROTO); p.splice(2, 0, 'app', 'phone'); }
     const theme = THEMES.some(t => t.key === p[0]) ? p[0] : 'a';
     const app = APPS.some(a => a.id === p[1]) ? p[1] : 'finance';
     const view = p[2] === 'kit' ? 'kit' : 'app';
@@ -144,6 +175,7 @@
   }
   const hashOf = (o = {}) => {
     const st = { theme: S.theme, app: S.app, view: S.view, device: S.device, tab: S.tab, routes: stack().map(e => e.route), ...o };
+    if (PROTO) return `#${st.app}/${st.tab}${st.routes.map(r => '/' + r).join('')}`;
     return `#${st.theme}/${st.app}/${st.view}/${st.device}/${st.tab}${st.routes.map(r => '/' + r).join('')}`;
   };
   function hrefFor(route, tab) {
@@ -167,6 +199,7 @@
       source: () => app === 'read' && !!D.read.sources[id],
       suggest: () => id === app && ['finance', 'paper', 'omni'].includes(app),
       folder: () => app === 'paper' && D.docs.some(d => d.id === id),
+      day: () => app === 'omni' && id === 'heute',
     }[k];
     return !!has && has();
   }
@@ -174,8 +207,9 @@
   /* =================== Daten-Helfer =================== */
   const bookings = () => D.finance.bookings.filter(b => !S.hidden.has(b.id));
   const docs = () => D.docs.filter(d => !S.gone.has(d.id));
+  const isNewDoc = d => d.isNew && !S.filed.has(d.id);
   const mails = () => D.omni.mails.filter(m => !S.gone.has(m.id));
-  const tasks = () => D.omni.tasks.concat(S.extraTasks);
+  const tasks = () => D.omni.tasks.concat(S.extraTasks).filter(t => !S.taskGone.has(t.id)).map(t => (S.later.has(t.id) ? { ...t, when: 'Diese Woche', due: 'morgen', tone: null } : t));
   const catOf = b => D.finance.cats[S.cats[b.id] || b.cat];
   const acc = id => D.finance.accounts.find(a => a.id === id);
   const docById = id => D.docs.find(d => d.id === id);
@@ -199,10 +233,13 @@
   }
   function docRow(d, { showDue = true } = {}) {
     const due = showDue ? dueInfo(d) : null;
-    return row({ key: `doc:${d.id}`, push: `doc:${d.id}`, menu: `doc:${d.id}`, lead: thumb(d), title: esc(d.title), wrap: true, dot: d.isNew,
-      sub: `${I(kindIcon(d.kind))}<span>${esc(markName(d.from).replace(/^Hausverwaltung |^Stadtwerke /, ''))} · ${short(d.date)}</span>${sr(`, ${d.pages} ${d.pages === 1 ? 'Seite' : 'Seiten'}`)}`,
-      value: d.amount != null ? n2(d.amount, true) : '', tone: d.amount > 0 ? 'cs-tone-positive' : '',
-      meta: due ? `${due.icon === 'alert' ? I('alert', 'cs-i cs-i--inline') : ''}${due.short}` : '', metaTone: due ? due.tone : '', cls: 'cs-row--thumb' });
+    /* Titel einzeilig, Status in der Metazeile, rechts nur der Betrag */
+    const from = esc(markName(d.from).replace(/^Hausverwaltung |^Stadtwerke /, ''));
+    /* Status zuerst, damit er bei schmaler Breite nicht abgeschnitten wird */
+    const st = due ? `<b class="cs-row__status ${due.tone}">${due.icon === 'alert' ? I('alert', 'cs-i cs-i--inline') : ''}${due.short}</b> · ` : `${short(d.date)} · `;
+    return row({ key: `doc:${d.id}`, push: `doc:${d.id}`, menu: `doc:${d.id}`, lead: thumb(d), title: esc(d.title), dot: isNewDoc(d),
+      sub: `${I(kindIcon(d.kind))}<span>${st}${from}</span>${sr(`, ${d.pages} ${d.pages === 1 ? 'Seite' : 'Seiten'}`)}`,
+      value: d.amount != null ? n2(d.amount, true) : '', tone: d.amount > 0 ? 'cs-tone-positive' : '', cls: 'cs-row--thumb' });
   }
   function mailRow(m) {
     const unread = m.unread && !S.read.has(m.id);
@@ -212,8 +249,13 @@
   function taskRow(t) {
     const on = S.done.has(t.id);
     const tone = t.tone === 'negative' ? 'cs-tone-negative' : t.due === 'heute' ? 'cs-tone-warning' : '';
-    return row({ key: `task:${t.id}`, action: 'task', id: t.id, attrs: `role="checkbox" aria-checked="${on}"`, lead: `<span class="cs-check">${I('check')}</span>`,
-      title: esc(t.title), sub: `<span>${esc(t.list)}</span>`, meta: `${t.tone === 'negative' ? I('alert', 'cs-i cs-i--inline') : ''}${esc(t.due)}`, metaTone: on ? '' : tone, cls: 'cs-row--double cs-row--check' });
+    /* Wischen: rechts erledigt, links Morgen und Löschen. Zweiter Weg: Kontextmenü (Gedrückt halten, Shift+F10) */
+    const acts = `<span class="cs-swipe__done" aria-hidden="true">${I('check')}<span>${on ? 'Offen' : 'Erledigt'}</span></span><span class="cs-swipe__acts" aria-hidden="true"><button type="button" tabindex="-1" class="cs-swipe__btn cs-swipe__btn--later" data-action="task-later" data-id="${t.id}">${I('sunrise')}<span>Morgen</span></button><button type="button" tabindex="-1" class="cs-swipe__btn cs-swipe__btn--delete" data-action="task-delete" data-id="${t.id}">${I('trash')}<span>Löschen</span></button></span>`;
+    return row({ key: `task:${t.id}`, action: 'task', id: t.id, menu: `task:${t.id}`, liCls: 'cs-li--swipe', after: acts, attrs: `role="checkbox" aria-checked="${on}"`, lead: `<span class="cs-check">${I('check')}</span>`,
+      title: esc(t.title), wrap: true, sub: `<span>${esc(t.list)} · <b class="cs-row__status ${on ? '' : tone}">${t.tone === 'negative' ? I('alert', 'cs-i cs-i--inline') : ''}${esc(t.due)}</b></span>`, cls: 'cs-row--double cs-row--check' });
+  }
+  function eventRow(e) {
+    return row({ key: `event:${e.id}`, push: 'day:heute', lead: `<span class="cs-evtime"><b>${e.from}</b><span>${e.to}</span></span>`, title: esc(e.title), sub: `${I('mapPin')}<span>${esc(e.place)}</span>`, cls: 'cs-row--double cs-row--event', liCls: 'cs-li--event', attrs: `style="--c:var(--cs-color-data-${e.data})"` });
   }
   function articleRow(a) {
     const unread = a.unread && !S.read.has(a.id);
@@ -229,7 +271,7 @@
      Übernehmen ist rückgängig machbar (Toast mit Widerrufen). Geld und Versand nur nach Bestätigungs-Sheet.
      Unsicherheit nur als Label „Bitte prüfen“, nie als Prozentwert. */
   const FOLDERS = ['Versicherungen › Auto', 'Versicherungen › Hausrat', 'Lohn 2026', 'Wohnung', 'Steuern 2025', 'Verträge'];
-  const folderOf = d => S.folders[d.id] || (d.kind === 'Versicherung' ? 'Versicherungen' : d.kind === 'Steuer' ? 'Steuern 2025' : d.kind === 'Lohn' ? 'Eingang' : d.isNew ? 'Eingang' : 'Wohnung');
+  const folderOf = d => S.folders[d.id] || (d.kind === 'Versicherung' ? 'Versicherungen' : d.kind === 'Steuer' ? 'Steuern 2025' : d.kind === 'Lohn' ? 'Eingang' : isNewDoc(d) ? 'Eingang' : 'Wohnung');
   const SUGGEST = {
     finance: {
       sub: 'Kategorien für neue Buchungen', intro: 'Erkannt aus deinen Buchungen. Nichts ändert sich, bevor du übernimmst.',
@@ -254,7 +296,7 @@
           apply: () => { S.applied.add(x.id); if (pay) S.planned.add(d.id); else S.folders[d.id] = x.to; },
           undo: () => { S.applied.delete(x.id); if (pay) S.planned.delete(d.id); else delete S.folders[d.id]; },
           done: pay ? 'Zahlung vorgemerkt' : `Abgelegt in ${x.to}`,
-          sheet: pay ? () => ({ title: 'Zahlung vormerken?', ok: 'Vormerken', busy: 'Wird vorgemerkt …', icon: 'check',
+          sheet: pay ? () => ({ title: 'Zahlung vormerken?', ok: 'Vormerken', busy: 'Wird vorgemerkt …', icon: 'check', money: true,
             rows: [{ k: 'Empfänger', v: esc(markName(d.from)) }, { k: 'Fällig', v: short(d.due) }, { k: 'Konto', v: 'Girokonto', lead: mark('linden', 'cs-mark--xs') }],
             fields: [{ id: 'amount', label: 'Betrag in €', value: n2(-d.amount), inputmode: 'decimal' }],
             note: 'Die Zahlung geht erst raus, wenn du sie in der Bank freigibst.' }) : null,
@@ -294,7 +336,7 @@
       <p class="cs-suggest__change"><span class="cs-suggest__from">${o.from}</span>${I('arrowRight', 'cs-i cs-suggest__arrow')}<span class="cs-sr"> wird zu </span><span class="cs-suggest__to">${o.to}</span></p>
       <p class="cs-suggest__why">${o.unsure ? `<span class="cs-suggest__check">${I('alert', 'cs-i')}Bitte prüfen.</span> ` : ''}${o.why}</p>
       <a class="cs-suggest__src" href="${hrefFor(o.src.push)}" data-push="${o.src.push}" data-fk="src:${o.id}">${I(o.src.icon)}<span>${o.src.label}</span>${chev()}</a>
-      <div class="cs-suggest__actions">${btn(okLabel, { kind: 'primary', action: 'sg-ok', id: o.id, compact: true, fk: `btn:sg-ok:${o.id}` })}${o.edit || o.sheet ? btn('Ändern', { kind: 'secondary', action: 'sg-edit', id: o.id, compact: true, fk: `btn:sg-edit:${o.id}` }) : ''}${btn('Verwerfen', { kind: 'quiet', action: 'sg-no', id: o.id, compact: true, fk: `btn:sg-no:${o.id}` })}</div>
+      <div class="cs-suggest__actions">${btn(okLabel, { kind: 'secondary', action: 'sg-ok', id: o.id, compact: true, fk: `btn:sg-ok:${o.id}` })}${o.edit || o.sheet ? btn('Ändern', { kind: 'quiet', action: 'sg-edit', id: o.id, compact: true, fk: `btn:sg-edit:${o.id}` }) : ''}${btn('Verwerfen', { kind: 'quiet cs-btn--muted', action: 'sg-no', id: o.id, compact: true, fk: `btn:sg-no:${o.id}` })}</div>
     </div></li>`;
   }
 
@@ -331,7 +373,7 @@
           actions: `<button class="cs-icon-button" type="button" data-action="refresh" aria-label="Aktualisieren" data-fk="btn:refresh">${I('refresh')}</button>`,
           html: `${stats([
             { label: 'Kontostand', value: `${n0(total)}${EUR}`, delta: `${F.accounts.length} Konten`, deltaTone: 'cs-muted' },
-            { label: 'Ausgaben Dez.', value: `${n0(spent)}${EUR}`, delta: `<span aria-hidden="true">▼${NB}12${NB}% ggü. Nov.</span>${sr('12 Prozent weniger als im November')}`, deltaTone: 'cs-tone-positive' },
+            { label: 'Ausgaben Dez.', value: `${n0(spent)}${EUR}`, delta: `<span aria-hidden="true">−12${NB}%${NB}zu${NB}Nov.</span>${sr('12 Prozent weniger als im November')}`, deltaTone: 'cs-tone-positive' },
             { label: 'Fällig', value: `${due.length}`, delta: `${n2(sum(due, d => -d.amount))}${NB}€`, deltaTone: 'cs-muted' },
           ])}
           ${suggestEntry('finance')}
@@ -388,7 +430,8 @@
     },
     paper: {
       home() {
-        const neu = docs().filter(d => d.isNew);
+        const neu = docs().filter(d => isNewDoc(d));
+        const recent = neu.concat(docs().filter(d => !isNewDoc(d)).slice(0, 2)); /* Kopfzahl = sichtbare Karten */
         const due = docs().filter(d => dueInfo(d)).sort((a, b) => a.due.localeCompare(b.due));
         const kinds = Object.keys(D.docKinds);
         return {
@@ -397,8 +440,8 @@
           html: `${stats([{ label: 'Neu', value: `${neu.length}` }, { label: 'Fällig', value: `${due.length}`, delta: `${n2(-sum(due, d => d.amount || 0))}${NB}€`, deltaTone: 'cs-muted' }, { label: 'Überfällig', value: `${due.filter(d => days(d.due) < 0).length}` }])}
             ${suggestEntry('paper')}
             <div class="cs-start-grid"><div>
-            ${section('Neu eingegangen', sideText(`${neu.length} Dokumente`))}
-            <ul class="cs-previews" role="list">${neu.concat(docs().filter(d => !d.isNew).slice(0, 2)).map(d => `<li><a class="cs-preview" href="${hrefFor(`doc:${d.id}`)}" data-push="doc:${d.id}" data-fk="preview:${d.id}">${thumb(d, 'cs-thumb--md')}<span class="cs-preview__title">${shy(esc(d.title))}</span><span class="cs-preview__meta">${d.isNew ? dot() : ''}${short(d.date)} · ${d.pages}${NB}S.</span></a></li>`).join('')}</ul>
+            ${section('Zuletzt eingegangen', sideText(`${recent.length}${NB}Dokumente${neu.length ? `, ${neu.length}${NB}neu` : ''}`))}
+            <ul class="cs-previews" role="list">${recent.map(d => `<li><a class="cs-preview" href="${hrefFor(`doc:${d.id}`)}" data-push="doc:${d.id}" data-fk="preview:${d.id}">${thumb(d, 'cs-thumb--md')}<span class="cs-preview__title">${shy(esc(d.title))}</span><span class="cs-preview__meta">${isNewDoc(d) ? dot() : ''}${short(d.date)} · ${d.pages}${NB}S.</span></a></li>`).join('')}</ul>
             ${section('Fällig', sideLink('Alle', 'due', 'Fristen'))}${group(due.map(d => docRow(d)))}
             </div><div>
             ${section('Nach Art')}${group(kinds.map((k, i) => row({ key: `kind:${k}`, push: `kind:${k}`, lead: ichip(D.docKinds[k], [1, 3, 6, 7, 5][i]), title: k, value: `${docs().filter(d => d.kind === k).length}`, tone: 'cs-muted' })))}
@@ -408,7 +451,7 @@
       list() {
         const st = filt('list');
         const cs = [{ id: 'all', label: 'Alle' }, { id: 'new', label: 'Neu' }, ...Object.keys(D.docKinds).map(k => ({ id: k, label: k }))];
-        const match = (d, c = st.chip, t = st.q) => (c === 'all' || (c === 'new' ? d.isNew : d.kind === c)) && (!t.trim() || `${d.title} ${markName(d.from)} ${d.kind}`.toLowerCase().includes(t.trim().toLowerCase()));
+        const match = (d, c = st.chip, t = st.q) => (c === 'all' || (c === 'new' ? isNewDoc(d) : d.kind === c)) && (!t.trim() || `${d.title} ${markName(d.from)} ${d.kind}`.toLowerCase().includes(t.trim().toLowerCase()));
         cs.forEach(c => { c.count = docs().filter(d => match(d, c.id, '')).length; });
         return {
           title: 'Dokumente', count: docs().length,
@@ -443,6 +486,7 @@
           html: `${stats([{ label: 'Heute offen', value: `${today.filter(t => !S.done.has(t.id)).length}` }, { label: 'Ungelesen', value: `${unread.length}` }, { label: 'Überfällig', value: `${today.filter(t => t.tone === 'negative' && !S.done.has(t.id)).length}` }])}
             ${suggestEntry('omni')}
             <div class="cs-start-grid"><div>
+            ${section('Kalender', `<a class="cs-section__link" href="${hrefFor('day:heute')}" data-push="day:heute" data-fk="link:day">Tag${sr(' anzeigen')}</a>`)}${group(D.omni.events.filter(e => !e.allDay && e.from >= '10:12').slice(0, 3).map(eventRow))}
             ${section('Aufgaben', sideLink('Alle', 'tasks', 'Aufgaben'))}${group(today.map(taskRow))}
             </div><div>
             ${section('Posteingang', sideLink('Alle', 'mail', 'Mails'))}${group(mails().slice(0, 4).map(mailRow))}
@@ -569,13 +613,13 @@
         title: b.who, bar: 'Buchung', h1: 'hero',
         html: `<div class="cs-hero">${ichip(c.icon, c.data, 'cs-ichip--lg')}<h1 class="cs-hero__title" tabindex="-1">${esc(b.who)}</h1><p class="cs-hero__amount ${b.amount > 0 ? 'cs-tone-positive' : ''}">${n2(b.amount, true)}${EUR}</p><p class="cs-hero__sub">${dayLabel(b.day)} · ${acc(b.acc).name}</p>${st}</div>
           ${kv([
-            { k: 'Kategorie', push: `cat:${b.id}`, lead: `<i class="cs-kv__swatch" style="--c:var(--cs-color-data-${c.data})" aria-hidden="true"></i>`, v: c.name },
+            { k: 'Kategorie', action: 'cat-sheet', id: String(b.id), lead: `<i class="cs-kv__swatch" style="--c:var(--cs-color-data-${c.data})" aria-hidden="true"></i>`, v: c.name },
             { k: 'Konto', v: `${acc(b.acc).name}`, lead: mark(acc(b.acc).mark, 'cs-mark--xs') },
             { k: 'Zweck', v: esc(b.purpose) },
             b.receipt ? { k: 'Beleg', push: `receipt:${b.id}`, v: 'Kassenbon, 1 Seite' } : { k: 'Beleg', action: 'toast', id: 'Beleg hinzufügen: im Entwurf nicht ausgebaut', v: '<span class="cs-muted">Hinzufügen</span>' },
           ])}
-          <div class="cs-after">${btn('Ausblenden', { kind: 'danger-quiet', action: 'hide', id: String(b.id) })}</div>`,
-        footer: checked ? btn('Prüfung zurücknehmen', { kind: 'secondary', action: 'check', id: String(b.id), block: true }) : btn('Als geprüft markieren', { kind: 'primary', action: 'check', id: String(b.id), block: true, icon: 'check' }),
+          <div class="cs-after">${btn('Ausblenden', { kind: 'quiet cs-btn--muted', action: 'hide', id: String(b.id), icon: 'eyeOff' })}</div>`,
+        footer: checked ? btn('Prüfung zurücknehmen', { kind: 'secondary', action: 'check', id: String(b.id), block: true }) : btn('Als geprüft markieren', { kind: 'ink', action: 'check', id: String(b.id), block: true, icon: 'check' }),
       };
     },
     cat(id) {
@@ -615,14 +659,14 @@
         html: `<div class="cs-hero">${ichip(g.icon, g.data, 'cs-ichip--lg')}<h1 class="cs-hero__title" tabindex="-1">${g.name}</h1><p class="cs-hero__amount">${n0(g.have)}${EUR}</p><p class="cs-hero__sub">von ${n0(g.want)}${NB}€ · ${p}${NB}%</p>
             <span class="cs-progressbar cs-progressbar--hero" role="progressbar" aria-label="Fortschritt ${g.name}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="--c:var(--cs-color-data-${g.data})"><span style="width:${p}%"></span></span></div>
           ${kv([{ k: 'Monatlich', v: `${n2(g.rate)}${NB}€`, num: true }, { k: 'Noch offen', v: `${n2(g.want - g.have)}${NB}€`, num: true }, { k: 'Erreicht', v: `${MONL[end.getUTCMonth()]} ${end.getUTCFullYear()}` }, { k: 'Konto', v: 'Tagesgeld', lead: mark('kranich', 'cs-mark--xs') }])}`,
-        footer: btn('Einzahlung erfassen', { kind: 'primary', action: 'toast', id: 'Einzahlung: im Entwurf nicht ausgebaut', block: true, icon: 'plus' }),
+        footer: btn('Einzahlung erfassen', { kind: 'ink', action: 'toast', id: 'Einzahlung: im Entwurf nicht ausgebaut', block: true, icon: 'plus' }),
       };
     },
     doc(id) {
       const d = docById(id);
       const due = dueInfo(d);
       const paid = S.paid.has(d.id);
-      const st = paid ? status('Bezahlt', 'positive', 'checkCircle') : S.planned.has(d.id) ? status('Zahlung vorgemerkt', 'accent', 'clock') : due ? status(due.text.replace(/^./, c => c.toUpperCase()), due.st === 'muted' ? 'muted' : due.st, due.icon) : d.isNew ? status('Neu', 'accent') : '';
+      const st = paid ? status('Bezahlt', 'positive', 'checkCircle') : S.planned.has(d.id) ? status('Zahlung vorgemerkt', 'accent', 'clock') : due ? status(due.text.replace(/^./, c => c.toUpperCase()), due.st === 'muted' ? 'muted' : due.st, due.icon) : isNewDoc(d) ? status('Neu', 'accent') : '';
       const canPay = d.amount < 0 && d.due;
       return {
         title: d.title, bar: 'Dokument', h1: 'hero',
@@ -635,8 +679,8 @@
             d.due ? { k: 'Fällig', v: short(d.due) } : null,
             { k: 'Ordner', push: `folder:${d.id}`, v: esc(folderOf(d)) },
           ])}
-          <div class="cs-after">${btn('Löschen', { kind: 'danger-quiet', action: 'doc-delete', id: d.id, icon: 'trash' })}</div>`,
-        footer: canPay ? (paid ? btn('Zahlung zurücknehmen', { kind: 'secondary', action: 'paid', id: d.id, block: true }) : btn('Als bezahlt markieren', { kind: 'primary', action: 'paid', id: d.id, block: true, icon: 'check' }))
+          <ul class="cs-group cs-danger-zone" role="list"><li><button class="cs-row cs-row--nolead cs-row--danger" type="button" data-action="doc-delete" data-id="${d.id}" data-fk="btn:doc-delete">${I('trash')}<span>Dokument löschen</span></button></li></ul>`,
+        footer: isNewDoc(d) ? btn(`Ablegen in ${esc(fileTarget(d).split(' › ').pop())}`, { kind: 'primary', action: 'file-doc', id: d.id, block: true, icon: 'folder', fk: 'btn:file-doc' }) : canPay ? (paid ? btn('Zahlung zurücknehmen', { kind: 'secondary', action: 'paid', id: d.id, block: true }) : btn('Als bezahlt markieren', { kind: 'ink', action: 'paid', id: d.id, block: true, icon: 'check' }))
           : btn('Teilen', { kind: 'primary', action: 'toast', id: 'Teilen: im Entwurf nicht ausgebaut', block: true, icon: 'share' }),
       };
     },
@@ -688,12 +732,30 @@
       const cfg = SUGGEST[app];
       const items = suggestList(app);
       const easy = items.filter(o => !o.consequential);
-      const head = items.length ? section(`${items.length} ${items.length === 1 ? 'Vorschlag' : 'Vorschläge'}`, easy.length > 1 ? `<button class="cs-section__link" type="button" data-action="sg-all" data-fk="btn:sg-all">Alle ${easy.length} übernehmen</button>` : '') : '';
+      const head = items.length ? section(`${items.length} ${items.length === 1 ? 'Vorschlag' : 'Vorschläge'}`) : '';
       return {
         title: 'Vorschläge', h1: 'bar',
+        /* Eine einzige Hauptaktion pro Ansicht: unten über der Tab-Leiste */
+        footer: easy.length > 1 ? `${easy.length < items.length ? `<p class="cs-footer__hint">${I('alert', 'cs-i')}${items.length - easy.length === 1 ? '1 Vorschlag braucht' : `${items.length - easy.length} Vorschläge brauchen`} deine Prüfung</p>` : ''}${btn(`${easy.length} sichere übernehmen`, { kind: 'ink', action: 'sg-all', block: true, fk: 'btn:sg-all' })}` : '',
         html: items.length
           ? `<p class="cs-intro">${I('sparkles', 'cs-i')}<span>${cfg.intro}</span></p>${head}<ul class="cs-group cs-group--suggest" role="list">${items.map(suggestCard).join('')}</ul>${easy.length < items.length ? `<p class="cs-footnote">Zahlungen und Mails bestätigst du einzeln.</p>` : ''}`
           : `<div class="cs-empty" role="status">${I('checkCircle')}<p class="cs-empty__title">Alles erledigt</p><p>Neue Vorschläge erscheinen hier, sobald etwas Neues eintrifft.</p></div>`,
+      };
+    },
+    day() {
+      const H0 = 7, H1 = 22, now = '10:12';
+      const t = x => { const [h, m] = x.split(':').map(Number); return h + m / 60 - H0; };
+      const ev = D.omni.events;
+      /* Stundenmarke neben der Jetzt-Linie ausblenden, sonst überdecken sich 10:00 und 10:12 */
+      const hours = Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span class="cs-agenda__hour" style="--s:${i}">${Math.abs(i - t(now)) < 0.4 ? '' : `<span>${String(H0 + i).padStart(2, '0')}:00</span>`}</span>`).join('');
+      return {
+        title: 'Samstag, 5. Dez.', bar: 'Kalender', h1: 'bar',
+        html: `${section('Ganztägig')}${group(ev.filter(e => e.allDay).map(e => row({ key: `event:${e.id}`, lead: ichip('calendar', e.data), title: esc(e.title), sub: `<span>${e.cal}</span>`, cls: 'cs-row--double' })))}
+          ${section('Tagesablauf', sideText(`${ev.filter(e => !e.allDay).length} Termine`))}
+          <div class="cs-agenda" style="--hours:${H1 - H0}">
+            <div class="cs-agenda__grid" aria-hidden="true">${hours}<span class="cs-agenda__now" style="--s:${t(now)}"><span>${now}</span></span></div>
+            <ol class="cs-agenda__events" role="list">${ev.filter(e => !e.allDay).map(e => `<li class="cs-agenda__ev" style="--s:${t(e.from)};--d:${t(e.to) - t(e.from)};--c:var(--cs-color-data-${e.data})"><span class="cs-agenda__title">${esc(e.title)}</span><span class="cs-agenda__meta"><span class="cs-num">${e.from}–${e.to}</span>${sr(' Uhr')} · ${esc(e.place)}</span></li>`).join('')}</ol>
+          </div>`,
       };
     },
     folder(id) {
@@ -746,13 +808,15 @@
 
   function mountPage(sec, key) {
     const sc = sec.querySelector('[data-scroll]');
+    /* Bereich ohne Bedienelemente (Kalender-Tag): per Tastatur scrollbar machen */
+    if (sc && !PROTO && !sc.querySelector('a[href], button, input, select, textarea, [tabindex]')) { sc.tabIndex = 0; sc.setAttribute('role', 'region'); sc.setAttribute('aria-label', models.get(sec)?.title || 'Inhalt'); }
     const topbar = sec.querySelector('.cs-topbar');
     const isLarge = sec.classList.contains('cs-page--large');
     const lt = sec.querySelector('.cs-largetitle');
     let raf = 0;
     const update = () => {
       raf = 0;
-      sec.classList.toggle('is-scrolled', sc.scrollTop > 1);
+      sec.classList.toggle('is-scrolled', scY(sec) > 1);
       const tb = topbar.getBoundingClientRect().bottom;
       if (isLarge && lt) {
         const c = lt.getBoundingClientRect().bottom <= tb + 6;
@@ -764,7 +828,7 @@
     sec._update = update;
     sec._key = key;
     const saved = S.scroll.get(key);
-    if (saved) sc.scrollTop = saved;
+    if (inFlow(sec)) window.scrollTo(0, saved || 0); else if (saved) sc.scrollTop = saved;
     sec.querySelectorAll('.cs-chips').forEach(fadeChips);
     sizeResults(sec);
     requestAnimationFrame(update);
@@ -772,7 +836,9 @@
   /* Ergebnisse mindestens so hoch, dass die angeheftete Leiste beim Filtern stehen bleiben kann */
   function sizeResults(sec) {
     const r = sec.querySelector('[data-results]'), st = sec.querySelector('.cs-sticky'), sc = sec.querySelector('[data-scroll]');
-    if (r && st && sc) r.style.minHeight = `${Math.max(0, sc.clientHeight - st.offsetHeight - parseFloat(getComputedStyle(sc).paddingBottom || 0))}px`;
+    if (!r || !st || !sc) return;
+    const H = inFlow(sec) ? window.innerHeight - sec.querySelector('.cs-topbar').offsetHeight - (appEl.querySelector('.cs-tabbar')?.offsetHeight || 0) : sc.clientHeight;
+    r.style.minHeight = `${Math.max(0, H - st.offsetHeight - parseFloat(getComputedStyle(sc).paddingBottom || 0))}px`;
   }
   function fadeChips(c) {
     const set = () => {
@@ -806,7 +872,7 @@
       const m = e.route ? routeModel(e.route) : rootModel(S.app, S.tab);
       const sec = pageEl(m, i, prev);
       prev = m.bar || m.title;
-      if (i < chain.length - 1) { sec.classList.add(i === chain.length - 2 ? 'is-covered' : 'is-buried'); sec.inert = true; }
+      if (i < chain.length - 1) { sec.classList.add(i === chain.length - 2 ? 'is-covered' : 'is-buried'); sec.inert = true; if (PROTO) sec.classList.add('is-frozen'); }
       else sec.classList.add('is-top');
       vp.appendChild(sec);
       mountPage(sec, pageKey(e.route));
@@ -814,7 +880,7 @@
     if (fade) topPage().classList.add('is-fading-in');
     setDocTitle(prev);
   }
-  function setDocTitle(t) { document.title = `${t} · ${appObj().name} · Designsprache ${themeObj().name}`; }
+  function setDocTitle(t) { document.title = PROTO ? `${t} · ${appObj().name} · Entwurf ${S.theme.toUpperCase()}` : `${t} · ${appObj().name} · Designsprache ${themeObj().name}`; }
 
   /* =================== Navigation =================== */
   let ignorePop = false;
@@ -829,24 +895,34 @@
     S.lastHash = location.hash;
     animatePush(route, prevTitle);
   }
+  /* Keinen Übergang starten, solange das Dokument noch nachrollt (Safari bricht Momentum sonst ab) */
+  const momentum = () => PROTO && performance.now() - (S.lastScroll || 0) < 120;
   function animatePush(route, prevTitle) {
     const vp = viewport();
     const below = topPage();
     const sec = pageEl(routeModel(route), stack().length, prevTitle);
+    const instant = momentum();
+    if (instant) appEl.classList.add('cs-app--instant');
+    freeze(below);
     sec.classList.add('is-offscreen', 'is-top');
     vp.appendChild(sec);
     mountPage(sec, pageKey(route));
     S.busy = true;
+    /* Abschluss genau einmal; schnelles Zurück/Vor ruft ihn sofort auf (S.animDone) */
+    const fin = () => { if (S.animDone !== fin) return; S.animDone = null; S.busy = false; appEl.classList.remove('cs-app--instant'); };
+    S.animDone = fin;
     sec.getBoundingClientRect();
     requestAnimationFrame(() => {
       sec.classList.remove('is-offscreen');
       if (below) { below.classList.remove('is-top'); below.classList.add('is-covered'); below.inert = true; }
       pages().slice(0, -2).forEach(p => { p.classList.remove('is-covered'); p.classList.add('is-buried'); });
+      /* Ohne Animation: Klasse erst entfernen, wenn der Endzustand berechnet ist (sonst startet der Übergang nachträglich, WebKit) */
+      if (instant) { sec.getBoundingClientRect(); requestAnimationFrame(fin); }
     });
     const h = sec.querySelector('h1');
     if (h) h.focus({ preventScroll: true });
     setDocTitle(models.get(sec).title);
-    setTimeout(() => { S.busy = false; }, ms('--cs-motion-duration-push') + 30);
+    if (!instant) setTimeout(fin, ms('--cs-motion-duration-push') + 30);
     updateTabbar();
   }
   function back({ gesture } = {}) {
@@ -864,7 +940,9 @@
     if (!top || !below) { buildTab(); return; }
     S.busy = true;
     /* System hat den Übergang schon gezeigt (Randgeste in Safari): eigene Animation überspringen */
+    instant = instant || momentum();
     if (instant) appEl.classList.add('cs-app--instant');
+    freeze(top); unfreeze(below);
     below.classList.remove('is-covered', 'is-buried'); below.inert = false; below.classList.add('is-top');
     below.style.removeProperty('--cs-shade');
     const deeper = ps.at(-3);
@@ -877,7 +955,10 @@
     const target = (fk && below.querySelector(`[data-fk="${CSS.escape(fk)}"]`)) || below.querySelector('h1');
     if (target) target.focus({ preventScroll: true });
     setDocTitle(models.get(below)?.title || '');
-    setTimeout(() => { top.remove(); S.busy = false; appEl.classList.remove('cs-app--instant'); if (after) after(below); }, instant ? 0 : (gesture ? ms('--cs-motion-duration-push') * .7 : ms('--cs-motion-duration-push')) + 30);
+    const done = () => { if (S.animDone !== done) return; S.animDone = null; top.remove(); S.busy = false; appEl.classList.remove('cs-app--instant'); if (after && below.isConnected) after(below); };
+    S.animDone = done;
+    if (instant) { top.getBoundingClientRect(); requestAnimationFrame(done); }
+    else setTimeout(done, (gesture ? ms('--cs-motion-duration-push') * .7 : ms('--cs-motion-duration-push')) + 30);
     updateTabbar();
   }
   /* Seite unter dem Stapel nach Zustandsänderung frisch rendern, Scroll und Fokus bleiben */
@@ -892,9 +973,11 @@
     const nc = tmp.querySelector('.cs-content');
     content.innerHTML = nc.innerHTML;
     const ft = sec.querySelector('.cs-footer'), nft = tmp.querySelector('.cs-footer');
-    if (ft && nft) ft.innerHTML = nft.innerHTML;
-    const cnt = sec.querySelector('.cs-count'), ncnt = tmp.querySelector('.cs-count');
-    if (cnt && ncnt) cnt.innerHTML = ncnt.innerHTML;
+    if (ft && nft) ft.innerHTML = nft.innerHTML; else if (ft) ft.remove(); else if (nft) sec.querySelector('[data-scroll]').after(nft);
+    sec.querySelectorAll('.cs-count').forEach((cnt, i) => { const ncnt = tmp.querySelectorAll('.cs-count')[i]; if (ncnt) cnt.innerHTML = ncnt.innerHTML; });
+    /* Filter-Chips mit Zählern mitziehen, solange dort kein Fokus im Suchfeld liegt */
+    const ch = sec.querySelector('.cs-sticky .cs-chips'), nch = tmp.querySelector('.cs-sticky .cs-chips');
+    if (ch && nch) { const fk = ch.contains(document.activeElement) ? document.activeElement.getAttribute('data-fk') : null; const sl = ch.scrollLeft; ch.innerHTML = nch.innerHTML; ch.scrollLeft = sl; if (fk) ch.querySelector(`[data-fk="${CSS.escape(fk)}"]`)?.focus({ preventScroll: true }); }
     if (m.h1 === 'hero') sec.setAttribute('aria-labelledby', tmp.getAttribute('aria-labelledby'));
     models.set(sec, m);
     sec.querySelectorAll('.cs-chips').forEach(fadeChips);
@@ -917,8 +1000,7 @@
     if (S.busy) return;
     if (tab === S.tab) {
       if (stack().length) return popToRoot();
-      const sc = topPage().querySelector('[data-scroll]');
-      sc.scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' });
+      (inFlow(topPage()) ? window : topPage().querySelector('[data-scroll]')).scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' });
       return;
     }
     S.tab = tab;
@@ -933,6 +1015,8 @@
     if (ignorePop) { ignorePop = false; S.lastHash = location.hash; return; }
     const n = parseHash(location.hash);
     S.lastHash = location.hash;
+    /* Übergang läuft noch (schnelles Zurück/Vor): synchron abschließen und aus dem Hash neu aufbauen, nie eine leere Seite */
+    if (S.busy) { const f = S.animDone; S.animDone = null; if (f) { S.animDone = f; f(); } S.busy = false; applyState(n); render(); return; }
     const cur = stack().map(e => e.route);
     const same = n.theme === S.theme && n.app === S.app && n.view === S.view && n.device === S.device && n.tab === S.tab;
     if (same && n.routes.length === cur.length - 1 && n.routes.every((r, i) => r === cur[i])) {
@@ -973,13 +1057,33 @@
       ${TABS[S.app].map(t => { const b = t.badge ? t.badge() : 0; return `<a class="cs-sidenav__item" href="${hrefFor(null, t.id)}" data-tab="${t.id}" data-fk="side:${t.id}"${t.id === S.tab ? ' aria-current="page"' : ''}>${I(t.icon)}<span>${t.label}</span>${b ? `<span class="cs-sidenav__count">${b}${sr(' neu')}</span>` : ''}</a>`; }).join('')}
       <div class="cs-sidenav__head" aria-hidden="true">Mehr</div>
       ${MORE[S.app].map(m => `<button class="cs-sidenav__item" type="button" data-action="toast" data-id="${m.label}: im Entwurf nicht ausgebaut" data-fk="side:${m.label}"><span class="cs-ichip cs-ichip--sm" style="${dataVars(m.data)}">${I(m.icon)}</span><span>${m.label}</span></button>`).join('')}
+      ${PROTO ? `<div class="cs-sidenav__head" aria-hidden="true">Entwurf</div>${protoSwitchHtml(true)}` : ''}
       <button class="cs-sidenav__me" type="button" data-push-btn="profil" data-fk="side:me"><span class="cs-avatar" data-initials="${D.person.initials}" aria-hidden="true"></span><span>${D.person.name}</span>${sr(', Profil')}</button></nav>`;
   }
+  /* Prototyp: dezenter Weg zurück zum Vergleich, Richtung wechseln (behält App und Sicht), App wechseln */
+  function protoSwitchHtml(side) {
+    const seg = (label, items) => `<div class="cs-protoswitch__row"><span class="cs-protoswitch__label" aria-hidden="true">${label}</span><div class="cs-protoswitch__seg" role="group" aria-label="${label}">${items}</div></div>`;
+    const apps = PROTO_APPS.map(id => { const a = APPS.find(x => x.id === id); return `<button type="button" data-action="proto-app" data-id="${id}" aria-pressed="${id === S.app}" data-fk="proto:app:${id}"><span class="cs-logo cs-logo--xs" aria-hidden="true" data-cs-theme="${themeObj().id}" data-cs-app="${id}"><svg viewBox="0 0 24 24">${a.glyph}</svg></span>${a.name}</button>`; }).join('');
+    const dirs = THEMES.map(t => `<button type="button" data-action="proto-dir" data-id="${t.key}" aria-pressed="${t.key === S.theme}" data-fk="proto:dir:${t.key}"><b>${t.key.toUpperCase()}</b> ${t.name}</button>`).join('');
+    const fs = document.fullscreenEnabled ? `<button class="cs-protoswitch__link" type="button" data-action="proto-fullscreen" data-fk="proto:fs">${I('maximize')}<span>Vollbild</span></button>` : '';
+    const brands = Object.values(PLATFORM).map(p => `<button type="button" data-action="proto-brand" data-id="${p.name}" aria-pressed="${p.name === BRAND}" data-fk="proto:brand:${p.name}">${p.name}</button>`).join('');
+    /* Installiert (Standalone) liegen andere Richtungen und der Vergleich außerhalb des Scopes: dort nur ein Hinweis */
+    const out = STANDALONE
+      ? `<p class="cs-protoswitch__note">Andere Richtungen und den Vergleich öffnest du im Browser.</p>`
+      : `${seg('Richtung', dirs)}<div class="cs-protoswitch__links"><a class="cs-protoswitch__link" href="../index.html" data-fk="proto:back">${I('chevL')}<span>Zurück zum Vergleich</span></a>${fs}</div>`;
+    return `<div class="cs-protoswitch${side ? ' cs-protoswitch--side' : ''}">${seg('App', apps)}${seg('Marke', brands)}${out}</div>`;
+  }
+  function protoChrome() {
+    /* Statusleiste in Leistenfarbe; meta, Manifest und html-Hintergrund tragen denselben Wert */
+    const bg = getComputedStyle(appEl).getPropertyValue('--cs-topbar-bg').trim() || getComputedStyle(appEl).getPropertyValue('--cs-neutral-page').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
+    document.documentElement.style.background = bg;
+  }
   function sheetHtml() {
-    return `<div class="cs-sheet-layer" data-kind="more" hidden><div class="cs-scrim" data-action="sheet-close"></div>
+    return `<div class="cs-sheet-layer" data-kind="more" hidden><div class="cs-scrim" data-action="sheet-close"></div><div class="cs-sheet__snap" aria-hidden="true"></div>
       <div class="cs-sheet" id="cs-sheet" role="dialog" aria-modal="true" aria-labelledby="cs-sheet-title" tabindex="-1">
         <div class="cs-sheet__grab" aria-hidden="true"><span></span></div>
-        <div class="cs-sheet__head"><h2 id="cs-sheet-title">Mehr</h2><button class="cs-icon-button" type="button" data-action="sheet-close" aria-label="Schließen" data-fk="btn:sheetclose">${I('x')}</button></div>
+        <div class="cs-sheet__head"><h2 id="cs-sheet-title" tabindex="-1">Mehr</h2>${platformMark()}<button class="cs-icon-button" type="button" data-action="sheet-close" aria-label="Schließen" data-fk="btn:sheetclose">${I('x')}</button></div>
         <div class="cs-sheet__body">
           <ul class="cs-tiles" role="list">${MORE[S.app].map(m => `<li><button class="cs-tile" type="button" data-action="tile" data-id="${m.label}" data-fk="tile:${m.label}"><span class="cs-ichip cs-ichip--tile" style="${dataVars(m.data)}">${I(m.icon)}</span><span class="cs-tile__label">${m.label}</span></button></li>`).join('')}</ul>
           ${group([
@@ -987,20 +1091,22 @@
             row({ key: 'more:settings', action: 'tile', id: 'Einstellungen', lead: ichip('sliders', 8), title: 'Einstellungen', trail: chev() }),
             row({ key: 'more:help', action: 'tile', id: 'Hilfe', lead: ichip('help', 8), title: 'Hilfe und Feedback', trail: chev() }),
           ])}
+          ${PROTO ? protoSwitchHtml() : ''}
         </div>
       </div></div>`;
   }
   function render() {
     const a = appObj(), t = themeObj();
     const fkBefore = appEl.contains(document.activeElement) ? document.activeElement.getAttribute('data-fk') : null;
-    if (viewport()) pages().forEach(p => p._key && S.scroll.set(p._key, p.querySelector('[data-scroll]').scrollTop));
+    if (viewport()) pages().forEach(p => p._key && S.scroll.set(p._key, scY(p)));
     appEl.setAttribute('data-cs-theme', t.id);
     appEl.setAttribute('data-cs-app', a.id);
+    if (BRAND !== 'castillo') appEl.setAttribute('data-cs-brand', BRAND);
     appEl.classList.toggle('cs-app--no-tabbar', S.view === 'kit');
     appEl.classList.toggle('cs-app--contrast', S.contrast);
     if (S.textPlus) document.documentElement.style.fontSize = '19px'; else if (document.documentElement.style.fontSize === '19px') document.documentElement.style.fontSize = '';
-    frame.className = `mk-device mk-device--${S.device}`;
-    appEl.innerHTML = `<div class="cs-shell">${S.view === 'kit' ? '' : sidenavHtml()}<div class="cs-main"><div class="cs-viewport" id="cs-main" tabindex="-1"></div>${S.view === 'kit' ? '' : tabbarHtml()}</div></div>
+    if (frame) frame.className = `mk-device mk-device--${S.device}`;
+    appEl.innerHTML = `<div class="cs-shell">${S.view === 'kit' ? '' : sidenavHtml()}<div class="cs-main"><${PROTO ? 'main' : 'div'} class="cs-viewport" id="cs-main" tabindex="-1"></${PROTO ? 'main' : 'div'}>${S.view === 'kit' ? '' : tabbarHtml()}</div></div>
       <div class="cs-toast-layer"><div class="cs-toast" id="cs-toast">${I('checkCircle')}<span class="cs-toast__msg"></span><button class="cs-toast__action" type="button" hidden data-fk="btn:toast"></button></div></div>
       <div class="cs-sr" role="status" aria-live="polite" id="cs-live"></div>
       ${S.view === 'kit' ? '' : sheetHtml()}
@@ -1010,7 +1116,7 @@
     buildTab();
     S.lastHash = hashOf();
     if (location.hash !== S.lastHash) history.replaceState(history.state, '', S.lastHash);
-    renderMock();
+    if (!PROTO) renderMock(); else protoChrome();
     if (fkBefore) { const el = appEl.querySelector(`[data-fk="${CSS.escape(fkBefore)}"]`); if (el && !el.closest('[inert]')) el.focus({ preventScroll: true }); }
   }
   function updateTabbar() {
@@ -1070,31 +1176,50 @@
     L.hidden = false;
     const sh = L.querySelector('.cs-sheet');
     appEl.querySelector('.cs-shell').inert = true;
-    document.getElementById('mk').inert = true;
+    mkInert(true);
     S.sheetOpen = true;
     if (kind === 'more') trigger?.setAttribute('aria-expanded', 'true');
+    if (PROTO && !isWide()) {
+      /* Prototyp: Sheet als Scroll-Snap-Container (natives Scrollen mit 120 Hz und Momentum statt Pointer-JS) */
+      L.classList.add('cs-sheet-layer--snap');
+      L.scrollTop = 0;
+      const max = L.scrollHeight - L.clientHeight;
+      /* Mittlere Raste: Kopf und erste Kachelreihe mit Beschriftung plus 16 px sichtbar */
+      SH.snap = kind === 'more' ? Math.min(max, Math.max(0, sh.offsetTop - L.clientHeight + moreVisible(sh))) : max;
+      const mk = L.querySelector('.cs-sheet__snap'); if (mk && kind === 'more') mk.style.top = `${SH.snap}px`;
+      L.querySelector('.cs-scrim').style.opacity = '0';
+      requestAnimationFrame(() => { L.classList.add('is-open'); L.scrollTo({ top: SH.snap, behavior: RM.matches ? 'auto' : 'smooth' }); });
+      (sh.querySelector('#cs-sheet-title') || sh).focus({ preventScroll: true });
+      return;
+    }
     if (isWide()) {
       sh.style.transform = '';
       requestAnimationFrame(() => L.classList.add('is-open'));
       L.querySelector('.cs-scrim').style.opacity = '1';
     } else {
-      SH.H = sh.offsetHeight; SH.med = kind === 'more' ? SH.H - L.clientHeight * 0.5 : 0;
+      SH.H = L.clientHeight - sh.offsetTop; SH.med = kind === 'more' ? Math.max(0, SH.H - moreVisible(sh)) : 0;
       sh.classList.add('is-dragging'); L.classList.add('is-dragging');
       setSheetY(SH.H);
       sh.getBoundingClientRect();
       sh.classList.remove('is-dragging'); L.classList.remove('is-dragging');
       requestAnimationFrame(() => { L.classList.add('is-open'); setSheetY(SH.med); });
     }
-    sh.focus({ preventScroll: true });
+    (sh.querySelector('#cs-sheet-title') || sh).focus({ preventScroll: true });
+  }
+  function moreVisible(sh) {
+    const t = sh.querySelector('.cs-tiles > li');
+    return t ? Math.round(t.getBoundingClientRect().bottom - sh.getBoundingClientRect().top + 16) : Math.round(innerHeight * 0.5);
   }
   function closeSheet({ restore = true } = {}) {
     if (!S.sheetOpen) return;
     const L = layer();
     S.sheetOpen = false;
     L.classList.remove('is-open');
-    if (!isWide()) setSheetY(SH.H); else L.querySelector('.cs-scrim').style.opacity = '0';
+    const snap = L.classList.contains('cs-sheet-layer--snap');
+    if (snap) L.scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' });
+    else if (!isWide()) setSheetY(SH.H); else L.querySelector('.cs-scrim').style.opacity = '0';
     appEl.querySelector('.cs-shell').inert = false;
-    document.getElementById('mk').inert = false;
+    mkInert(false);
     if (SH.kind === 'more') {
       const t = appEl.querySelector('[data-action="more"]');
       t?.setAttribute('aria-expanded', 'false');
@@ -1104,7 +1229,7 @@
       t?.focus({ preventScroll: true });
     }
     SH.onOk = null;
-    setTimeout(() => { if (!S.sheetOpen || SH.L !== L) L.hidden = true; }, ms('--cs-motion-duration-sheet'));
+    setTimeout(() => { if (!S.sheetOpen || SH.L !== L) { L.hidden = true; L.classList.remove('cs-sheet-layer--snap'); } }, snap ? 420 : ms('--cs-motion-duration-sheet'));
   }
   function settleSheet(v) {
     let target;
@@ -1137,7 +1262,7 @@
     };
   }
   appEl.addEventListener('pointerdown', e => {
-    if (!S.sheetOpen || isWide()) return;
+    if (!S.sheetOpen || isWide() || PROTO) return;
     const h = e.target.closest('.cs-sheet__grab, .cs-sheet__head');
     if (!h || e.target.closest('button')) return;
     const d = sheetDrag(e.clientY);
@@ -1148,7 +1273,7 @@
   });
   /* Aus dem Inhalt ziehen, wenn er oben steht (Touch) */
   appEl.addEventListener('touchstart', e => {
-    if (!S.sheetOpen || isWide()) return;
+    if (!S.sheetOpen || isWide() || PROTO) return;
     const body = e.target.closest('.cs-sheet__body');
     if (!body || e.target.closest('input, textarea')) return;
     const sy = e.touches[0].clientY, sx = e.touches[0].clientX;
@@ -1166,14 +1291,30 @@
     body.addEventListener('touchmove', mv, { passive: false }); body.addEventListener('touchend', end); body.addEventListener('touchcancel', end);
   }, { passive: true });
 
+  /* Snap-Sheet: Scrim folgt dem Scrollstand; ganz nach unten geschoben = geschlossen */
+  appEl.addEventListener('scroll', e => {
+    const L = e.target;
+    if (!L.classList || !L.classList.contains('cs-sheet-layer--snap')) return;
+    L.querySelector('.cs-scrim').style.opacity = String(Math.max(0, Math.min(1, L.scrollTop / Math.max(1, SH.snap || 1))));
+    clearTimeout(SH.snapTimer);
+    SH.snapTimer = setTimeout(() => { if (S.sheetOpen && SH.L === L && L.scrollTop < 8) closeSheet(); }, 160);
+  }, { capture: true, passive: true });
+
   /* Bestätigen: folgenreiche Aktionen (Geld, Versand) und Ändern vor dem Übernehmen */
+  function listSheet(title, html, trigger) {
+    const L = appEl.querySelector('.cs-sheet-layer[data-kind="confirm"]'); if (!L) return;
+    L.querySelector('#cs-confirm-title').textContent = title;
+    L.querySelector('.cs-sheet__body').innerHTML = html;
+    openSheet(trigger, 'confirm');
+    SH.onOk = null;
+  }
   function confirmSheet(o, trigger, onOk, focusField) {
     const L = appEl.querySelector('.cs-sheet-layer[data-kind="confirm"]'); if (!L) return;
     L.querySelector('#cs-confirm-title').textContent = o.title;
     L.querySelector('.cs-sheet__body').innerHTML = `${o.rows ? kv(o.rows) : ''}
       ${(o.fields || []).map(f => `<div class="cs-field"><label for="cf-${f.id}">${f.label}</label>${f.area ? `<textarea id="cf-${f.id}" rows="4" data-cf="${f.id}">${esc(f.value)}</textarea>` : `<input id="cf-${f.id}" data-cf="${f.id}" value="${esc(f.value)}"${f.inputmode ? ` inputmode="${f.inputmode}"` : ''} autocomplete="off">`}</div>`).join('')}
       ${o.note ? `<p class="cs-note">${I('info')}<span>${o.note}</span></p>` : ''}
-      <div class="cs-actions cs-confirm__actions">${btn(o.ok, { kind: 'primary', action: 'confirm-ok', block: true, icon: o.icon, attrs: `data-busy-label="${o.busy || 'Wird gespeichert …'}"` })}${btn('Abbrechen', { kind: 'secondary', action: 'sheet-close', block: true, fk: 'btn:confirm-cancel' })}</div>`;
+      <div class="cs-actions cs-confirm__actions">${btn(o.ok, { kind: o.money ? 'strong' : 'primary', action: 'confirm-ok', block: true, icon: o.icon, attrs: `data-busy-label="${o.busy || 'Wird gespeichert …'}"` })}${btn('Abbrechen', { kind: 'secondary', action: 'sheet-close', block: true, fk: 'btn:confirm-cancel' })}</div>`;
     openSheet(trigger, 'confirm');
     SH.onOk = onOk;
     if (focusField) setTimeout(() => L.querySelector(`[data-cf="${focusField}"]`)?.focus({ preventScroll: true }), 30);
@@ -1183,13 +1324,22 @@
   /* Zweiter Weg zu jeder Zeilen-Aktion. Höchstens drei Gruppen, destruktiv unten und rot,
      Vorschau der Zeile mit gleichem Eckradius. Nichts davon gibt es nur hier: alles steht auch im Detail. */
   const MENUS = {
+    task: id => {
+      const t = tasks().find(x => x.id === id); if (!t) return null;
+      const on = S.done.has(id);
+      return { label: t.title, groups: [
+        [{ label: on ? 'Wieder öffnen' : 'Erledigt', icon: on ? 'undo' : 'checkCircle', run: () => toggleTask(id) },
+          { label: 'Auf morgen', icon: 'sunrise', run: (key) => taskLater(id, key) }],
+        [{ label: 'Löschen', icon: 'trash', danger: true, run: (key) => removeRow(key, () => S.taskGone.add(id), () => S.taskGone.delete(id), 'Aufgabe gelöscht') }],
+      ] };
+    },
     booking: id => {
       const b = D.finance.bookings.find(x => String(x.id) === id); if (!b) return null;
       const ck = S.checked.has(b.id);
       return { label: b.who, groups: [
         [{ label: ck ? 'Prüfung zurücknehmen' : 'Als geprüft markieren', icon: ck ? 'undo' : 'checkCircle', run: () => menuCheck(b) },
           { label: 'Kategorie ändern', icon: 'tag', run: () => go(`cat:${b.id}`) }],
-        [{ label: 'Ausblenden', icon: 'eyeOff', danger: true, run: (key) => removeRow(key, () => S.hidden.add(b.id), () => S.hidden.delete(b.id), 'Buchung ausgeblendet') }],
+        [{ label: 'Ausblenden', icon: 'eyeOff', run: (key) => removeRow(key, () => S.hidden.add(b.id), () => S.hidden.delete(b.id), 'Buchung ausgeblendet') }],
       ] };
     },
     doc: id => {
@@ -1235,7 +1385,7 @@
     menu.style.left = `${Math.min(Math.max(12, rr.left - ar.left + 12), ar.width - mw - 12)}px`;
     menu.style.transformOrigin = mTop > pvTop ? 'top left' : 'bottom left';
     appEl.querySelector('.cs-shell').inert = true;
-    document.getElementById('mk').inert = true;
+    mkInert(true);
     S.menuOpen = true;
     requestAnimationFrame(() => L.classList.add('is-open'));
     menu.querySelector('[role="menuitem"]').focus({ preventScroll: true });
@@ -1246,7 +1396,7 @@
     S.menuOpen = false;
     L.classList.remove('is-open');
     appEl.querySelector('.cs-shell').inert = false;
-    document.getElementById('mk').inert = false;
+    mkInert(false);
     if (restore && MN.row && appEl.contains(MN.row)) MN.row.focus({ preventScroll: true });
     setTimeout(() => { if (!S.menuOpen) L.hidden = true; }, ms('--cs-motion-duration-spatial') + 60);
   }
@@ -1281,11 +1431,48 @@
     if (e.target.closest('.cs-menu__scrim, .cs-menu__preview')) { e.stopPropagation(); closeMenu(); }
   }, true);
 
+  /* =================== Wischen auf Zeilen (Aufgaben) =================== */
+  const SW = { fired: false, open: null };
+  const REVEAL = 168;
+  function closeSwipe(li = SW.open) { if (!li) return; li.classList.remove('is-open'); li.style.removeProperty('--sx'); if (SW.open === li) SW.open = null; }
+  appEl.addEventListener('pointerdown', e => {
+    if (SW.open && !SW.open.contains(e.target)) closeSwipe();
+    const r = e.target.closest('.cs-li--swipe > .cs-row');
+    if (!r || S.busy || S.sheetOpen || S.menuOpen || e.button > 0) return;
+    const li = r.parentElement, W = li.clientWidth, sx = e.clientX, sy = e.clientY;
+    const base = li.classList.contains('is-open') ? -REVEAL : 0;
+    let active = false, x = base;
+    const mv = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!active) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { active = true; clearTimeout(MN.timer); li.classList.add('is-swiping'); r.setPointerCapture?.(ev.pointerId); }
+        else if (Math.abs(dy) > 10) return end();
+        else return;
+      }
+      x = Math.max(-W * 0.9, Math.min(W * 0.45, base + dx));
+      li.style.setProperty('--sx', `${x}px`);
+      li.classList.toggle('is-armed-delete', x < -W * 0.6);
+      li.classList.toggle('is-armed-done', x > 72);
+    };
+    const end = () => {
+      r.removeEventListener('pointermove', mv); r.removeEventListener('pointerup', end); r.removeEventListener('pointercancel', end);
+      if (!active) return;
+      SW.fired = true; setTimeout(() => { SW.fired = false; }, 400);
+      li.classList.remove('is-swiping', 'is-armed-delete', 'is-armed-done');
+      const id = r.dataset.id;
+      if (x < -W * 0.6) { li.style.setProperty('--sx', `${-W}px`); removeRow(`task:${id}`, () => S.taskGone.add(id), () => S.taskGone.delete(id), 'Aufgabe gelöscht'); SW.open = null; }
+      else if (x < -REVEAL / 2) { li.classList.add('is-open'); li.style.setProperty('--sx', `${-REVEAL}px`); SW.open = li; }
+      else { closeSwipe(li); if (x > 72) toggleTask(id); }
+    };
+    r.addEventListener('pointermove', mv); r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
+  });
+  appEl.addEventListener('click', e => { if (SW.fired && e.target.closest('.cs-li--swipe')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
   /* =================== Rand-Wischen zurück =================== */
   /* Nur im Mock-Rahmen. Als installierte Web-App gehört die Randgeste dem System (popstate mit hasUAVisualTransition). */
   const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   appEl.addEventListener('pointerdown', e => {
-    if (STANDALONE || S.busy || S.sheetOpen || S.view === 'kit' || !stack().length || isWide() || e.button > 0) return;
+    if (STANDALONE || PROTO || S.busy || S.sheetOpen || S.view === 'kit' || !stack().length || isWide() || e.button > 0) return;
     const vp = viewport(); if (!vp || !vp.contains(e.target)) return;
     const r = vp.getBoundingClientRect();
     if (e.clientX - r.left > 20) return;
@@ -1379,7 +1566,7 @@
     /* natürliche Lage der Leiste (offsetTop meldet bei sticky die angeheftete Lage) */
     const prev = st && st.previousElementSibling;
     const pinTop = st ? (prev ? prev.offsetTop + prev.offsetHeight : 0) - parseFloat(getComputedStyle(st).top || 0) : 0;
-    const pinned = st && sc.scrollTop >= pinTop - 1;
+    const pinned = st && scY(sec) >= pinTop - 1;
     const m = rootModel(S.app, S.tab);
     models.set(sec, m);
     r.innerHTML = m.results();
@@ -1390,7 +1577,7 @@
       if (nc) { const left = chipsEl.scrollLeft; chipsEl.innerHTML = nc.innerHTML; chipsEl.scrollLeft = left; }
     }
     sizeResults(sec);
-    if (keepPinned && pinned) sc.scrollTop = pinTop;
+    if (keepPinned && pinned) setScY(sec, pinTop);
     sec._update && sec._update();
   }
 
@@ -1398,6 +1585,10 @@
     back: () => back(),
     more: b => openSheet(b),
     'sheet-close': () => closeSheet(),
+    'proto-app': (b, id) => { if (id === S.app) return; S.app = id; S.tab = 'home'; S.navDepth = 0; window.scrollTo(0, 0); history.replaceState(null, '', hashOf()); render(); appEl.querySelector('h1')?.focus({ preventScroll: true }); },
+    'proto-dir': (b, id) => { if (id !== S.theme) location.href = `../${id}/index.html${keepSearch()}${location.hash}`; },
+    'proto-brand': (b, id) => { const q = new URLSearchParams(location.search); q.delete('open'); id === 'niiku' ? q.set('brand', 'niiku') : q.delete('brand'); const t = q.toString(); location.href = `${location.pathname}${t ? `?${t}` : ''}${location.hash}`; },
+    'proto-fullscreen': () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); },
     'sheet-profile': () => { closeSheet(); setTimeout(() => go('profil', 'btn:profil'), 10); },
     tile: (b, id) => { closeSheet(); toast(`${id}: im Entwurf nicht ausgebaut`, { icon: 'info' }); },
     toast: (b, id) => toast(id, { icon: /nicht ausgebaut/.test(id) ? 'info' : 'checkCircle' }),
@@ -1416,6 +1607,9 @@
       refreshPage(sec);
       sec.querySelector(`[data-fk="seg:${id}"]`)?.focus({ preventScroll: true });
     },
+    'task-later': (b, id) => taskLater(id, `task:${id}`),
+    'task-delete': (b, id) => removeRow(`task:${id}`, () => S.taskGone.add(id), () => S.taskGone.delete(id), 'Aufgabe gelöscht'),
+    'file-doc': (b, id) => fileDoc(id),
     task: (b, id) => {
       const on = !S.done.has(id);
       on ? S.done.add(id) : S.done.delete(id);
@@ -1457,9 +1651,20 @@
       toast(isRead ? 'Als ungelesen markiert' : 'Als gelesen markiert');
     },
     'busy-toast': (b, id) => { setBusy(b, true); setTimeout(() => { setBusy(b, false); toast(id); }, 700); },
+    'cat-sheet': (b, id) => {
+      const bk = D.finance.bookings.find(x => String(x.id) === id);
+      const cur = S.cats[bk.id] || bk.cat;
+      listSheet('Kategorie', `<p class="cs-sheet__lead">${esc(bk.who)} · ${n2(bk.amount, true)}${NB}€</p>` + group(Object.entries(D.finance.cats).filter(([k]) => k !== 'offen').map(([k, c]) => row({ key: `pick:${k}`, action: 'pick-cat', id: `${bk.id}:${k}`, attrs: `aria-pressed="${k === cur}"`, lead: ichip(c.icon, c.data), title: c.name, trail: k === cur ? I('check', 'cs-i cs-tone-accent cs-i--check') : '<span></span>' }))), b);
+    },
     'pick-cat': (b, id) => {
       const [bid, k] = id.split(':');
+      const before = S.cats[bid];
       S.cats[bid] = k;
+      if (S.sheetOpen) {
+        closeSheet(); refreshTop();
+        toast(`Kategorie: ${D.finance.cats[k].name}`, { action: 'Widerrufen', onAction: () => { if (before) S.cats[bid] = before; else delete S.cats[bid]; refreshTop(); } });
+        return;
+      }
       back();
       toast(`Kategorie: ${D.finance.cats[k].name}`);
     },
@@ -1551,8 +1756,15 @@
   }
   function removeRow(key, apply, undo, msg) {
     const li = key ? topPage()?.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.closest('li') : null;
-    collapseLi(li, () => { apply(); updateTabbar(); });
+    /* Nach dem Zuklappen alles neu zählen (Kopf, Abschnitte, Filter-Chips), Fokus bleibt auf derselben Zeile */
+    collapseLi(li, () => { apply(); refreshKeepFocus(); updateTabbar(); });
     toast(msg, { action: 'Widerrufen', onAction: () => { undo(); refreshTop(); updateTabbar(); topPage()?.querySelector(`[data-fk="${CSS.escape(key || '')}"]`)?.focus({ preventScroll: true }); } });
+  }
+  function refreshKeepFocus() {
+    const fk = document.activeElement?.getAttribute?.('data-fk');
+    refreshTop();
+    const t = topPage();
+    (fk && t?.querySelector(`[data-fk="${CSS.escape(fk)}"]`) || (t?.contains(document.activeElement) ? null : t?.querySelector('h1')))?.focus({ preventScroll: true });
   }
   /* Aus dem Detail heraus: erst zurück, dann klappt die Zeile in der Liste sichtbar zu */
   function removeFromDetail(apply, undo, msg) {
@@ -1563,6 +1775,60 @@
       collapseLi(li, () => { apply(); updateTabbar(); });
     }, ms('--cs-motion-duration-push') + 40);
     toast(msg, { action: 'Widerrufen', onAction: () => { undo(); refreshTop(); updateTabbar(); topPage()?.querySelector(`[data-fk="${CSS.escape(key || '')}"]`)?.focus({ preventScroll: true }); } });
+  }
+  function toggleTask(id) {
+    const on = !S.done.has(id);
+    on ? S.done.add(id) : S.done.delete(id);
+    refreshTop();
+    if (on) toast('Aufgabe erledigt', { action: 'Widerrufen', onAction: () => { S.done.delete(id); refreshTop(); } });
+  }
+  function taskLater(id, key) {
+    const li = topPage()?.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.closest('li');
+    flip(topPage(), () => { S.later.add(id); refreshTop(); }, li);
+    toast('Auf morgen verschoben', { action: 'Widerrufen', onAction: () => { S.later.delete(id); refreshTop(); } });
+  }
+  /* FLIP: Elemente gleiten von der alten an die neue Stelle; was geht, blendet vorher aus */
+  function flip(sec, mutate, leaving) {
+    if (!sec) { mutate(); return; }
+    const key = x => `${x.closest('ul')?.className || ''}|${x.dataset.fk || x.dataset.push}`;
+    const els = () => [...sec.querySelectorAll('li > [data-fk]')];
+    const before = new Map(els().map(x => [key(x), x.getBoundingClientRect()]));
+    const run = () => {
+      mutate();
+      if (RM.matches) return;
+      const easing = getComputedStyle(appEl).getPropertyValue('--cs-motion-easing-spatial').trim() || 'ease-out';
+      els().forEach(x => {
+        const b = before.get(key(x)); if (!b) return;
+        const a = x.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+        x.parentElement.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: ms('--cs-motion-duration-spatial-slow'), easing });
+      });
+    };
+    const out = [].concat(leaving || []).filter(Boolean);
+    if (!out.length || RM.matches) { if (RM.matches) out.forEach(li => li.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 })); return out.length && RM.matches ? setTimeout(run, 120) : run(); }
+    out.forEach(li => li.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }));
+    setTimeout(run, 160);
+  }
+  const fileTarget = d => S.folders[d.id] || D.paperSuggest.find(x => x.doc === d.id && x.kind !== 'pay')?.to || ({ Versicherung: 'Versicherungen', Steuer: 'Steuern 2025', Lohn: 'Lohn 2026' })[d.kind] || 'Wohnung';
+  /* Paper: Ablegen-Moment. Stempel auf dem Blatt, zurück, die Kachel verschwindet, der Rest rückt nach (FLIP) */
+  function fileDoc(id) {
+    const d = docById(id), target = fileTarget(d);
+    const sec = topPage(), th = sec.querySelector('.cs-hero--doc .cs-thumb');
+    if (S.busy || !th) return;
+    th.insertAdjacentHTML('beforeend', `<span class="cs-stamp" aria-hidden="true"><b>Abgelegt</b><span>${esc(target.split(' › ').pop())}</span></span>`);
+    th.getBoundingClientRect(); th.classList.add('is-stamped');
+    sec.querySelector('.cs-footer .cs-btn')?.setAttribute('disabled', '');
+    live(`Abgelegt in ${target}`);
+    setTimeout(() => {
+      const entry = stack().pop();
+      if (S.navDepth > 0) { S.navDepth--; ignorePop = true; history.back(); } else history.replaceState(null, '', hashOf());
+      S.lastHash = hashOf();
+      animatePop(entry, false, (below) => {
+        const leaving = [...below.querySelectorAll(`[data-push="doc:${id}"]`)].map(x => x.closest('li'));
+        flip(below, () => { S.filed.add(id); S.folders[id] = target; refreshPage(below); updateTabbar(); if (!below.contains(document.activeElement)) below.querySelector('h1')?.focus({ preventScroll: true }); }, leaving);
+      });
+      toast(`Abgelegt in ${target}`, { icon: 'folder', action: 'Widerrufen', onAction: () => { S.filed.delete(id); delete S.folders[id]; refreshTop(); updateTabbar(); } });
+    }, RM.matches ? 300 : 820);
   }
   function menuCheck(b) {
     const was = S.checked.has(b.id);
@@ -1673,7 +1939,7 @@
         <p class="cs-note">${I('info')}<span>Drücken: Ecke 12 → 10 und scale(.97) mit effects-fast (140 ms). Weniger Bewegung: nur Überblendungen.</span></p></div>`),
     ];
     const right = [
-      kitSec('btn', 'Knöpfe', `<div class="cs-pane"><div class="cs-actions">${btn('Speichern', { kind: 'primary', block: true, action: 'kit-noop' })}${btn('Abbrechen', { kind: 'secondary', block: true, action: 'kit-noop' })}<button class="cs-btn cs-btn--primary cs-btn--block" type="button" aria-busy="true" data-fk="btn:busydemo">${I('loader', 'cs-i cs-spin')}<span>Wird gespeichert${NB}…</span></button></div>
+      kitSec('btn', 'Knöpfe', `<div class="cs-pane"><div class="cs-actions">${btn('Speichern', { kind: 'primary', block: true, action: 'kit-noop' })}${btn('Als bezahlt markieren', { kind: 'ink', block: true, action: 'kit-noop' })}${btn('Abbrechen', { kind: 'secondary', block: true, action: 'kit-noop' })}<button class="cs-btn cs-btn--primary cs-btn--block" type="button" aria-busy="true" data-fk="btn:busydemo">${I('loader', 'cs-i cs-spin')}<span>Wird gespeichert${NB}…</span></button></div>
         <div class="cs-actions--row" style="margin-top:8px">${btn('Mehr erfahren', { kind: 'quiet', action: 'kit-noop', compact: true })}${btn('Löschen', { kind: 'danger-quiet', action: 'kit-noop' })}${btn('Busy zeigen', { kind: 'secondary', action: 'kit-busy', compact: true })}</div></div>`),
       kitSec('field', 'Eingabe', `<div class="cs-pane"><div class="cs-field"><label for="kit-amount">Betrag</label><input id="kit-amount" inputmode="decimal" value="84.20" aria-describedby="kit-amount-help"><p class="cs-field__help" id="kit-amount-help">Punkt als Dezimaltrenner</p></div>
         <div class="cs-field"><label for="kit-iban">IBAN</label><input id="kit-iban" value="DE12 3456" aria-invalid="true" aria-describedby="kit-iban-err" autocomplete="off" data-kit-iban><p class="cs-field__error" id="kit-iban-err">${I('alert')}<span>Die IBAN ist zu kurz: 22 Zeichen nötig.</span></p></div></div>`),
@@ -1734,7 +2000,7 @@
   }
 
   /* =================== Entwurfs-Leiste =================== */
-  const mk = document.getElementById('mk');
+  const mk = document.getElementById('mk') || document.createElement('div');
   function renderMock() {
     const t = themeObj(), a = appObj();
     const cs = getComputedStyle(appEl);
@@ -1743,20 +2009,21 @@
     document.querySelector('meta[name="theme-color"]').setAttribute('content', pageBg);
     const surface = cs.getPropertyValue('--cs-neutral-surface').trim();
     const roleOf = x => CsColor.roles(x.seed, { surface, page: pageBg });
-    document.getElementById('mkDirs').innerHTML = THEMES.map(x => `<button class="mk-dir" type="button" data-theme="${x.key}" aria-pressed="${x.key === S.theme}"><b aria-hidden="true">${x.key.toUpperCase()}</b><span>${x.name}</span>${x.recommended ? '<span class="mk-rec">Empfehlung</span>' : ''}${x.recommended ? '<span class="cs-sr">, Empfehlung</span>' : ''}</button>`).join('');
+    document.getElementById('mkDirs').innerHTML = THEMES.map(x => `<button class="mk-dir" type="button" data-theme="${x.key}" aria-pressed="${x.key === S.theme}"><b aria-hidden="true">${x.key.toUpperCase()}</b><span>${x.name}</span></button>`).join('');
     document.getElementById('mkDirCount').textContent = `${THEMES.indexOf(t) + 1} von ${THEMES.length}`;
     const logo = (x, r) => `<span class="mk-logo" style="background:${r.bgAccent};color:${r.textOnAccent}" aria-hidden="true"><svg viewBox="0 0 24 24">${x.glyph}</svg></span>`;
     document.getElementById('mkApps').innerHTML = APPS.map(x => `<button class="mk-app" type="button" data-app="${x.id}" aria-pressed="${x.id === S.app}">${logo(x, roleOf(x))}${x.name}</button>`).join('');
     document.getElementById('mkCur').innerHTML = `${logo(a, roleOf(a))}<span>${a.name}</span><span class="mk-count">${APPS.indexOf(a) + 1}/${APPS.length}</span>`;
+    const full = document.getElementById('mkFull'); if (full) full.href = fullHref();
     document.getElementById('mkAppCount').textContent = `${APPS.indexOf(a) + 1} von ${APPS.length}`;
     mk.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
     mk.querySelectorAll('[data-device]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.device === S.device)));
     const r = roleOf(a);
-    document.getElementById('mkNotes').innerHTML = `<h2>${t.key.toUpperCase()} · ${t.name}${t.recommended ? ' <span class="mk-rec">Empfehlung</span>' : ''}</h2>
-      ${t.recommended ? '<p>Übernimmt aus C die gefüllten Icon-Chips und Sektionsköpfe, aus B das Kennzahlenband ohne Karte und den großen Hero-Betrag.</p>' : ''}
+    document.getElementById('mkNotes').innerHTML = `<h2>${t.key.toUpperCase()} · ${t.name}</h2>
       <h3>Merkmale</h3><ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
       <h3>${a.name} · ${a.note}</h3><ul><li><span><span class="mk-sw" style="background:${r.bgAccent}"></span>Fläche ${r.bgAccent}, Schrift ${r.checks.onAccent.toFixed(1)}:1</span></li><li><span><span class="mk-sw" style="background:${r.textAccent}"></span>Text ${r.textAccent}, ${r.checks.text.toFixed(1)}:1</span></li>${r.nearNegative ? '<li>Nah am Negativ-Rot: Löschen nur als Quiet-Text</li>' : ''}</ul>
-      <h3>Zum Ausprobieren</h3><ul><li>Zeile antippen, dann vom linken Rand nach rechts wischen</li><li>Mehr: Sheet ziehen, rastet bei 50 und 92 %</li><li>Aktiven Tab erneut tippen: zur Wurzel, dann nach oben</li><li>Zeile gedrückt halten (oder Rechtsklick): Kontextmenü</li><li>Übersicht, Eingang, Heute: Vorschläge prüfen und übernehmen</li><li>Buchung: Geprüft, Ausblenden mit Widerrufen (Cmd/Strg+Z)</li><li>Übersicht: Aktualisieren zeigt den Ladezustand</li></ul>`;
+      <h3>Zum Ausprobieren</h3><ul><li>Zeile antippen, dann vom linken Rand nach rechts wischen</li><li>Mehr: Sheet ziehen, rastet unter der ersten Kachelreihe und ganz oben</li><li>Aktiven Tab erneut tippen: zur Wurzel, dann nach oben</li><li>Zeile gedrückt halten (oder Rechtsklick): Kontextmenü</li><li>Übersicht, Eingang, Heute: Vorschläge prüfen und übernehmen</li><li>Buchung: Geprüft, Ausblenden mit Widerrufen (Cmd/Strg+Z)</li><li>Übersicht: Aktualisieren zeigt den Ladezustand</li></ul>
+      <h3>Regeln für alle Apps</h3><ul><li>Hauptaktion unten angedockt, über der Tab-Leiste, eine pro Seite</li><li>Geld bestätigen (Übernehmen, Bezahlen) in Tinte, nicht in der App-Farbe</li><li>Kopfaktionen getönt in der App-Farbe, nie als gefüllte Pille</li><li>Rot nur für Destruktives (Löschen); Ausblenden und Verwerfen grau</li><li>Löschen steht abgesetzt am Ende der Detailseite, nie neben der Hauptaktion</li><li>KI-Vorschläge: sichere gesammelt übernehmen, unsichere einzeln prüfen</li></ul>`;
   }
   mk.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -1768,6 +2035,9 @@
     if (b.dataset.step === 'app') { const i = APPS.findIndex(x => x.id === S.app); return switchApp(APPS[(i + Number(b.dataset.by) + APPS.length) % APPS.length].id); }
     if (b.id === 'mkNotesBtn') { S.notesOpen = !S.notesOpen; b.setAttribute('aria-expanded', String(S.notesOpen)); document.getElementById('mkNotes').classList.toggle('is-open', S.notesOpen); }
   });
+  /* Vollbild: dieselbe Richtung, App und Sicht im Prototyp ohne Entwurfs-Leiste */
+  const fullHref = () => `../${S.theme}/index.html#${S.app}/${S.tab}${S.view === 'app' ? stack().map(e => '/' + e.route).join('') : ''}`;
+  document.getElementById('mkFull')?.addEventListener('click', e => { e.currentTarget.href = fullHref(); });
   function switchApp(id) { S.app = id; S.tab = 'home'; S.navDepth = 0; mockChange(); }
   function mockChange() {
     const fk = document.activeElement && mk.contains(document.activeElement) ? [...document.activeElement.attributes].filter(x => /^data-(theme|app|view|device|step|by)$/.test(x.name)).map(x => `[${x.name}="${x.value}"]`).join('') : '';
@@ -1780,6 +2050,16 @@
   /* =================== Start =================== */
   applyState(parseHash(location.hash));
   render();
-  addEventListener('resize', () => { pages().forEach(p => { sizeResults(p); p._update && p._update(); }); if (S.sheetOpen && !isWide()) { const sh = appEl.querySelector('.cs-sheet'); SH.H = sh.offsetHeight; SH.med = SH.H - layer().clientHeight * 0.5; setSheetY(SH.med); } });
+  if (PROTO) {
+    let raf = 0;
+    addEventListener('scroll', () => {
+      S.lastScroll = performance.now();
+      const t = topPage(); if (!t || !inFlow(t)) return;
+      if (t._key) S.scroll.set(t._key, window.scrollY);
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; t._update && t._update(); });
+    }, { passive: true });
+    if (PARAMS.get('open') === 'more') setTimeout(() => openSheet(appEl.querySelector('[data-action="more"]')), 60);
+  }
+  addEventListener('resize', () => { pages().forEach(p => { sizeResults(p); p._update && p._update(); }); if (S.sheetOpen && !isWide() && !PROTO) { const sh = appEl.querySelector('.cs-sheet'); SH.H = layer().clientHeight - sh.offsetTop; SH.med = SH.kind === 'more' ? Math.max(0, SH.H - moreVisible(sh)) : 0; setSheetY(SH.med); } });
   document.fonts && document.fonts.ready.then(() => pages().forEach(p => p._update && p._update()));
 })();

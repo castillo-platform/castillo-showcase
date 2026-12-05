@@ -1,7 +1,7 @@
 /* Frei erfundene Demo-Daten. Keine echten Personen, Banken, Arbeitgeber oder Orte. Heute = 2026-12-05. */
 const CsData = {
   today: '2026-12-05',
-  person: { name: 'Sara Lindner', initials: 'SL', mail: 'sara@beispiel.de' },
+  person: { name: 'Sara Lindner', initials: 'SL', mail: 'sara@beispiel.example' },
 
   /* ---------------- Finance ---------------- */
   finance: {
@@ -11,7 +11,7 @@ const CsData = {
       essen: { name: 'Lebensmittel', icon: 'cart', data: 2 },
       mobil: { name: 'Mobilität', icon: 'fuel', data: 3 },
       gesund: { name: 'Gesundheit', icon: 'heart', data: 4 },
-      frei: { name: 'Freizeit', icon: 'utensils', data: 5 },
+      frei: { name: 'Freizeit', icon: 'ticket', data: 5 },
       abo: { name: 'Abos', icon: 'repeat', data: 6 },
       energie: { name: 'Energie', icon: 'zap', data: 7 },
       lohn: { name: 'Einkommen', icon: 'briefcase', data: 8 },
@@ -82,6 +82,15 @@ const CsData = {
 
   /* ---------------- Omni ---------------- */
   omni: {
+    /* Kalender: Samstag, 5. Dezember 2026 (Familie, frei erfunden) */
+    events: [
+      { id: 'e0', title: 'Adventsmarkt Talbach', allDay: true, cal: 'Familie', data: 3 },
+      { id: 'e1', title: 'Laufen am See', from: '08:00', to: '08:45', cal: 'Ich', data: 2, place: 'Seeufer' },
+      { id: 'e2', title: 'Wochenmarkt', from: '09:30', to: '10:15', cal: 'Haushalt', data: 1, place: 'Marktplatz' },
+      { id: 'e3', title: 'Brunch bei Marta', from: '11:00', to: '13:00', cal: 'Familie', data: 6, place: 'Lindenweg 4' },
+      { id: 'e4', title: 'Kindergeburtstag Paula', from: '15:00', to: '17:30', cal: 'Familie', data: 6, place: 'Turnhalle Weiher' },
+      { id: 'e5', title: 'Kino: Die Schneekönigin', from: '19:30', to: '21:15', cal: 'Ich', data: 5, place: 'Kino am Ring' },
+    ],
     tasks: [
       { id: 't1', title: 'Elternabend bestätigen', when: 'Heute', due: 'heute', list: 'Familie', data: 6 },
       { id: 't2', title: 'Nebenkosten prüfen und bezahlen', when: 'Heute', due: 'heute', list: 'Haushalt', data: 1 },

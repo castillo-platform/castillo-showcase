@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#f4f5f7">
+<title>Designsprache · Entwurf mit Richtungs-Leiste</title>
+<link rel="stylesheet" href="../fonts.css?v=5">
+<link rel="stylesheet" href="../tokens/base.css?v=5">
+<link rel="stylesheet" href="../themes/ruhig.css?v=5">
+<link rel="stylesheet" href="../themes/warm.css?v=5">
+<link rel="stylesheet" href="../themes/praezise.css?v=5">
+<link rel="stylesheet" href="../tokens/data.css?v=5">
+<link rel="stylesheet" href="../accents/accent-finance.css?v=5">
+<link rel="stylesheet" href="../accents/accent-paper.css?v=5">
+<link rel="stylesheet" href="../accents/accent-omni.css?v=5">
+<link rel="stylesheet" href="../accents/accent-cook.css?v=5">
+<link rel="stylesheet" href="../accents/accent-read.css?v=5">
+<link rel="stylesheet" href="../components.css?v=5">
+<link rel="stylesheet" href="../mock.css?v=5">
+</head>
+<body>
+<a class="mk-skip" href="#cs-main">Zur App springen</a>
+
+<!-- Entwurfs-Leiste: gehört nicht zur App -->
+<header class="mk" id="mk" aria-label="Entwurf">
+  <div class="mk-row mk-row--dir">
+    <span class="mk-lbl" id="mkDirLbl">Richtung</span>
+    <button class="mk-arrow" type="button" data-step="theme" data-by="-1" aria-label="Vorherige Richtung"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="mk-dirs" role="group" aria-labelledby="mkDirLbl" id="mkDirs"></div>
+    <button class="mk-arrow" type="button" data-step="theme" data-by="1" aria-label="Nächste Richtung"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <span class="mk-count mk-count--dir" id="mkDirCount"></span>
+    <button class="mk-arrow mk-more" type="button" id="mkNotesBtn" aria-expanded="false" aria-controls="mkNotes" aria-label="Merkmale der Richtung"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+  </div>
+  <div class="mk-row mk-row--app">
+    <span class="mk-lbl" id="mkAppLbl">App</span>
+    <button class="mk-arrow" type="button" data-step="app" data-by="-1" aria-label="Vorherige App"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="mk-apps" role="group" aria-labelledby="mkAppLbl" id="mkApps"></div>
+    <div class="mk-cur" id="mkCur" aria-live="polite"></div>
+    <button class="mk-arrow" type="button" data-step="app" data-by="1" aria-label="Nächste App"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <span class="mk-count mk-count--app" id="mkAppCount"></span>
+    <span class="mk-spacer"></span>
+    <a class="mk-full" id="mkFull" href="../a/index.html"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span>Vollbild</span></a>
+    <a class="mk-full mk-full--quiet" href="../index.html"><span>Vergleich</span></a>
+    <div class="mk-seg" role="group" aria-label="Ansicht" id="mkView">
+      <button type="button" data-view="app" aria-pressed="true">App</button>
+      <button type="button" data-view="kit" aria-pressed="false">Bausteine</button>
+    </div>
+    <div class="mk-seg mk-device-seg" role="group" aria-label="Gerät" id="mkDevice">
+      <button type="button" data-device="phone" aria-pressed="true"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>iPhone</button>
+      <button type="button" data-device="desktop" aria-pressed="false"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>Desktop</button>
+    </div>
+  </div>
+</header>
+
+<main class="mk-stage" id="mkStage">
+  <div class="mk-device mk-device--phone" id="mkDeviceFrame">
+    <div class="mk-status" aria-hidden="true"><span>9:41</span><span class="mk-status__r"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .7 10.4 10.4 0 0 0 .8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4.3a6.6 6.6 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 9.5l2-2.1A2.9 2.9 0 0 0 8 6.6c-.8 0-1.5.3-2 .8z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><rect x="24.6" y="4" width="1.6" height="4" rx=".8" opacity=".4"/></svg></span></div>
+    <div class="mk-island" aria-hidden="true"></div>
+    <div class="cs-app" id="app" data-cs-theme="ruhig" data-cs-app="finance"></div>
+    <div class="mk-home" aria-hidden="true"></div>
+  </div>
+  <aside class="mk-notes" id="mkNotes" aria-label="Merkmale"></aside>
+</main>
+
+<script src="../brand.js?v=5"></script>
+<script src="../color.js?v=5"></script>
+<script src="../icons.js?v=5"></script>
+<script src="../art.js?v=5"></script>
+<script src="../data.js?v=5"></script>
+<script src="../app.js?v=5"></script>
+</body>
+</html>

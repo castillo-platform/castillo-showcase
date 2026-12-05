@@ -1,7 +1,11 @@
-/* Theme A · Ruhig (Empfehlung). Nur Token-Werte: Neutrals, Schriften, Radien, Dichte, Chip-Stil. */
+/* Theme A · Ruhig: iOS und Finanzguru. Nur Token-Werte; Varianten (--cs-v-*) wählen Komponenten-Ausprägungen per Style Query. */
 @layer cs.theme {
   :root, [data-cs-theme="ruhig"] {
-    --cs-theme-topbar-variant: default;   /* default | large: von der Shell gelesen */
+    --cs-theme-topbar-variant: large;   /* default | large: von der Shell gelesen */
+    --cs-v-list: inset;      /* inset | flat */
+    --cs-v-chip: tinted;     /* filled | tinted | glyph */
+    --cs-v-stats: columns;   /* columns | line */
+    --cs-v-paper: plain;     /* plain | stack */
 
     /* Neutrals (kühl) */
     --cs-neutral-page: #f4f5f7;
@@ -21,11 +25,12 @@
     --cs-font-feature-text: 'cv11' 1, 'ss03' 1;
 
     /* Kopf */
-    --cs-topbar-bg: var(--cs-color-bg-chrome);
-    --cs-topbar-line: var(--cs-color-border-separator);
-    --cs-title-size: var(--cs-font-size-title-2);
-    --cs-title-weight: var(--cs-font-weight-bold);
-    --cs-title-tracking: var(--cs-letter-spacing-title);
+    --cs-topbar-bg: var(--cs-color-bg-page);
+    --cs-topbar-line: transparent;
+    --cs-title-size: var(--cs-font-size-headline);
+    --cs-title-weight: var(--cs-font-weight-semibold);
+    --cs-title-tracking: var(--cs-letter-spacing-body);
+    --cs-largetitle-tracking: -0.022em;
 
     /* Sektionsköpfe */
     --cs-section-font: var(--cs-font-family-text);
@@ -46,6 +51,7 @@
     /* Flächen und Radien */
     --cs-group-radius: var(--cs-radius-300);
     --cs-group-border: transparent;
+    --cs-group-shadow: none;
     --cs-icon-chip-size: 32px;
     --cs-icon-chip-radius: 9px;
     --cs-thumb-radius: var(--cs-radius-150);
@@ -54,7 +60,7 @@
     --cs-search-radius: var(--cs-radius-200);
     --cs-segment-radius: 9px;
     --cs-sheet-radius: var(--cs-radius-400);
-    --cs-toast-radius: var(--cs-radius-300);
+    --cs-toast-radius: 24px; /* Kapsel bei einer Zeile (Display-Ecken-Regel) */
 
     /* Kennzahlen und Hero */
     --cs-stat-bg: transparent;

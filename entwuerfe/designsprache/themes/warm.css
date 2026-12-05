@@ -1,23 +1,28 @@
-/* Theme B · Warm. Nur Token-Werte. */
+/* Theme B · Warm: Paper „Atelier“ in der gemeinsamen Sprache. Nur Token-Werte. */
 @layer cs.theme {
   [data-cs-theme="warm"] {
     --cs-theme-topbar-variant: default;
+    --cs-v-list: inset;
+    --cs-v-chip: filled;
+    --cs-v-stats: columns;
+    --cs-v-paper: stack;     /* Blatt-Vorschauen gestapelt (versetzt, nie gedreht) */
 
     /* Neutrals (Papier) */
-    --cs-neutral-page: #f3efe7;
-    --cs-neutral-surface: #fffdf9;
-    --cs-neutral-chrome: #fffdf9;
+    --cs-neutral-page: #ece5d8;
+    --cs-neutral-surface: #fffcf7;
+    --cs-neutral-chrome: #fffcf7;
     --cs-neutral-fill: rgb(90 70 40 / .08);
     --cs-neutral-text-1: #211e19;
     --cs-neutral-text-2: #625c52;
     --cs-neutral-text-3: #8c857a;
-    --cs-neutral-separator: #e7e1d7;
+    --cs-neutral-separator: #e6dfd2;
     --cs-neutral-border-input: #827b70;
 
-    /* Schriften: Bricolage nur für Seitentitel und Hero-Betrag */
+    /* Schriften: Bricolage für Titel, Kennzahlen und Sektionsköpfe */
     --cs-font-family-text: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --cs-font-family-title: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
     --cs-font-family-hero: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --cs-stat-font: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
     --cs-font-feature-text: 'cv11' 1, 'ss03' 1;
 
     /* Kopf */
@@ -27,25 +32,26 @@
     --cs-title-weight: var(--cs-font-weight-bold);
     --cs-title-tracking: -0.025em;
 
-    /* Sektionsköpfe: Inter 15/600 */
-    --cs-section-font: var(--cs-font-family-text);
-    --cs-section-size: var(--cs-font-size-callout);
+    /* Sektionsköpfe: Bricolage 17/650 */
+    --cs-section-font: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    --cs-section-size: var(--cs-font-size-body);
     --cs-section-weight: var(--cs-font-weight-semibold);
     --cs-section-color: var(--cs-color-text-default);
     --cs-section-inset: var(--cs-space-050);
 
     /* Dichte */
     --cs-page-margin: var(--cs-space-250);
-    --cs-row-height-single: 52px;
-    --cs-row-height-double: 64px;
-    --cs-row-height-media: 72px;
-    --cs-row-height-tall: 80px;
+    --cs-row-height-single: 56px;
+    --cs-row-height-double: 68px;
+    --cs-row-height-media: 76px;
+    --cs-row-height-tall: 84px;
     --cs-row-padding-x: var(--cs-space-200);
     --cs-row-gap: var(--cs-space-150);
 
     /* Flächen und Radien */
-    --cs-group-radius: var(--cs-radius-350);
+    --cs-group-radius: var(--cs-radius-400);
     --cs-group-border: transparent;
+    --cs-group-shadow: 0 1px 2px rgb(70 50 20 / .07), 0 6px 18px -6px rgb(70 50 20 / .14); /* Papier-Schatten statt Haarlinie */
     --cs-icon-chip-size: 36px;
     --cs-icon-chip-radius: var(--cs-radius-full);
     --cs-thumb-radius: var(--cs-radius-150);

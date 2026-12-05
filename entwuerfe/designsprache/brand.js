@@ -8,7 +8,7 @@
     { id: 'finance', name: 'Finance', seed: 'oklch(0.47 0.17 262)', note: 'Navy-Blau',
       glyph: '<rect x="4.25" y="12" width="3.9" height="7.5" rx="1.3"/><rect x="10.05" y="8" width="3.9" height="11.5" rx="1.3"/><rect x="15.85" y="4.5" width="3.9" height="15" rx="1.3"/>',
       logo: '<path d="M6 17v-4"/><path d="M12 17V9"/><path d="M18 17V6"/>' },
-    { id: 'paper', name: 'Paper', seed: 'oklch(0.56 0.16 18)', note: 'Karmin',
+    { id: 'paper', name: 'Paper', seed: 'oklch(0.6 0.19 34)', note: 'Zinnober',
       glyph: '<path d="M7.5 3h6.2L19 8.3v11.2a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3z" opacity=".62"/><path d="M13.7 3 19 8.3h-3.8a1.5 1.5 0 0 1-1.5-1.5z"/><rect x="9" y="12" width="7" height="1.8" rx=".9"/><rect x="9" y="15.6" width="5" height="1.8" rx=".9"/>',
       logo: '<path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4"/><path d="M10 12.5h5"/><path d="M10 16h5"/>' },
     { id: 'omni', name: 'Omni', seed: 'oklch(0.79 0.16 78)', note: 'Amber',
@@ -24,12 +24,12 @@
 
   /* Richtungen: Werte stehen ausschließlich in themes/<id>.css */
   const THEMES = [
-    { key: 'a', id: 'ruhig', name: 'Ruhig', recommended: true,
-      points: ['Inter, ruhige Zeilen wie Finanzguru, Titel 22/700', 'Kennzahlen ohne Karte, gefüllte Icon-Chips, Sektionsköpfe 14/500', 'Weisse Gruppen auf kühlem Grau, Radius 14, ohne Schatten'] },
-    { key: 'b', id: 'warm', name: 'Warm',
-      points: ['Papier-Neutrals, Bricolage nur für Seitentitel und Hero-Betrag', 'Runde Knöpfe, Chips und Icon-Chips, mehr Luft', 'Seitenrand 20, Zeilen 64, Radius 16'] },
-    { key: 'c', id: 'praezise', name: 'Präzise',
-      points: ['Gruppierte Einschub-Listen wie iOS-Einstellungen', 'Großer Titel mit Logo, klappt beim Scrollen in die Leiste', 'Geist, dichter, Zeilen 48, Radius 12'] },
+    { key: 'a', id: 'ruhig', name: 'Ruhig', character: 'Weiße Karten auf kühlem Grau, großer Titel wie in iOS, getönte Icons. Nah an Finanzguru.',
+      points: ['Großer Titel, der beim Scrollen in die Leiste wandert', 'Karten mit Radius 14, ohne Schatten', 'Icons auf getönter Fläche, Schrift Inter'] },
+    { key: 'b', id: 'warm', name: 'Warm', character: 'Papiertöne, Bricolage in Titeln und Zahlen, weiche Schatten. Am nächsten an Paper „Atelier“.',
+      points: ['Bricolage für Titel, Kennzahlen und Abschnitte', 'Karten mit Papier-Schatten, Radius 20, Zeilen ab 56 px', 'Blatt-Vorschauen gestapelt, kräftiger Stempel'] },
+    { key: 'c', id: 'praezise', name: 'Präzise', character: 'Weiß, flache Listen mit Haarlinien, Schrift Geist. Dicht wie ein Werkzeug.',
+      points: ['Keine Karten: Listen flach mit Haarlinien', 'Kennzahlen in einer Zeile, Zeilen 44 px, Radius 8', 'Glyphen statt Icon-Flächen, sonst nur Schwarz und Grau'] },
   ];
 
   return { APPS, THEMES };

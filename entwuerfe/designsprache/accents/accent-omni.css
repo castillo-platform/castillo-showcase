@@ -8,7 +8,7 @@
   --cs-color-text-on-accent: #3f2900;
   --cs-color-indicator-accent: #bc8300;
   --cs-color-border-accent: #bc8300;
-  --cs-color-focus-ring: #8c6100;
+  --cs-color-text-link: #8c6100;
   --cs-accent-near-negative: 0;
   --cs-accent-1: #fffaf4;
   --cs-accent-2: #fdf5e8;
@@ -27,11 +27,11 @@
   --cs-color-bg-accent: #f2ab19;
   --cs-color-bg-accent-hover: #e7a200;
   --cs-color-bg-accent-soft: #faebd3;
-  --cs-color-text-accent: #885d00;
+  --cs-color-text-accent: #805800;
   --cs-color-text-on-accent: #3f2900;
-  --cs-color-indicator-accent: #b78000;
-  --cs-color-border-accent: #b78000;
-  --cs-color-focus-ring: #885d00;
+  --cs-color-indicator-accent: #ae7900;
+  --cs-color-border-accent: #ae7900;
+  --cs-color-text-link: #805800;
   --cs-accent-near-negative: 0;
   --cs-accent-1: #fffaf4;
   --cs-accent-2: #fdf5e8;
@@ -43,18 +43,18 @@
   --cs-accent-8: #cf910a;
   --cs-accent-9: #f2ab19;
   --cs-accent-10: #df9c00;
-  --cs-accent-11: #885d00;
+  --cs-accent-11: #805800;
   --cs-accent-12: #3f2900;
 }
 [data-cs-theme="praezise"][data-cs-app="omni"] {
   --cs-color-bg-accent: #f2ab19;
   --cs-color-bg-accent-hover: #e7a200;
   --cs-color-bg-accent-soft: #faebd3;
-  --cs-color-text-accent: #895f00;
+  --cs-color-text-accent: #946600;
   --cs-color-text-on-accent: #3f2900;
-  --cs-color-indicator-accent: #b98100;
-  --cs-color-border-accent: #b98100;
-  --cs-color-focus-ring: #895f00;
+  --cs-color-indicator-accent: #c48800;
+  --cs-color-border-accent: #c48800;
+  --cs-color-text-link: #946600;
   --cs-accent-near-negative: 0;
   --cs-accent-1: #fffaf4;
   --cs-accent-2: #fdf5e8;
@@ -66,7 +66,7 @@
   --cs-accent-8: #cf910a;
   --cs-accent-9: #f2ab19;
   --cs-accent-10: #df9c00;
-  --cs-accent-11: #895f00;
+  --cs-accent-11: #946600;
   --cs-accent-12: #3f2900;
 }
 }

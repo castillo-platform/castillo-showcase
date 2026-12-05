@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-/* Screenshots für die Durchsicht: node tests/shots.js <zielordner> */
+/* Screenshots Runde 5 für die Durchsicht: node tests/shots.js <zielordner>
+   Prototypen a/, b/, c/ je App und Sicht, Zustände (Wischen, Stempel, Sheets, Kalender), 402/440 mit Display-Ecken,
+   niiku-Marke, Querformat mit Kamera-Insel, Desktop, WebKit, Vergleichsseite und je Sicht ein Vergleichsbogen 3×3 (Zeilen Richtungen, Spalten Apps). */
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -10,112 +12,160 @@ const pw = load(['playwright', path.join(globalDir, 'playwright')]);
 const OUT = process.argv[2] || path.join(__dirname, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
-  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
-  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  const u = decodeURIComponent(req.url.split('?')[0]);
+  if (u === '/__sheet') { res.writeHead(200, { 'Content-Type': TYPES['.html'] }); return res.end(SHEET_HTML); }
+  let f = u.startsWith('/__out/') ? path.join(OUT, u.slice(7)) : path.join(ROOT, u);
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-const TABS = { finance: ['home', 'list', 'goals'], paper: ['home', 'list', 'due'], omni: ['home', 'tasks', 'mail'], cook: ['home', 'list', 'shop'], read: ['home', 'list', 'sources'] };
-const DETAIL = { finance: 'home/booking:1', paper: 'home/doc:p1', omni: 'mail/mail:m2', cook: 'home/recipe:r1', read: 'home/article:a1' };
+let SHEET_HTML = '';
 const wait = (p, ms) => p.waitForTimeout(ms);
+const DIRS = { a: 'A Ruhig', b: 'B Warm', c: 'C Präzise' };
+const APPS = { paper: 'Paper', finance: 'Finance', omni: 'Omni' };
+/* Sichten für die Vergleichsbögen (wie die Matrix der Vergleichsseite) */
+const SHEETS = {
+  start: { title: 'Start', route: { paper: 'home', finance: 'home', omni: 'home' } },
+  liste: { title: 'Liste', route: { paper: 'list', finance: 'list', omni: 'mail' } },
+  detail: { title: 'Detail', route: { paper: 'home/doc:p2', finance: 'list/booking:1', omni: 'mail/mail:m2' } },
+  sheet: { title: 'Sheet „Mehr“', route: { paper: 'home', finance: 'home', omni: 'home' }, more: true },
+  vorschlag: { title: 'KI-Vorschlag', route: { paper: 'home/suggest:paper', finance: 'home/suggest:finance', omni: 'home/suggest:omni' } },
+};
+/* Weitere Sichten je App */
+const VIEWS = {
+  paper: { fristen: 'due', 'ordner-vorschlag': 'home/doc:p2/folder:p2', art: 'home/kind:Rechnung', 'detail-p1': 'home/doc:p1' },
+  finance: { depot: 'home/account:depot', ziele: 'goals', ziel: 'goals/goal:g2', profil: 'home/profil' },
+  omni: { aufgaben: 'tasks', kalender: 'home/day:heute' },
+};
+/* Display-Ecken als Maske (Radius 62) und Safe Area wie am iPhone */
+const CORNERS = `:root{--cs-frame-top:62px;--cs-frame-bottom:34px}
+#shotCorners{position:fixed;inset:0;border-radius:62px;box-shadow:0 0 0 200px #000;pointer-events:none;z-index:99999}
+#shotCorners::after{content:'';position:absolute;inset:8px;border-radius:54px;outline:1px dashed rgb(255 0 0 / .5)}`;
 
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const URL = `http://127.0.0.1:${server.address().port}/entwuerfe/designsprache/index.html`;
+  const BASE = `http://127.0.0.1:${server.address().port}/entwuerfe/designsprache/`;
+  const errs = [];
+  const watch = (pg) => { pg.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errs.push(m.text()); }); pg.on('pageerror', (e) => errs.push(String(e))); };
+  let p;
+  const shot = async (name, url, fn, opts = {}) => {
+    await p.goto('about:blank'); await p.goto(BASE + url); await wait(p, url.includes('open=more') ? 900 : 400);
+    if (opts.corners) { await p.addStyleTag({ content: CORNERS }); await p.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div id="shotCorners"></div>')); await wait(p, 150); }
+    if (fn) await fn(p);
+    await p.screenshot({ path: path.join(OUT, name + '.png'), fullPage: !!opts.full });
+  };
+  const proto = (d, app, route, q = '') => `${d}/index.html${q}#${app}/${route}`;
+  const pos = async (q, fk) => q.evaluate((k) => { const e = document.querySelector(`.cs-page.is-top [data-fk="${k}"]`).getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2 }; }, fk);
+
   const b = await pw.chromium.launch();
-  const phone = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  let p = await phone.newPage();
-  const shot = async (name, hash, fn) => { await p.goto('about:blank'); await p.goto(`${URL}#${hash}`); await wait(p, 350); if (fn) await fn(p); await p.screenshot({ path: path.join(OUT, name + '.png') }); };
-  for (const t of ['a', 'b', 'c']) for (const app of Object.keys(TABS)) {
-    for (const tab of TABS[app]) await shot(`${t}-${app}-${tab}`, `${t}/${app}/app/phone/${tab}`);
-    await shot(`${t}-${app}-detail`, `${t}/${app}/app/phone/${DETAIL[app]}`);
-    await shot(`${t}-${app}-bausteine`, `${t}/${app}/kit/phone/home`);
+  const phoneCtx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  p = await phoneCtx.newPage(); watch(p);
+  /* Grundsichten für die Bögen und je App */
+  for (const d of Object.keys(DIRS)) for (const app of Object.keys(APPS)) {
+    for (const [k, v] of Object.entries(SHEETS)) await shot(`${d}-${app}-${k}`, proto(d, app, v.route[app], v.more ? '?open=more' : ''));
+    for (const [k, r] of Object.entries(VIEWS[app])) await shot(`${d}-${app}-${k}`, proto(d, app, r));
   }
   /* Zustände */
-  await shot('zustand-a-sheet-50', 'a/finance/app/phone/home', async (q) => { await q.click('[data-action="more"]'); await wait(q, 700); });
-  await shot('zustand-a-sheet-92', 'a/finance/app/phone/home', async (q) => {
-    await q.click('[data-action="more"]'); await wait(q, 700);
-    const g = await q.evaluate(() => { const r = document.querySelector('.cs-sheet__grab').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 10 }; });
-    await q.mouse.move(g.x, g.y); await q.mouse.down(); for (let i = 1; i <= 10; i++) await q.mouse.move(g.x, g.y - i * 40); await q.mouse.up(); await wait(q, 700);
-  });
-  await shot('zustand-a-wischen-halb', 'a/finance/app/phone/list/booking:3', async (q) => {
-    const r = await q.evaluate(() => { const x = document.querySelector('.cs-viewport').getBoundingClientRect(); return { x: x.left, y: x.top + x.height / 2, w: x.width }; });
-    await q.mouse.move(r.x + 5, r.y); await q.mouse.down(); for (let i = 1; i <= 6; i++) { await q.mouse.move(r.x + 5 + i * r.w * 0.065, r.y); await wait(q, 16); }
-  });
-  await shot('zustand-a-toast-undo', 'a/finance/app/phone/list', async (q) => { await q.click('[data-fk="booking:4"]'); await wait(q, 700); await q.click('[data-action="hide"]'); await wait(q, 650); });
-  await shot('zustand-a-aktualisieren', 'a/finance/app/phone/home', async (q) => { await q.click('[data-action="refresh"]'); await wait(q, 300); });
-  await shot('zustand-a-gepruft', 'a/finance/app/phone/home/booking:1', async (q) => { await q.click('.cs-footer .cs-btn'); await wait(q, 900); });
-  await shot('zustand-a-detail-gescrollt', 'a/cook/app/phone/home/recipe:r1', async (q) => { await q.evaluate(() => { document.querySelector('.cs-page.is-top [data-scroll]').scrollTop = 420; }); await wait(q, 300); });
-  await shot('zustand-c-grosser-titel-eingeklappt', 'c/finance/app/phone/list', async (q) => { await q.evaluate(() => { document.querySelector('.cs-page.is-top [data-scroll]').scrollTop = 300; }); await wait(q, 300); });
-  await shot('zustand-a-chips-filter', 'a/paper/app/phone/list', async (q) => { await q.click('[data-fk="chip:Versicherung"]'); await wait(q, 200); });
-  await shot('zustand-a-suche-leer', 'a/omni/app/phone/mail', async (q) => { await q.fill('[data-search]', 'xyz'); await wait(q, 200); });
-  await shot('zustand-a-fokus-tastatur', 'a/finance/app/phone/home', async (q) => { for (let i = 0; i < 12; i++) await q.keyboard.press('Tab'); await wait(q, 100); });
-  await shot('zustand-a-merkmale-offen', 'a/finance/app/phone/home', async (q) => { await q.click('#mkNotesBtn'); await wait(q, 100); });
-  await shot('zustand-a-bausteine-laden', 'a/finance/kit/phone/home', async (q) => { await q.evaluate(() => document.querySelector('[data-action="kit-skeleton"]').scrollIntoView({ block: 'center' })); await q.click('[data-action="kit-skeleton"]'); await wait(q, 600); });
-  /* Runde 3 */
-  for (const t of ['a', 'b', 'c']) for (const app of ['finance', 'paper', 'omni']) await shot(`r3-${t}-${app}-vorschlaege`, `${t}/${app}/app/phone/home/suggest:${app}`);
-  await shot('r3-a-finance-vorschlag-uebernommen', 'a/finance/app/phone/home/suggest:finance', async (q) => { await q.click('[data-fk="btn:sg-ok:fin4"]'); await wait(q, 700); });
-  await shot('r3-a-paper-bestaetigung-zahlung', 'a/paper/app/phone/home/suggest:paper', async (q) => { await q.click('[data-fk="btn:sg-ok:ps3"]'); await wait(q, 700); });
-  await shot('r3-a-paper-bestaetigung-wartet', 'a/paper/app/phone/home/suggest:paper', async (q) => { await q.click('[data-fk="btn:sg-ok:ps3"]'); await wait(q, 700); await q.click('[data-action="confirm-ok"]'); await wait(q, 150); });
-  await shot('r3-a-omni-bestaetigung-antwort', 'a/omni/app/phone/home/suggest:omni', async (q) => { await q.click('[data-fk="btn:sg-ok:os3"]'); await wait(q, 700); });
-  await shot('r3-a-paper-ordner-auswahl', 'a/paper/app/phone/home/doc:p2/folder:p2');
-  const press = async (q, fk) => { const r = await q.evaluate((k) => { const e = document.querySelector(`.cs-page.is-top [data-fk="${k}"]`).getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2 }; }, fk); await q.mouse.move(r.x, r.y); await q.mouse.down(); await wait(q, 650); await q.mouse.up(); await wait(q, 450); };
-  await shot('r3-a-finance-kontextmenue', 'a/finance/app/phone/list', (q) => press(q, 'booking:2'));
-  await shot('r3-b-omni-kontextmenue', 'b/omni/app/phone/mail', (q) => press(q, 'mail:m2'));
-  await shot('r3-a-finance-ausgeblendet-toast', 'a/finance/app/phone/list', async (q) => { await press(q, 'booking:2'); await q.click('.cs-menu__item--danger'); await wait(q, 700); });
-  await shot('r3-a-paper-suche-zuletzt', 'a/paper/app/phone/list', async (q) => { await q.click('.cs-page.is-top [data-search]'); await wait(q, 300); });
-  await shot('r3-a-paper-suche-keine-treffer', 'a/paper/app/phone/list', async (q) => { await q.click('.cs-page.is-top [data-search]'); await q.fill('.cs-page.is-top [data-search]', 'Zahnarzt'); await wait(q, 300); });
-  await shot('r3-a-paper-eingang-kapsel', 'a/paper/app/phone/home');
-  await shot('r3-a-omni-aufgaben-kapsel', 'a/omni/app/phone/tasks');
-  await shot('r3-a-finance-gescrollt-haarlinie', 'a/finance/app/phone/home', async (q) => { await q.evaluate(() => { document.querySelector('.cs-page.is-top [data-scroll]').scrollTop = 200; }); await wait(q, 300); });
-  await shot('r3-a-finance-speichern-wartet', 'a/finance/app/phone/list/booking:3', async (q) => { await q.click('.cs-page.is-top .cs-footer .cs-btn'); await wait(q, 150); });
-  for (const sec of ['App-Icon', 'Bewegung', 'Textgröße und Kontrast']) await shot(`r3-a-bausteine-${sec.split(' ')[0].toLowerCase().replace('ß', 'ss').replace('ö', 'oe').replace('-', '')}`, 'a/paper/kit/phone/home', async (q) => { await q.evaluate((t) => [...document.querySelectorAll('h2')].find((h) => h.textContent.trim().startsWith(t))?.scrollIntoView({ block: 'start' }), sec); await wait(q, 300); });
-  await shot('r3-a-finance-textgroesse-plus2', 'a/finance/kit/phone/home', async (q) => { await q.evaluate(() => document.querySelector('[data-action="kit-text"]').click()); await q.goto(`${URL}#a/finance/app/phone/home`); await wait(q, 400); });
-  await shot('r3-a-finance-detail-textgroesse-plus2', 'a/finance/app/phone/home/booking:1', async (q) => { await q.evaluate(() => { const st = document.createElement('style'); st.textContent = 'html{font-size:19px!important}'; document.head.append(st); }); await wait(q, 300); });
-  await phone.close();
-  const hc = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, contrast: 'more' });
-  p = await hc.newPage();
-  for (const t of ['a', 'b', 'c']) await shot(`r3-kontrast-${t}-paper-liste`, `${t}/paper/app/phone/list`);
-  await shot('r3-kontrast-a-finance-home', 'a/finance/app/phone/home');
-  await hc.close();
+  for (const d of Object.keys(DIRS)) {
+    await shot(`${d}-paper-ablegen-stempel`, proto(d, 'paper', 'home/doc:p2'), async (q) => { await q.click('[data-fk="btn:file-doc"]'); await wait(q, 420); });
+    await shot(`${d}-paper-ablegen-danach`, proto(d, 'paper', 'home/doc:p2'), async (q) => { await q.click('[data-fk="btn:file-doc"]'); await wait(q, 2600); });
+    await shot(`${d}-omni-wischen-links`, proto(d, 'omni', 'tasks'), async (q) => { const r = await pos(q, 'task:t2'); await q.mouse.move(r.x, r.y); await q.mouse.down(); for (let i = 1; i <= 8; i++) { await q.mouse.move(r.x - i * 22, r.y); await wait(q, 16); } await q.mouse.up(); await wait(q, 500); });
+    await shot(`${d}-omni-wischen-rechts`, proto(d, 'omni', 'tasks'), async (q) => { const r = await pos(q, 'task:t2'); await q.mouse.move(r.x, r.y); await q.mouse.down(); for (let i = 1; i <= 6; i++) { await q.mouse.move(r.x + i * 16, r.y); await wait(q, 16); } });
+    await shot(`${d}-finance-kategorie-sheet`, proto(d, 'finance', 'list/booking:1'), async (q) => { await q.click('.cs-page.is-top [data-action="cat-sheet"]'); await wait(q, 900); });
+    await shot(`${d}-paper-zahlung-bestaetigen`, proto(d, 'paper', 'home/suggest:paper'), async (q) => { await q.click('[data-fk="btn:sg-ok:ps3"]'); await wait(q, 900); });
+  }
+  await shot('a-omni-kontextmenue', proto('a', 'omni', 'tasks'), async (q) => { const r = await pos(q, 'task:t3'); await q.mouse.move(r.x, r.y); await q.mouse.down(); await wait(q, 650); await q.mouse.up(); await wait(q, 450); });
+  await shot('a-omni-toast-geloescht', proto('a', 'omni', 'tasks'), async (q) => { const r = await pos(q, 'task:t6'); await q.mouse.move(r.x, r.y); await q.mouse.down(); for (let i = 1; i <= 10; i++) { await q.mouse.move(r.x - i * 30, r.y); await wait(q, 16); } await q.mouse.up(); await wait(q, 600); });
+  await shot('a-paper-suche-leer', proto('a', 'paper', 'list'), async (q) => { await q.click('.cs-page.is-top [data-search]'); await q.fill('.cs-page.is-top [data-search]', 'Zahnarzt'); await wait(q, 300); });
+  await shot('a-paper-filter', proto('a', 'paper', 'list'), async (q) => { await q.click('.cs-page.is-top [data-fk="chip:Versicherung"]'); await wait(q, 300); });
+  await shot('a-finance-laden', proto('a', 'finance', 'home'), async (q) => { await q.click('.cs-page.is-top [data-action="refresh"]'); await wait(q, 250); });
+  await shot('a-paper-sheet-ganz', proto('a', 'paper', 'home', '?open=more'), async (q) => { await q.evaluate(() => { const L = document.querySelector('.cs-sheet-layer[data-kind="more"]'); L.scrollTo({ top: L.scrollHeight }); }); await wait(q, 700); });
+  await shot('c-finance-grosser-titel-eingeklappt', proto('c', 'finance', 'list'), async (q) => { await q.evaluate(() => scrollTo(0, 300)); await wait(q, 300); });
+  await shot('a-paper-liste-gescrollt', proto('a', 'paper', 'list'), async (q) => { await q.evaluate(() => scrollTo(0, 400)); await wait(q, 300); });
+  /* Runde 5: Marke niiku, Löschen abgesetzt, Omni nach Löschen */
+  for (const d of Object.keys(DIRS)) await shot(`niiku-${d}-paper-home`, proto(d, 'paper', 'home', '?brand=niiku'));
+  await shot('niiku-a-paper-sheet', proto('a', 'paper', 'home', '?brand=niiku&open=more'));
+  for (const d of Object.keys(DIRS)) await shot(`${d}-paper-detail-ende`, proto(d, 'paper', 'home/doc:p1'), async (q) => { await q.evaluate(() => scrollTo(0, document.body.scrollHeight)); await wait(q, 300); });
+  await shot('a-omni-nach-loeschen', proto('a', 'omni', 'tasks'), async (q) => { await q.click('.cs-page.is-top [data-fk="task:t7"]', { button: 'right' }); await wait(q, 400); await q.keyboard.press('End'); await q.keyboard.press('Enter'); await wait(q, 900); });
+  /* Entwurf mit Vollbild-Knopf */
+  await shot('kit-entwurf-vollbild-knopf', 'kit/index.html#a/paper/app/phone/home/doc:p2');
+  await phoneCtx.close();
+
+  /* Display-Ecken: 402×874 und 440×956 mit Maske */
+  for (const [w, h] of [[402, 874], [440, 956]]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    p = await ctx.newPage(); watch(p);
+    for (const d of Object.keys(DIRS)) {
+      await shot(`ecken-${w}-${d}-paper-home`, proto(d, 'paper', 'home'), null, { corners: true });
+      await shot(`ecken-${w}-${d}-finance-vorschlag`, proto(d, 'finance', 'home/suggest:finance'), null, { corners: true });
+      await shot(`ecken-${w}-${d}-omni-sheet`, proto(d, 'omni', 'home', '?open=more'), null, { corners: true });
+    }
+    await shot(`ecken-${w}-a-toast`, proto('a', 'omni', 'tasks'), async (q) => { const r = await pos(q, 'task:t6'); await q.mouse.move(r.x, r.y); await q.mouse.down(); for (let i = 1; i <= 10; i++) { await q.mouse.move(r.x - i * 32, r.y); await wait(q, 16); } await q.mouse.up(); await wait(q, 600); }, { corners: true });
+    await ctx.close();
+  }
+  /* Querformat: Kamera-Insel links (59 px) */
+  for (const [w, h, side] of [[844, 390, 'left'], [932, 430, 'right']]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    p = await ctx.newPage(); watch(p);
+    for (const d of Object.keys(DIRS)) await shot(`quer-${w}-${d}-paper-home`, proto(d, 'paper', 'home'), async (q) => {
+      await q.addStyleTag({ content: `:root{--cs-frame-${side}:59px;--cs-frame-bottom:21px} #shotIsland{position:fixed;top:0;bottom:0;${side}:0;width:59px;background:rgb(255 0 0 / .12);pointer-events:none;z-index:99999}` });
+      await q.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<div id="shotIsland"></div>')); await wait(q, 200);
+    });
+    await ctx.close();
+  }
+  /* 320 */
   const tiny = await b.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  p = await tiny.newPage();
-  for (const t of ['a', 'b', 'c']) await shot(`320-${t}-finance-home`, `${t}/finance/app/phone/home`);
-  await shot('320-a-paper-eingang', 'a/paper/app/phone/home');
-  await shot('320-a-omni-vorschlaege', 'a/omni/app/phone/home/suggest:omni');
-  await shot('320-a-paper-detail', 'a/paper/app/phone/home/doc:p2');
+  p = await tiny.newPage(); watch(p);
+  for (const d of Object.keys(DIRS)) await shot(`320-${d}-finance-home`, proto(d, 'finance', 'home'));
+  await shot('320-a-omni-kalender', proto('a', 'omni', 'home/day:heute'));
   await tiny.close();
-  /* 375×667 */
-  const small = await b.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  p = await small.newPage();
-  for (const t of ['a', 'b', 'c']) await shot(`375-${t}-finance-home`, `${t}/finance/app/phone/home`);
-  await shot('375-a-paper-detail', 'a/paper/app/phone/home/doc:p2');
-  await small.close();
   /* Desktop */
   const desk = await b.newContext({ viewport: { width: 1440, height: 900 } });
-  p = await desk.newPage();
-  for (const t of ['a', 'b', 'c']) {
-    await shot(`1440-${t}-finance-desktop`, `${t}/finance/app/desktop/home`);
-    await shot(`1440-${t}-paper-desktop-liste`, `${t}/paper/app/desktop/list`);
-    await shot(`1440-${t}-bausteine-desktop`, `${t}/omni/kit/desktop/home`);
+  p = await desk.newPage(); watch(p);
+  for (const d of Object.keys(DIRS)) {
+    await shot(`1440-${d}-paper-detail`, proto(d, 'paper', 'home/doc:p2'));
+    await shot(`1440-${d}-finance-home`, proto(d, 'finance', 'home'));
+    await shot(`1440-${d}-omni-kalender`, proto(d, 'omni', 'home/day:heute'));
   }
-  await shot('1440-a-finance-iphone-rahmen', 'a/finance/app/phone/home');
-  await shot('1440-a-cook-desktop-detail', 'a/cook/app/desktop/home/recipe:r2');
+  await shot('vergleich-desktop', 'index.html', async (q) => { await wait(q, 1200); }, { full: true });
+  await shot('vergleich-desktop-detail', 'index.html', async (q) => { await q.click('[data-view="detail"]'); await wait(q, 1500); await q.evaluate(() => document.querySelector('.vg-matrix').scrollIntoView()); await wait(q, 300); });
   await desk.close();
+  const mob = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  p = await mob.newPage(); watch(p);
+  await shot('vergleich-iphone', 'index.html', async (q) => { await wait(q, 1200); }, { full: true });
+  await shot('vergleich-iphone-matrix-live', 'index.html', async (q) => { await q.click('[data-view="detail"]'); await wait(q, 400); await q.click('.vg-snap__item:first-child .vg-shot'); await wait(q, 1500); await q.evaluate(() => document.querySelector('.vg-matrix').scrollIntoView()); await wait(q, 300); });
+  await mob.close();
+
+  /* Vergleichsbögen 3×3 */
+  for (const [k, v] of Object.entries(SHEETS)) {
+    SHEET_HTML = `<!doctype html><meta charset="utf-8"><style>
+      body{margin:0;padding:32px;background:#e9eaee;font:600 18px/1.3 system-ui,sans-serif;color:#16181d}
+      h1{font-size:26px;margin:0 0 20px} table{border-collapse:separate;border-spacing:20px 14px;margin:-14px -20px}
+      th{text-align:left;font-size:18px} td img{display:block;width:312px;height:675px;border-radius:28px;box-shadow:0 0 0 1px rgb(0 0 0 / .12)}
+      th[scope=row]{vertical-align:middle;padding-right:8px;white-space:nowrap}</style>
+      <h1>Vergleich · ${v.title}</h1><table><tr><td></td>${Object.values(APPS).map((a) => `<th scope="col">${a}</th>`).join('')}</tr>
+      ${Object.entries(DIRS).map(([d, n]) => `<tr><th scope="row">${n}</th>${Object.keys(APPS).map((a) => `<td><img src="/__out/${d}-${a}-${k}.png"></td>`).join('')}</tr>`).join('')}</table>`;
+    const ctx = await b.newContext({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });
+    p = await ctx.newPage();
+    await p.goto(`http://127.0.0.1:${server.address().port}/__sheet`); await wait(p, 400);
+    await p.screenshot({ path: path.join(OUT, `vergleichsbogen-${k}.png`), fullPage: true });
+    await ctx.close();
+  }
   await b.close();
+
   /* WebKit iPhone 15 */
   const wk = await pw.webkit.launch();
   const wctx = await wk.newContext(pw.devices['iPhone 15']);
-  p = await wctx.newPage();
-  await shot('webkit-iphone15-a-finance-home', 'a/finance/app/phone/home');
-  await shot('webkit-iphone15-b-cook-home', 'b/cook/app/phone/home');
-  await shot('webkit-iphone15-c-omni-mail', 'c/omni/app/phone/mail');
-  await shot('webkit-iphone15-a-paper-detail', 'a/paper/app/phone/home/doc:p1');
-  await shot('webkit-iphone15-a-paper-vorschlaege', 'a/paper/app/phone/home/suggest:paper');
-  await shot('webkit-iphone15-a-omni-bestaetigung', 'a/omni/app/phone/home/suggest:omni', async (q) => { await q.click('[data-fk="btn:sg-ok:os3"]'); await wait(q, 700); });
+  p = await wctx.newPage(); watch(p);
+  await shot('webkit-iphone15-a-paper-home', proto('a', 'paper', 'home'));
+  await shot('webkit-iphone15-b-paper-detail', proto('b', 'paper', 'home/doc:p2'));
+  await shot('webkit-iphone15-c-finance-home', proto('c', 'finance', 'home'));
+  await shot('webkit-iphone15-a-omni-sheet', proto('a', 'omni', 'home', '?open=more'));
+  await shot('webkit-iphone15-a-finance-vorschlag', proto('a', 'finance', 'home/suggest:finance'));
   await wk.close();
   server.close();
-  console.log('Screenshots:', OUT);
+  console.log('Screenshots:', OUT, '· Console:', errs.length ? errs.slice(0, 8) : 'leer');
 })();

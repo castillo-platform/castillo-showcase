@@ -5,70 +5,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="only light">
-<meta name="theme-color" content="#f4f5f7">
-<title>Designsprache – drei Richtungen, ein System</title>
-<link rel="stylesheet" href="../../fonts.css">
-<link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="tokens/base.css">
-<link rel="stylesheet" href="themes/ruhig.css">
-<link rel="stylesheet" href="themes/warm.css">
-<link rel="stylesheet" href="themes/praezise.css">
-<link rel="stylesheet" href="tokens/data.css">
-<link rel="stylesheet" href="accents/accent-finance.css">
-<link rel="stylesheet" href="accents/accent-paper.css">
-<link rel="stylesheet" href="accents/accent-omni.css">
-<link rel="stylesheet" href="accents/accent-cook.css">
-<link rel="stylesheet" href="accents/accent-read.css">
-<link rel="stylesheet" href="components.css">
-<link rel="stylesheet" href="mock.css">
+<meta name="theme-color" content="#ffffff">
+<title>Designsprache · drei Richtungen zum Vergleich</title>
+<link rel="stylesheet" href="fonts.css?v=5">
+<link rel="stylesheet" href="vergleich.css?v=5">
 </head>
 <body>
-<a class="mk-skip" href="#cs-main">Zur App springen</a>
-
-<!-- Entwurfs-Leiste: gehört nicht zur App -->
-<header class="mk" id="mk" aria-label="Entwurf">
-  <div class="mk-row mk-row--dir">
-    <span class="mk-lbl" id="mkDirLbl">Richtung</span>
-    <button class="mk-arrow" type="button" data-step="theme" data-by="-1" aria-label="Vorherige Richtung"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-    <div class="mk-dirs" role="group" aria-labelledby="mkDirLbl" id="mkDirs"></div>
-    <button class="mk-arrow" type="button" data-step="theme" data-by="1" aria-label="Nächste Richtung"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-    <span class="mk-count mk-count--dir" id="mkDirCount"></span>
-    <button class="mk-arrow mk-more" type="button" id="mkNotesBtn" aria-expanded="false" aria-controls="mkNotes" aria-label="Merkmale der Richtung"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
-  </div>
-  <div class="mk-row mk-row--app">
-    <span class="mk-lbl" id="mkAppLbl">App</span>
-    <button class="mk-arrow" type="button" data-step="app" data-by="-1" aria-label="Vorherige App"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-    <div class="mk-apps" role="group" aria-labelledby="mkAppLbl" id="mkApps"></div>
-    <div class="mk-cur" id="mkCur" aria-live="polite"></div>
-    <button class="mk-arrow" type="button" data-step="app" data-by="1" aria-label="Nächste App"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-    <span class="mk-count mk-count--app" id="mkAppCount"></span>
-    <span class="mk-spacer"></span>
-    <div class="mk-seg" role="group" aria-label="Ansicht" id="mkView">
-      <button type="button" data-view="app" aria-pressed="true">App</button>
-      <button type="button" data-view="kit" aria-pressed="false">Bausteine</button>
-    </div>
-    <div class="mk-seg mk-device-seg" role="group" aria-label="Gerät" id="mkDevice">
-      <button type="button" data-device="phone" aria-pressed="true"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>iPhone</button>
-      <button type="button" data-device="desktop" aria-pressed="false"><svg class="mk-i" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>Desktop</button>
+<header class="vg-head">
+  <div class="vg-wrap">
+    <p class="vg-kicker">Vorschlag für platform-upstream · Entscheidung 0006</p>
+    <h1>Eine Sprache für alle geteilten Apps</h1>
+    <div class="vg-lead">
+      <p>Alle geteilten Apps bekommen dieselbe Kopfzeile, Tab-Leiste, dasselbe Mehr-Menü, dieselben Listen und Sheets. Pro App wechseln nur Akzentfarbe und Logo.</p>
+      <p>niiku setzt Schrift und Logo selbst, über die Chart-Values, mit denselben Images wie castillo.</p>
+      <p>Offen ist die Richtung: A, B oder C. Jede läuft hier mit Paper, Finance und Omni als Prototyp zum Anfassen.</p>
     </div>
   </div>
 </header>
 
-<main class="mk-stage" id="mkStage">
-  <div class="mk-device mk-device--phone" id="mkDeviceFrame">
-    <div class="mk-status" aria-hidden="true"><span>9:41</span><span class="mk-status__r"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .7 10.4 10.4 0 0 0 .8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4.3a6.6 6.6 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zM8 9.5l2-2.1A2.9 2.9 0 0 0 8 6.6c-.8 0-1.5.3-2 .8z"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="18" height="8" rx="1.8"/><rect x="24.6" y="4" width="1.6" height="4" rx=".8" opacity=".4"/></svg></span></div>
-    <div class="mk-island" aria-hidden="true"></div>
-    <div class="cs-app" id="app" data-cs-theme="ruhig" data-cs-app="finance"></div>
-    <div class="mk-home" aria-hidden="true"></div>
-  </div>
-  <aside class="mk-notes" id="mkNotes" aria-label="Merkmale"></aside>
-</main>
+<main>
+  <section class="vg-wrap" aria-labelledby="vg-cards-h">
+    <h2 id="vg-cards-h" class="vg-h2">Die drei Richtungen</h2>
+    <ul class="vg-grid3" role="list" id="vgCards"></ul>
+    <div class="vg-view">
+      <h3>Unsere Sicht</h3>
+      <p>Wir würden A nehmen: Sie liegt am nächsten an iOS und Finanzguru, wirkt in Paper, Finance und Omni gleich ruhig und ist am leichtesten in allen Apps durchzuhalten. B lohnt sich, wenn Paper „Atelier“ das Leitbild für alle Apps sein soll, C, wenn die Apps eher wie ein Werkzeug wirken sollen.</p>
+    </div>
+  </section>
 
-<script src="brand.js"></script>
-<script src="color.js"></script>
-<script src="icons.js"></script>
-<script src="art.js"></script>
-<script src="data.js"></script>
-<script src="app.js"></script>
+  <section class="vg-matrix" aria-labelledby="vg-matrix-h">
+    <div class="vg-wrap">
+      <h2 id="vg-matrix-h" class="vg-h2">Gleiche Sicht, drei Richtungen</h2>
+      <p class="vg-sub">Bild antippen startet den Prototyp an dieser Stelle, immer nur einer gleichzeitig.</p>
+      <div class="vg-controls">
+        <div class="vg-seg" role="group" aria-label="Sicht" id="vgViews">
+          <button type="button" data-view="start" aria-pressed="true">Start</button>
+          <button type="button" data-view="list" aria-pressed="false">Liste</button>
+          <button type="button" data-view="detail" aria-pressed="false">Detail</button>
+          <button type="button" data-view="sheet" aria-pressed="false">Mehr-Menü</button>
+          <button type="button" data-view="suggest" aria-pressed="false">KI</button>
+        </div>
+        <div class="vg-seg vg-seg--apps" role="group" aria-label="App" id="vgApps">
+          <button type="button" data-app="paper" aria-pressed="true">Paper</button>
+          <button type="button" data-app="finance" aria-pressed="false">Finance</button>
+          <button type="button" data-app="omni" aria-pressed="false">Omni</button>
+        </div>
+      </div>
+    </div>
+    <div class="vg-matrix__scroll" id="vgMatrix"></div>
+  </section>
+
+  <section class="vg-wrap" aria-labelledby="vg-niiku-h">
+    <h2 id="vg-niiku-h" class="vg-h2">Paper in niiku</h2>
+    <div class="vg-niiku">
+      <a class="vg-niiku__shot" href="a/index.html?brand=niiku#paper/home"><img src="img/hero-niiku.jpg?v=5" width="390" height="600" alt="Paper-Eingang in Richtung A mit der Beispielmarke niiku: Schrift Manrope, eigenes Logo, grünlicher Grauton" loading="lazy"></a>
+      <div class="vg-niiku__text">
+        <p>Dieselben Images wie castillo. Über die Chart-Values setzt niiku die Schrift, das Logo und auf Wunsch einen eigenen Grauton. Die App-Farben bleiben gleich: Paper rot, Finance blau, Omni gelb. Ohne Werte gilt die Standardmarke.</p>
+        <p>Die Marke hier ist erfunden (Schrift Manrope, Kreis-Logo), um zu zeigen, was zur Laufzeit wechselt. Im Prototyp lässt sie sich im Mehr-Menü unter „Marke“ umschalten.</p>
+        <p class="vg-links"><a href="a/index.html?brand=niiku#paper/home">A in niiku</a><a href="b/index.html?brand=niiku#paper/home">B in niiku</a><a href="c/index.html?brand=niiku#paper/home">C in niiku</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="vg-wrap" aria-labelledby="vg-layers-h">
+    <h2 id="vg-layers-h" class="vg-h2">Was gleich bleibt, was wechselt</h2>
+    <div class="vg-layers">
+      <div class="vg-layer vg-layer--core"><b>Kern</b><span>Bausteine, Abstände, Bewegung, Zugänglichkeit</span><em>immer gleich</em></div>
+      <div class="vg-layer vg-layer--theme"><b>Richtung</b><span>A, B oder C: Grundtöne, Schrift, Dichte, Kartenform</span><em>einmal für beide Plattformen</em></div>
+      <div class="vg-layer vg-layer--app">
+        <b>App</b><span>Akzentfarbe und Logo</span>
+        <span class="vg-apps" aria-hidden="true"><i style="--c:#d54220">Paper</i><i style="--c:#1f53b8">Finance</i><i style="--c:#f2ab19;--t:#16181d">Omni</i></span>
+      </div>
+      <div class="vg-layer vg-layer--brand">
+        <b>Plattform</b><span>Schrift, Logo, Grauton zur Laufzeit</span>
+        <span class="vg-brands"><span class="vg-brand"><small>castillo</small><span class="vg-brand__sample">Eingang</span></span><span class="vg-brand vg-brand--niiku"><small>niiku</small><span class="vg-brand__sample">Eingang</span></span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="vg-wrap" aria-labelledby="vg-atelier-h">
+    <h2 id="vg-atelier-h" class="vg-h2">Was aus Atelier wird</h2>
+    <div class="vg-cols3">
+      <div class="vg-note"><h3>Bleibt</h3><ul><li>Blatt-Vorschau statt Datei-Icon</li><li>Zinnober als Paper-Akzent, in jeder Richtung</li><li>Bricolage für Titel in Richtung B</li><li>Stempel beim Ablegen</li></ul></div>
+      <div class="vg-note"><h3>Wird Paper-Komponente</h3><ul><li>Gestapelte Blätter für mehrseitige Dokumente</li><li>Ablege-Moment: Stempel, dann fliegt die Karte in den Ordner</li><li>Ablagevorschlag mit Ordnerpfad</li></ul></div>
+      <div class="vg-note"><h3>Fällt weg</h3><ul><li>Dunkle Seitenleiste</li><li>Dunkelmodus</li></ul></div>
+    </div>
+    <p class="vg-plain">Am nächsten an Atelier ist Richtung B. Dunkelmodus: castillo nutzt ihn nicht. Die Tokens sind nach Rollen benannt, ein dunkles Set für niiku ist möglich, gehört aber nicht zu diesem Entwurf.</p>
+  </section>
+
+  <section class="vg-wrap" aria-labelledby="vg-why-h">
+    <h2 id="vg-why-h" class="vg-h2">Was sich ändert und warum</h2>
+    <div class="vg-two">
+      <div class="vg-note">
+        <h3>Warum das Menü nicht mehr verschwindet</h3>
+        <p>Der Fehler ist schon behoben: app-foundation v1.22.0 und v1.22.1, ausgerollt in alle Apps mit pwa-shell. Die Tab-Leiste verschwindet nur noch, wenn die Tastatur wirklich offen ist.</p>
+        <p>Neu ist: Mit einer gemeinsamen Leiste kommt so ein Fehler nicht in fünf Varianten zurück. Heute ist „Mehr“ fünfmal anders gebaut, rund 80 Commits drehten sich um den Look der Navigation.</p>
+      </div>
+      <div class="vg-note">
+        <h3>Pflege heute und danach</h3>
+        <p>Heute: 6 Token-Schemata, 9 Schriftfamilien, Tab-Leisten von 53 bis 71 px.</p>
+        <p>Danach: eine Basis, ein Lint gegen rohe Farben und ein Phone-Audit pro App, das jede Seite auf dem iPhone prüft.</p>
+      </div>
+      <div class="vg-note">
+        <h3>Was sich an den Regeln ändert</h3>
+        <p><a href="https://github.com/platform-upstream/handbook/pull/2">Entscheidung 0006</a> ersetzt für die gemeinsame Basis die Regel „der Look gehört der App“ aus 0005. Die Richtung gilt für beide Plattformen; Nik und der castillo-Owner entscheiden gemeinsam.</p>
+      </div>
+      <div class="vg-note">
+        <h3>Migration und Aufwand</h3>
+        <p>Reihenfolge: erst Tokens, dann die Shell (Kopfzeile, Tab-Leiste, Mehr-Menü), dann die Komponenten Seite für Seite. Zuerst Paper und Finance, dann Omni, Console und Directory. Paper behält die Atelier-Merkmale von oben.</p>
+        <p>Für niiku: Chart-Values plus eine Schriftdatei, kein eigener Build.</p>
+      </div>
+    </div>
+    <div class="vg-reply">
+      <h3>Rückmeldung</h3>
+      <p>Wahl A, B oder C als Kommentar im <a href="https://github.com/platform-upstream/handbook/pull/2">PR zu Entscheidung 0006</a> oder per Nachricht.</p>
+    </div>
+    <p class="vg-foot"><a href="kit/index.html">Bausteine und Entwurf mit Richtungs-Leiste</a></p>
+  </section>
+</main>
+<script src="brand.js?v=5"></script>
+<script src="vergleich.js?v=5"></script>
 </body>
 </html>

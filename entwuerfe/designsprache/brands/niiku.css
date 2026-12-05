@@ -1,0 +1,17 @@
+/* Erfundene Beispielmarke niiku: zeigt, was eine Plattform zur Laufzeit setzt (Chart-Values), ohne eigenen Build.
+   Nur Schrift, Logo und ein eigener Grauton. App-Farben (Paper rot, Finance blau, Omni gelb) bleiben gleich.
+   Ohne Werte gilt die Standardmarke. Aktiv mit ?brand=niiku. */
+@layer cs.accent {
+  [data-cs-brand="niiku"] {
+    --cs-font-family-text: 'Manrope', system-ui, sans-serif;
+    --cs-font-family-title: 'Manrope', system-ui, sans-serif;
+    --cs-font-family-hero: 'Manrope', system-ui, sans-serif;
+    --cs-section-font: 'Manrope', system-ui, sans-serif;
+    --cs-stat-font: 'Manrope', system-ui, sans-serif;
+    --cs-font-feature-text: normal;
+    --cs-neutral-page: #eef1f0;   /* eigener Grauton, leicht grünlich */
+    --cs-neutral-fill: rgb(60 90 80 / .09);
+    --cs-neutral-separator: #dde3e1;
+  }
+  [data-cs-brand="niiku"][data-cs-theme="praezise"] { --cs-neutral-page: #ffffff; } /* C bleibt weiß, nur Schrift und Logo wechseln */
+}

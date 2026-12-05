@@ -5,7 +5,15 @@
    Dazu 320×568, Textgröße +2 (Wurzel 19 px) und Mehr Kontrast (prefers-contrast: more).
    Prüft: Überlauf und abgeschnittene Werte, Tap-Ziele (≥44, Desktop ≥24), Console, axe (wcag2a/aa, 21aa, 22aa),
    Tastatur (Durchlauf mit sichtbarem Fokus, Sheet-Falle, Push-/Pop-Fokus) und Interaktionen.
-   Aufruf: node tests/accept.js [--quick]
+   Runde 4: Prototypen a/, b/, c/ (Body-Scroll, Snap-Sheet, ohne Randgeste) bei 320/375/390/402/430/440, 1440 und
+   WebKit iPhone 15; Eckbereich (cornerSafe, Display-Radius 62 + 8 px Puffer) bei 402×874 und 440×956 mit Gegenprobe;
+   Vollbild-Sprung aus Entwurf und Vergleich behält Route; Vergleichsseite.
+   Runde 5: Querformat mit simulierter Insel (59 px links bzw. rechts), schnelles Zurück/Vor ohne Pause, Zähler nach
+   Löschen, Kopfzahl der Paper-Karten, Fokus im Mehr-Sheet, Reduced Motion im Prototyp, axe landmark-one-main,
+   Vergleichsseite (gleich hohe Karten, ein Live-Prototyp gleichzeitig, iPhone-Matrix mit App-Umschalter).
+   Aufruf: AXE_DIR=<pfad zu axe-core> node tests/accept.js [--quick] [--only=mock|proto]
+     --quick: nur Richtung A (Schnelllauf; nur als Argument, keine Umgebungsvariable)
+   Bilder für Vergleichsseite und Installation erzeugt tools/assets.js (kein Test).
    Module: playwright (global oder lokal), axe-core (AXE_DIR oder lokal). */
 'use strict';
 const path = require('path');
@@ -18,22 +26,24 @@ const AXE = fs.readFileSync(axePath, 'utf8');
 /* Über HTTP ausliefern: WebKit meldet bei file:// eigene Zugriffsfehler in der Console */
 const http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((req, res) => {
-  const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
-  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-let URL = '';
+let URL = '', BASE = '';
 const QUICK = process.argv.includes('--quick');
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7);
 
 const THEMES = ['a', 'b', 'c'];
 const APPS = ['finance', 'paper', 'omni', 'cook', 'read'];
 const VIEWS = {
   finance: ['app/{d}/home', 'app/{d}/list', 'app/{d}/goals', 'kit/{d}/home', 'app/{d}/home/booking:1', 'app/{d}/home/booking:1/cat:1', 'app/{d}/home/account:depot', 'app/{d}/goals/goal:g2', 'app/{d}/home/booking:1/receipt:1', 'app/{d}/home/profil', 'app/{d}/home/suggest:finance'],
   paper: ['app/{d}/home', 'app/{d}/list', 'app/{d}/due', 'kit/{d}/home', 'app/{d}/home/doc:p1', 'app/{d}/home/doc:p5', 'app/{d}/home/kind:Rechnung', 'app/{d}/home/suggest:paper', 'app/{d}/home/doc:p2/folder:p2'],
-  omni: ['app/{d}/home', 'app/{d}/tasks', 'app/{d}/mail', 'kit/{d}/home', 'app/{d}/mail/mail:m2', 'app/{d}/mail/mail:m3', 'app/{d}/home/suggest:omni'],
+  omni: ['app/{d}/home', 'app/{d}/tasks', 'app/{d}/mail', 'kit/{d}/home', 'app/{d}/mail/mail:m2', 'app/{d}/mail/mail:m3', 'app/{d}/home/suggest:omni', 'app/{d}/home/day:heute'],
   cook: ['app/{d}/home', 'app/{d}/list', 'app/{d}/shop', 'kit/{d}/home', 'app/{d}/home/recipe:r1'],
   read: ['app/{d}/home', 'app/{d}/list', 'app/{d}/sources', 'kit/{d}/home', 'app/{d}/home/article:a1', 'app/{d}/sources/source:wissen'],
 };
@@ -74,7 +84,7 @@ function pageChecks(min) {
     if (r.right > app.right + 1 || r.left < app.left - 1) out.push(`${el.className.split(' ')[0]} ragt aus der App (${Math.round(r.left)}–${Math.round(r.right)})`);
   });
   /* Werte dürfen nie abgeschnitten sein */
-  document.querySelectorAll('.cs-row__value, .cs-row__meta, .cs-stat__value, .cs-kv__value, .cs-hero__amount, .cs-tab__label, .cs-chip__pill, .cs-btn span, .cs-back span, .cs-section__side, .cs-dayhead__sum, .cs-legend__value, .mk-dir span:not(.mk-rec), .mk-cur span').forEach((el) => {
+  document.querySelectorAll('.cs-row__value, .cs-row__meta, .cs-stat__value, .cs-kv__value, .cs-hero__amount, .cs-tab__label, .cs-chip__pill, .cs-btn span, .cs-back span, .cs-section__side, .cs-dayhead__sum, .cs-legend__value, .mk-dir span, .mk-cur span').forEach((el) => {
     if (!vis(el) || el.classList.contains('cs-sr') || el.getBoundingClientRect().width <= 1) return; /* visuell versteckt (sr-only) */
     const cs = getComputedStyle(el), clips = cs.overflowX !== 'visible' || cs.overflowY !== 'visible' || cs.textOverflow === 'ellipsis' || cs.webkitLineClamp !== 'none';
     if (clips && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) out.push(`abgeschnitten: „${el.textContent.trim().slice(0, 40)}“ (${el.className || el.tagName})`);
@@ -105,7 +115,10 @@ function pageChecks(min) {
   const h1 = [...document.querySelectorAll('#app h1')].filter((h) => !h.closest('[inert], [hidden]'));
   if (h1.length !== 1) out.push(`${h1.length} erreichbare h1`);
   /* Doppelte Safe Area: Kopf darf bei sichtbarer Leiste nicht zusätzlich gepolstert sein */
-  if (innerWidth < 760) {
+  /* Höchstens eine sichtbare Hauptaktion pro Ansicht (Sheets ausgenommen) */
+  const prim = [...document.querySelectorAll('.cs-page.is-top .cs-btn--primary, .cs-page.is-top .cs-btn--ink')].filter(vis);
+  if (prim.length > 1) out.push(`${prim.length} Hauptaktionen sichtbar: ${prim.map((b) => b.textContent.trim().slice(0, 20)).join(', ')}`);
+  if (innerWidth < 760 && document.getElementById('mk')) {
     const top = document.querySelector('.cs-page.is-top .cs-topbar');
     if (top && parseFloat(getComputedStyle(top).paddingTop) > 0) out.push('Kopfleiste trägt Safe-Area-Polster unter der Entwurfs-Leiste');
   }
@@ -116,7 +129,11 @@ async function axe(page) {
   if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ content: AXE });
   return page.evaluate(async () => {
     const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }, resultTypes: ['violations'] });
-    return r.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+    /* target-size: Ziele, die gerade unter einer festen Leiste durchscrollen, sind kein Befund */
+    const bars = [...document.querySelectorAll('.cs-page.is-top > .cs-footer, .cs-page.is-top > .cs-topbar, .cs-tabbar')].map((b) => b.getBoundingClientRect()).filter((r) => r.height);
+    const under = (sel) => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); return bars.some((b) => r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right); };
+    return r.violations.map((v) => ({ ...v, nodes: v.id === 'target-size' ? v.nodes.filter((n) => !under(n.target.join(' '))) : v.nodes })).filter((v) => v.nodes.length)
+      .map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
   });
 }
 
@@ -225,7 +242,7 @@ async function interactions(page, cfg, theme) {
   const mn = await page.evaluate(() => ({ open: !document.querySelector('.cs-menu-layer').hidden, inMenu: !!document.activeElement.closest('.cs-menu'), route: location.hash.split('/').slice(5).join('/'), danger: [...document.querySelectorAll('.cs-menu__item')].at(-1)?.classList.contains('cs-menu__item--danger') }));
   if (!mn.open || !mn.inMenu) add(cfg.name, where('Kontextmenü'), `öffnet nicht oder Fokus fehlt ${JSON.stringify(mn)}`);
   if (mn.route) add(cfg.name, where('Kontextmenü'), 'Gedrückt halten navigiert');
-  if (!mn.danger) add(cfg.name, where('Kontextmenü'), 'destruktiver Eintrag nicht unten/rot');
+  if (mn.danger) add(cfg.name, where('Kontextmenü'), 'Ausblenden ist rot (Rot nur für Destruktives)');
   (await axe(page)).forEach((v) => add(cfg.name, where('Kontextmenü offen'), 'axe ' + v));
   await page.keyboard.press('Escape'); await wait(page, 400);
   f = await focusInfo(page);
@@ -233,7 +250,7 @@ async function interactions(page, cfg, theme) {
   await page.focus('.cs-page.is-top [data-fk="booking:2"]'); await page.keyboard.press('Shift+F10'); await wait(page, 300);
   if (await page.evaluate(() => document.querySelector('.cs-menu-layer').hidden)) add(cfg.name, where('Kontextmenü'), 'Shift+F10 öffnet nicht');
   await page.keyboard.press('End'); await page.keyboard.press('Enter'); await wait(page, 700);
-  if (!(await page.evaluate(() => document.querySelector('.cs-page.is-top li[data-id="booking:2"]')?.hidden))) add(cfg.name, where('Kontextmenü'), 'Ausblenden klappt Zeile nicht ein');
+  if (!(await page.evaluate(() => { const li = document.querySelector('.cs-page.is-top [data-fk="booking:2"]')?.closest('li'); return !li || li.hidden; }))) add(cfg.name, where('Kontextmenü'), 'Ausblenden klappt Zeile nicht ein');
   if ((await page.evaluate(() => document.querySelector('.cs-toast .cs-toast__action').textContent)) !== 'Widerrufen') add(cfg.name, where('Toast'), 'Aktion heißt nicht Widerrufen');
   f = await focusInfo(page);
   if (f.hidden || f.none) add(cfg.name, where('Kontextmenü'), 'Fokus nach Ausblenden verloren');
@@ -339,6 +356,288 @@ async function systemBack(browser, cfg) {
   await ctx.close();
 }
 
+/* ================= Runde 4: Prototypen ================= */
+const PROTO_VIEWS = {
+  paper: ['home', 'list', 'due', 'home/doc:p1', 'home/doc:p2', 'home/suggest:paper', 'home/doc:p2/folder:p2', 'home/kind:Rechnung'],
+  finance: ['home', 'list', 'goals', 'list/booking:1', 'home/account:depot', 'goals/goal:g2', 'home/suggest:finance', 'home/profil'],
+  omni: ['home', 'tasks', 'mail', 'mail/mail:m2', 'home/suggest:omni', 'home/day:heute'],
+};
+const phone = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+const PROTO_CONFIGS = [
+  { name: 'proto chromium 320×568', browser: 'chromium', ctx: phone(320, 568), min: 44 },
+  { name: 'proto chromium 375×667', browser: 'chromium', ctx: phone(375, 667), min: 44 },
+  { name: 'proto chromium 390×844', browser: 'chromium', ctx: phone(390, 844), min: 44, interact: true },
+  { name: 'proto chromium 402×874 (17 Pro)', browser: 'chromium', ctx: phone(402, 874), min: 44, corner: true },
+  { name: 'proto chromium 430×932', browser: 'chromium', ctx: phone(430, 932), min: 44 },
+  { name: 'proto chromium 440×956 (Pro Max)', browser: 'chromium', ctx: phone(440, 956), min: 44, corner: true },
+  { name: 'proto chromium 844×390 Querformat, Insel links', browser: 'chromium', ctx: phone(844, 390), min: 44, side: { left: 59, right: 0 } },
+  { name: 'proto chromium 932×430 Querformat, Insel rechts', browser: 'chromium', ctx: phone(932, 430), min: 44, side: { left: 0, right: 59 } },
+  { name: 'proto chromium 1440 Desktop', browser: 'chromium', ctx: { viewport: { width: 1440, height: 900 } }, min: 24 },
+  { name: 'proto webkit iPhone 15', browser: 'webkit', ctx: 'iPhone 15', min: 44, interact: true },
+];
+/* Eckbereich: kein sichtbarer Text und kein Tap-Ziel schneidet den Kreisbogen der Display-Ecken (Radius R) plus Puffer */
+function cornerCheck({ R, buf }) {
+  const out = [], W = innerWidth, H = innerHeight;
+  const vis = (el) => { if (el.closest('[inert], [hidden], [aria-hidden="true"], .cs-sr')) return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
+  const textEls = [...document.querySelectorAll('#app *')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+  const taps = [...document.querySelectorAll('#app a[href], #app button, #app input, #app [role="checkbox"]')];
+  for (const el of new Set([...textEls, ...taps])) {
+    if (!vis(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.bottom <= 0 || r.top >= H || r.right <= 0 || r.left >= W) continue;
+    const corners = [[Math.max(r.left, 0), Math.max(r.top, 0), R, R], [Math.min(r.right, W), Math.max(r.top, 0), W - R, R], [Math.max(r.left, 0), Math.min(r.bottom, H), R, H - R], [Math.min(r.right, W), Math.min(r.bottom, H), W - R, H - R]];
+    for (const [x, y, cx, cy] of corners) {
+      const inSquare = (cx === R ? x < R : x > W - R) && (cy === R ? y < R : y > H - R);
+      if (!inSquare || Math.hypot(x - cx, y - cy) <= R - buf) continue;
+      const px = Math.min(Math.max(x, r.left + 1, 0), r.right - 1, W - 1), py = Math.min(Math.max(y, r.top + 1, 0), r.bottom - 1, H - 1);
+      const hit = document.elementFromPoint(px, py);
+      if (hit && !el.contains(hit)) continue; /* verdeckt (Inhalt unter der Tab-Leiste, Band am unteren Sheet-Rand) */
+      out.push(`Eckbereich: „${(el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 30)}“ bei ${Math.round(x)},${Math.round(y)}`);
+      break;
+    }
+  }
+  return out;
+}
+/* Querformat: kein sichtbarer Text und kein Tap-Ziel im Streifen der Kamera-Insel */
+function sideCheck({ left, right }) {
+  const out = [], W = innerWidth;
+  const vis = (el) => { if (el.closest('[inert], [hidden], [aria-hidden="true"], .cs-sr, .cs-skip')) return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight; };
+  const els = [...document.querySelectorAll('#app *')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || el.matches('a[href], button, input, svg.cs-i'));
+  for (const el of els) {
+    if (!vis(el) || el.closest('.cs-chips, .cs-previews')) continue; /* waagrechte Scroller dürfen anschneiden */
+    const r = el.getBoundingClientRect();
+    if ((left && r.left < left - 0.5 && r.right > 0) || (right && r.right > W - right + 0.5 && r.left < W)) {
+      const hit = document.elementFromPoint(Math.min(Math.max(r.left + 1, 0), W - 1), Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1));
+      if (hit && !el.contains(hit) && !hit.contains(el)) continue;
+      out.push(`Querformat: „${(el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30)}“ im Insel-Streifen (x ${Math.round(r.left)}–${Math.round(r.right)})`);
+      if (out.length > 4) break;
+    }
+  }
+  return out;
+}
+async function axeMain(page) {
+  return page.evaluate(async () => { const r = await window.axe.run(document, { runOnly: { type: 'rule', values: ['landmark-one-main'] } }); return r.violations.length === 0; });
+}
+async function protoSuite() {
+  let n = 0;
+  for (const cfg of PROTO_CONFIGS) {
+    const browser = await pw[cfg.browser].launch();
+    const ctx = await browser.newContext(typeof cfg.ctx === 'string' ? pw.devices[cfg.ctx] : cfg.ctx);
+    /* Safe Area wie am iPhone (Insel oben, Home-Indikator unten); Playwright kennt env(safe-area-inset-*) nicht */
+    if (cfg.corner) await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.documentElement.style.cssText += ';--cs-frame-top:62px;--cs-frame-bottom:34px'));
+    if (cfg.side) await ctx.addInitScript((sd) => document.addEventListener('DOMContentLoaded', () => document.documentElement.style.cssText += `;--cs-frame-left:${sd.left}px;--cs-frame-right:${sd.right}px;--cs-frame-bottom:21px`), cfg.side);
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errs.push(m.text()); });
+    page.on('pageerror', (e) => errs.push(String(e)));
+    const themes = QUICK ? ['a'] : THEMES;
+    for (const theme of themes) for (const app of Object.keys(PROTO_VIEWS)) for (const v of [...PROTO_VIEWS[app], '?more']) {
+      const url = v === '?more' ? `${BASE}${theme}/index.html?open=more#${app}/home` : `${BASE}${theme}/index.html#${app}/${v}`;
+      const where = `${theme}/ ${app}/${v}`;
+      await page.goto('about:blank'); await page.goto(url); await wait(page, v === '?more' ? 900 : 300);
+      const issues = await page.evaluate(pageChecks, cfg.min);
+      issues.filter((i) => !(v === '?more' && /geschlossene Ebene|erreichbare h1/.test(i))).forEach((i) => add(cfg.name, where, i));
+      if (v === '?more' && (await page.evaluate(() => document.querySelector('.cs-sheet-layer[data-kind="more"]').hidden))) add(cfg.name, where, 'Mehr-Sheet öffnet nicht');
+      if (cfg.corner) (await page.evaluate(cornerCheck, { R: 62, buf: 8 })).forEach((i) => add(cfg.name, where, i));
+      if (cfg.side) (await page.evaluate(sideCheck, cfg.side)).forEach((i) => add(cfg.name, where, i));
+      (await axe(page)).forEach((x) => add(cfg.name, where, 'axe ' + x));
+      if (!(await axeMain(page))) add(cfg.name, where, 'axe landmark-one-main: kein main');
+      errs.splice(0).forEach((e) => add(cfg.name, where, 'Console: ' + e));
+      n++;
+    }
+    if (cfg.side) {
+      /* Gegenprobe Querformat: ohne Safe-Area-Rand muss die Prüfung anschlagen */
+      await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#finance/list`); await wait(page, 400);
+      await page.addStyleTag({ content: '.cs-scroll,.cs-topbar__inner{margin-left:0!important;margin-right:0!important}.cs-tabbar{padding-left:0!important;padding-right:0!important}.cs-sidenav{padding-left:8px!important}.cs-main{margin-left:248px!important}' });
+      if (!(await page.evaluate(sideCheck, cfg.side)).length) add(cfg.name, 'Querformat', 'Gegenprobe: Prüfung schlägt nicht an');
+    }
+    if (cfg.corner) {
+      /* Gegenprobe: ohne Seitenabstand in der Tab-Leiste und mit Sheet an der Kante muss die Prüfung anschlagen */
+      await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#paper/home`); await wait(page, 400);
+      await page.addStyleTag({ content: '.cs-tabbar{padding-left:0!important;padding-right:0!important}' });
+      if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).some((i) => /Eingang/.test(i))) add(cfg.name, 'cornerSafe', 'Gegenprobe Tab-Leiste: Prüfung schlägt nicht an');
+      await page.goto('about:blank'); await page.goto(`${BASE}a/index.html?open=more#paper/home`); await wait(page, 900);
+      await page.addStyleTag({ content: '.cs-sheet::after{display:none!important}' });
+      if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).length) add(cfg.name, 'cornerSafe', 'Gegenprobe Sheet ohne Band: Prüfung schlägt nicht an');
+    }
+    if (cfg.interact) for (const theme of themes) { await protoInteractions(page, cfg, theme); errs.splice(0).forEach((e) => add(cfg.name, `${theme} Proto-Interaktion`, 'Console: ' + e)); }
+    if (cfg.interact) { await fullscreenJumps(page, cfg, errs); await protoReducedMotion(browser, cfg); }
+    await browser.close();
+    console.log(`${cfg.name}: fertig`);
+  }
+  return n;
+}
+async function protoInteractions(page, cfg, theme) {
+  const where = (s) => `${theme} Proto ${s}`;
+  const go = async (h, q = '') => { await page.goto('about:blank'); await page.goto(`${BASE}${theme}/index.html${q}#${h}`); await wait(page, 350); };
+  const hash = () => page.evaluate(() => location.hash);
+  /* Body-Scroll: Push friert die Liste ein, Zurück stellt den Scrollstand wieder her */
+  await go('paper/list');
+  const docH = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight);
+  if (!docH) add(cfg.name, where('Body-Scroll'), 'Dokument scrollt nicht (innerer Scroll-Container?)');
+  await page.evaluate(() => scrollTo(0, 260)); await wait(page, 200);
+  const y0 = await page.evaluate(() => Math.round(scrollY));
+  const fk = await page.evaluate(() => { const els = [...document.querySelectorAll('.cs-page.is-top .cs-results a.cs-row')]; const a = els.find((x) => x.getBoundingClientRect().top > 160 && x.getBoundingClientRect().bottom < innerHeight - 120); return a.getAttribute('data-fk'); });
+  await page.click(`.cs-page.is-top [data-fk="${fk}"]`); await wait(page, 700);
+  if (!/^#paper\/list\/doc:/.test(await hash())) add(cfg.name, where('Push'), `Hash ${await hash()}`);
+  const st = await page.evaluate(() => ({ y: scrollY, frozen: document.querySelectorAll('.cs-page.is-frozen').length, h1: document.activeElement.tagName }));
+  if (st.y > 2 || st.frozen !== 1 || st.h1 !== 'H1') add(cfg.name, where('Push'), JSON.stringify(st));
+  await page.keyboard.press('Escape'); await wait(page, 700);
+  const back = await page.evaluate(() => ({ y: Math.round(scrollY), frozen: document.querySelectorAll('.cs-page.is-frozen').length, fk: document.activeElement.getAttribute('data-fk') }));
+  if (Math.abs(back.y - y0) > 4 || back.frozen) add(cfg.name, where('Pop'), `Scrollstand nicht wiederhergestellt ${JSON.stringify(back)}`);
+  if (back.fk !== fk) add(cfg.name, where('Pop'), `Fokus auf ${back.fk} statt ${fk}`);
+  /* Browser-Zurück und System-Randgeste (hasUAVisualTransition): sofort, ohne eigene Animation */
+  await page.click(`.cs-page.is-top [data-fk="${fk}"]`); await wait(page, 700);
+  await page.evaluate(() => { Object.defineProperty(PopStateEvent.prototype, 'hasUAVisualTransition', { configurable: true, get: () => true }); history.back(); }); await wait(page, 60);
+  if ((await page.evaluate(() => document.querySelectorAll('.cs-page').length)) !== 1) add(cfg.name, where('Systemgeste'), 'eigene Animation trotz hasUAVisualTransition');
+  await page.evaluate(() => { delete PopStateEvent.prototype.hasUAVisualTransition; });
+  /* Keine eigene Randgeste im Prototyp */
+  await page.click(`.cs-page.is-top [data-fk="${fk}"]`); await wait(page, 700);
+  await page.mouse.move(4, 400); await page.mouse.down(); for (let i = 1; i <= 12; i++) { await page.mouse.move(4 + i * 25, 400); await wait(page, 16); } await page.mouse.up(); await wait(page, 700);
+  if ((await page.evaluate(() => document.querySelectorAll('.cs-page').length)) !== 2) add(cfg.name, where('Randgeste'), 'eigene Randgeste aktiv (gehört dem System)');
+  /* Momentum: Push direkt nach dem Scrollen ohne Übergang */
+  await go('paper/list');
+  await page.evaluate((k) => { scrollTo(0, 120); dispatchEvent(new Event('scroll')); document.querySelector(`.cs-page.is-top [data-fk="${k}"]`).click(); }, fk); await wait(page, 40);
+  if (await page.evaluate(() => Math.abs(document.querySelector('.cs-page.is-top').getBoundingClientRect().left) > 2)) add(cfg.name, where('Momentum'), 'Übergang startet während des Nachrollens');
+  /* Large Title (Richtung C): klappt per Scroll in die Leiste */
+  if (theme === 'c') {
+    await go('finance/home'); await page.evaluate(() => scrollTo(0, 140)); await wait(page, 300);
+    if (await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.cs-page.is-top .cs-topbar__inner')).opacity) < 0.9)) add(cfg.name, where('Large Title'), 'kompakter Titel erscheint beim Scrollen nicht');
+  }
+  /* Snap-Sheet: öffnet auf 50 %, nach unten geschoben schließt es, Fokus zurück auf Mehr */
+  await go('paper/home');
+  await page.click('[data-action="more"]'); await wait(page, 900);
+  /* Mittlere Raste: erste Kachelreihe ganz sichtbar, darunter etwa 16 px */
+  const sh = await page.evaluate(() => { const L = document.querySelector('.cs-sheet-layer[data-kind="more"]'); const t = L.querySelector('.cs-tiles > li'); return { snap: L.classList.contains('cs-sheet-layer--snap'), gap: Math.round(L.getBoundingClientRect().bottom - t.getBoundingClientRect().bottom), focusIn: !!document.activeElement.closest('.cs-sheet') }; });
+  if (!sh.snap || sh.gap < 8 || sh.gap > 28 || !sh.focusIn) add(cfg.name, where('Sheet'), JSON.stringify(sh));
+  await page.evaluate(() => document.querySelector('.cs-sheet-layer[data-kind="more"]').scrollTo({ top: 0 })); await wait(page, 900);
+  const closed = await page.evaluate(() => ({ hidden: document.querySelector('.cs-sheet-layer[data-kind="more"]').hidden, fk: document.activeElement.getAttribute('data-fk') }));
+  if (!closed.hidden || closed.fk !== 'tab:more') add(cfg.name, where('Sheet'), `nach unten geschoben: ${JSON.stringify(closed)}`);
+  /* App wechseln im Mehr-Sheet */
+  await page.click('[data-action="more"]'); await wait(page, 900);
+  await page.click('.cs-sheet [data-fk="proto:app:finance"]'); await wait(page, 500);
+  if ((await hash()) !== '#finance/home') add(cfg.name, where('App wechseln'), await hash());
+  /* Richtung wechseln behält App und Sicht */
+  await go('paper/home/doc:p2');
+  await page.click('[data-action="more"]'); await wait(page, 900);
+  const other = theme === 'a' ? 'b' : 'a';
+  await Promise.all([page.waitForNavigation(), page.click(`.cs-sheet [data-fk="proto:dir:${other}"]`)]); await wait(page, 400);
+  const u = new globalThis.URL(page.url());
+  if (!u.pathname.endsWith(`/${other}/index.html`) || u.hash !== '#paper/home/doc:p2') add(cfg.name, where('Richtung wechseln'), page.url());
+  /* Zurück zum Vergleich */
+  await go('paper/home'); await page.click('[data-action="more"]'); await wait(page, 900);
+  await Promise.all([page.waitForNavigation(), page.click('.cs-sheet [data-fk="proto:back"]')]); await wait(page, 300);
+  if (!/\/designsprache\/index\.html$/.test(new globalThis.URL(page.url()).pathname)) add(cfg.name, where('Zurück'), page.url());
+  /* Omni: Wischen links löscht, rechts erledigt; Kontextmenü als zweiter Weg */
+  await go('omni/tasks');
+  const swipe = async (k, dx) => { const r = await page.evaluate((kk) => { const el = document.querySelector(`.cs-page.is-top [data-fk="${kk}"]`); el.scrollIntoView({ block: 'center' }); const e = el.getBoundingClientRect(); return { x: e.left + e.width / 2, y: e.top + e.height / 2 }; }, k); await page.mouse.move(r.x, r.y); await page.mouse.down(); for (let i = 1; i <= 10; i++) { await page.mouse.move(r.x + dx * i / 10, r.y); await wait(page, 16); } await page.mouse.up(); await wait(page, 600); };
+  await swipe('task:t5', 260);
+  if ((await page.getAttribute('[data-fk="task:t5"]', 'aria-checked')) !== 'true') add(cfg.name, where('Wischen'), 'nach rechts wischen erledigt nicht');
+  const vw = await page.evaluate(() => innerWidth);
+  await swipe('task:t6', -vw * 0.75);
+  if (await page.evaluate(() => { const li = document.querySelector('.cs-page.is-top li[data-id="task:t6"]'); return li && !li.hidden; })) add(cfg.name, where('Wischen'), 'weit nach links wischen löscht nicht');
+  if (!(await page.evaluate(() => document.querySelector('.cs-toast').classList.contains('is-on')))) add(cfg.name, where('Wischen'), 'kein Toast mit Widerrufen');
+  /* Paper: Ablegen-Moment, zurück im Eingang ist die Kachel weg */
+  await go('paper/home');
+  await page.click('[data-fk="preview:p2"]'); await wait(page, 700);
+  await page.click('[data-fk="btn:file-doc"]'); await wait(page, 300);
+  if (!(await page.$('.cs-page.is-top .is-stamped .cs-stamp'))) add(cfg.name, where('Ablegen'), 'kein Stempel');
+  await wait(page, 1400);
+  const fil = await page.evaluate(() => ({ h: location.hash, tile: !!document.querySelector('.cs-page.is-top .cs-previews [data-fk="preview:p2"]'), toast: document.querySelector('.cs-toast__msg').textContent, focus: document.activeElement !== document.body }));
+  if (fil.h !== '#paper/home' || !/Abgelegt/.test(fil.toast) || !fil.focus) add(cfg.name, where('Ablegen'), JSON.stringify(fil));
+  /* Finance: Kategorie im Sheet */
+  await go('finance/list/booking:1');
+  await page.click('.cs-page.is-top [data-action="cat-sheet"]'); await wait(page, 900);
+  (await axe(page)).forEach((x) => add(cfg.name, where('Kategorie-Sheet'), 'axe ' + x));
+  await page.click('[data-fk="pick:mobil"]'); await wait(page, 700);
+  if (!/Mobilität/.test(await page.textContent('.cs-page.is-top .cs-kv'))) add(cfg.name, where('Kategorie-Sheet'), 'Kategorie nicht übernommen');
+  /* Schnelles Zurück/Vor ohne Pause: nie eine leere Seite */
+  await go('paper/list');
+  await page.click('.cs-page.is-top .cs-results a.cs-row'); await wait(page, 650);
+  await page.click('.cs-page.is-top [data-push^="folder:"]'); await wait(page, 650);
+  for (const step of ['goBack', 'goForward', 'goBack', 'goBack', 'goForward']) await page[step]({ waitUntil: 'commit' }).catch(() => {});
+  await wait(page, 900);
+  const fast = await page.evaluate(() => { const t = document.querySelector('.cs-page.is-top'); const depth = location.hash.split('/').length - 2; return { top: !!t, buried: t?.classList.contains('is-buried'), off: t?.classList.contains('is-offscreen'), h1: !!t?.querySelector('h1'), pages: document.querySelectorAll('.cs-page').length, depth, vis: t ? getComputedStyle(t).visibility : '' }; });
+  if (!fast.top || fast.buried || fast.off || !fast.h1 || fast.vis === 'hidden' || fast.pages !== fast.depth + 1) add(cfg.name, where('Zurück/Vor'), `leere oder falsche Seite ${JSON.stringify(fast)}`);
+  /* Omni: Löschen zählt neu (Kopf, Chip „Alle“, Abschnitt) */
+  await go('omni/tasks');
+  const cnt = () => page.evaluate(() => ({ head: document.querySelector('.cs-page.is-top .cs-count')?.textContent.replace(/\D/g, ''), all: document.querySelector('.cs-page.is-top [data-fk="chip:all"]')?.textContent.replace(/\D/g, ''), rows: document.querySelectorAll('.cs-page.is-top li.cs-li--swipe:not([hidden])').length }));
+  const c0 = await cnt();
+  await page.click('.cs-page.is-top [data-fk="task:t7"]', { button: 'right' }).catch(() => {}); await wait(page, 450);
+  const del = await page.$('.cs-menu__item--danger');
+  if (del) { await del.click(); await wait(page, 900); }
+  const c1 = await cnt();
+  if (!del || +c1.head !== +c0.head - 1 || +c1.all !== +c0.all - 1 || c1.rows !== c0.rows - 1) add(cfg.name, where('Löschen zählt'), `${JSON.stringify(c0)} → ${JSON.stringify(c1)}`);
+  /* Paper: Kopfzahl passt zu den Karten */
+  await go('paper/home');
+  const pc = await page.evaluate(() => { const s = [...document.querySelectorAll('.cs-page.is-top .cs-section')].find((x) => /eingegangen/.test(x.textContent)); return { side: parseInt(s?.querySelector('.cs-section__side')?.textContent || '0', 10), cards: document.querySelectorAll('.cs-page.is-top .cs-previews > li').length }; });
+  if (pc.side !== pc.cards) add(cfg.name, where('Paper-Karten'), JSON.stringify(pc));
+  /* Paper-Detail: Löschen nicht neben der Hauptaktion */
+  await go('paper/home/doc:p2');
+  const dz = await page.evaluate(() => { const z = document.querySelector('.cs-page.is-top .cs-danger-zone'); const f = document.querySelector('.cs-page.is-top .cs-footer'); return { zone: !!z, quietNearFooter: !!document.querySelector('.cs-page.is-top .cs-btn--danger-quiet') }; });
+  if (!dz.zone || dz.quietNearFooter) add(cfg.name, where('Löschen'), JSON.stringify(dz));
+  /* Mehr-Sheet: Fokus auf der Überschrift, kein Fokusring um den Dialog */
+  await go('paper/home', '?open=more'); await wait(page, 700);
+  const sf = await page.evaluate(() => ({ id: document.activeElement?.id, ring: getComputedStyle(document.querySelector('.cs-sheet')).outlineStyle }));
+  if (sf.id !== 'cs-sheet-title') add(cfg.name, where('Sheet-Fokus'), JSON.stringify(sf));
+  /* Geld: Bestätigung mit neutraler Hauptaktion */
+  await go('paper/home/suggest:paper');
+  await page.click('[data-fk="btn:sg-ok:ps3"]'); await wait(page, 900);
+  if (!(await page.$('.cs-sheet-layer[data-kind="confirm"] .cs-btn--strong'))) add(cfg.name, where('Geld'), 'Bestätigung nicht mit neutraler Hauptaktion');
+}
+/* Vollbild: aus Entwurf und Vergleich auf dieselbe Route im Prototyp */
+async function fullscreenJumps(page, cfg, errs) {
+  const routes = { paper: 'home/doc:p2', finance: 'list/booking:1', omni: 'mail/mail:m2' };
+  for (const t of QUICK ? ['a'] : THEMES) for (const [app, r] of Object.entries(routes)) {
+    const tab = r.split('/')[0];
+    await page.goto('about:blank'); await page.goto(`${URL}#${t}/${app}/app/phone/${r}`); await wait(page, 400);
+    await Promise.all([page.waitForNavigation(), page.click('#mkFull')]); await wait(page, 400);
+    const u = new globalThis.URL(page.url());
+    const ok = u.pathname.endsWith(`/${t}/index.html`) && u.hash === `#${app}/${r}` && (await page.evaluate(() => document.querySelectorAll('.cs-page').length)) === 2 && !(await page.$('#mk'));
+    if (!ok) add(cfg.name, `Vollbild ${t}/${app}`, `Route nicht erhalten: ${page.url()}`);
+    if (tab && !ok) continue;
+  }
+  await page.goto('about:blank'); await page.goto(`${BASE}index.html`); await wait(page, 600);
+  (await page.evaluate(pageChecksCompare)).forEach((i) => add(cfg.name, 'Vergleich', i));
+  (await axe(page)).forEach((x) => add(cfg.name, 'Vergleich', 'axe ' + x));
+  if (!(await axeMain(page))) add(cfg.name, 'Vergleich', 'axe landmark-one-main: kein main');
+  await page.click('[data-view="detail"]'); await wait(page, 300);
+  const narrow = await page.evaluate(() => matchMedia('(max-width: 720px)').matches);
+  if (narrow) { await page.click('#vgApps [data-app="finance"]'); await wait(page, 200); }
+  const sel = narrow ? '.vg-snap__item:nth-child(2) .vg-phone__open' : '.vg-table tbody tr:nth-child(2) td:nth-child(3) .vg-phone__open';
+  /* Ein Live-Prototyp gleichzeitig */
+  const shots = narrow ? ['.vg-snap__item:nth-child(1) .vg-shot', '.vg-snap__item:nth-child(2) .vg-shot'] : ['.vg-table tbody tr:nth-child(1) td:nth-child(2) .vg-shot', '.vg-table tbody tr:nth-child(3) td:nth-child(4) .vg-shot'];
+  for (const s of shots) { await page.click(s); await wait(page, 300); }
+  const nIf = await page.evaluate(() => document.querySelectorAll('#vgMatrix iframe').length);
+  if (nIf !== 1) add(cfg.name, 'Vergleich', `${nIf} Live-Prototypen gleichzeitig`);
+  await page.click('[data-view="detail"]'); await wait(page, 300);
+  if (narrow) { await page.click('#vgApps [data-app="finance"]'); await wait(page, 200); }
+  const href = await page.getAttribute(sel, 'href');
+  if (href !== 'b/index.html#finance/list/booking:1') add(cfg.name, 'Vergleich', `Vollbild-Link ${href}`);
+  const lay = await page.evaluate(() => { const c = [...document.querySelectorAll('.vg-card')].map((x) => x.getBoundingClientRect()); const b = [...document.querySelectorAll('.vg-card .vg-btn')].map((x) => Math.round(x.getBoundingClientRect().top)); const row = c.length && c.every((r) => Math.abs(r.top - c[0].top) < 2); return { row, heights: c.map((r) => Math.round(r.height)), btn: b, qr: [...document.querySelectorAll('.vg-qr')].some((q) => q.getBoundingClientRect().width > 0) }; });
+  if (lay.row && (new Set(lay.heights).size > 1 || new Set(lay.btn).size > 1)) add(cfg.name, 'Vergleich', `Karten nicht gleich hoch oder Knöpfe nicht auf einer Linie ${JSON.stringify(lay)}`);
+  if (narrow && lay.qr) add(cfg.name, 'Vergleich', 'QR-Codes unter 720 px sichtbar');
+  await Promise.all([page.waitForNavigation(), page.click(sel)]); await wait(page, 400);
+  if ((await page.evaluate(() => document.querySelectorAll('.cs-page').length)) !== 2) add(cfg.name, 'Vergleich', 'Vollbild öffnet nicht die Detailsicht');
+  errs.splice(0).forEach((e) => add(cfg.name, 'Vollbild/Vergleich', 'Console: ' + e));
+}
+function pageChecksCompare() {
+  const out = [];
+  if (document.documentElement.scrollWidth > innerWidth + 1) out.push(`Seite breiter als Fenster (${document.documentElement.scrollWidth})`);
+  document.querySelectorAll('a[href], button').forEach((el) => { if (el.closest('p, li') && getComputedStyle(el).display === 'inline') return; /* Links im Fließtext */ const r = el.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5)) out.push(`Tap-Ziel ${Math.round(r.width)}×${Math.round(r.height)}: ${el.textContent.trim().slice(0, 30)}`); });
+  if (document.querySelectorAll('h1').length !== 1) out.push('nicht genau eine h1');
+  return out;
+}
+
+async function protoReducedMotion(browser, cfg) {
+  const ctx = await browser.newContext({ ...(typeof cfg.ctx === 'string' ? pw.devices[cfg.ctx] : cfg.ctx), reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}b/index.html#finance/list`); await wait(page, 400);
+  await page.click('.cs-page.is-top .cs-results a.cs-row'); await wait(page, 60);
+  const d = await page.evaluate(() => { const t = document.querySelector('.cs-page.is-top'); return { left: Math.round(t.getBoundingClientRect().left), tr: getComputedStyle(t).transform }; });
+  if (Math.abs(d.left) > 1 || (d.tr !== 'none' && !/matrix\(1, 0, 0, 1, 0, 0\)/.test(d.tr))) add(cfg.name, 'Proto Reduced Motion', `Push verschiebt (${JSON.stringify(d)})`);
+  await ctx.close();
+}
 async function reducedMotion(browser, cfg) {
   const ctx = await browser.newContext({ ...(typeof cfg.ctx === 'string' ? pw.devices[cfg.ctx] : cfg.ctx), reducedMotion: 'reduce' });
   const page = await ctx.newPage();
@@ -352,10 +651,11 @@ async function reducedMotion(browser, cfg) {
 
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  URL = `http://127.0.0.1:${server.address().port}/entwuerfe/designsprache/index.html`;
+  BASE = `http://127.0.0.1:${server.address().port}/entwuerfe/designsprache/`;
+  URL = `${BASE}kit/index.html`;
   const t0 = Date.now();
   let checked = 0;
-  for (const cfg of CONFIGS) {
+  for (const cfg of ONLY === 'proto' ? [] : CONFIGS) {
     const browser = await pw[cfg.browser].launch();
     const ctxOpts = typeof cfg.ctx === 'string' ? pw.devices[cfg.ctx] : cfg.ctx;
     const ctx = await browser.newContext(ctxOpts);
@@ -382,6 +682,7 @@ async function reducedMotion(browser, cfg) {
     await browser.close();
     console.log(`${cfg.name}: fertig`);
   }
+  if (ONLY !== 'mock') checked += await protoSuite();
   server.close();
   const uniq = [...new Set(findings)];
   console.log(`\nAbnahme: ${checked} Ansichten in ${CONFIGS.length} Konfigurationen, ${((Date.now() - t0) / 1000).toFixed(0)} s`);

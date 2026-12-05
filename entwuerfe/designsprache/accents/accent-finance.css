@@ -8,7 +8,7 @@
   --cs-color-text-on-accent: #ffffff;
   --cs-color-indicator-accent: #1f53b8;
   --cs-color-border-accent: #1f53b8;
-  --cs-color-focus-ring: #1f53b8;
+  --cs-color-text-link: #1f53b8;
   --cs-accent-near-negative: 0;
   --cs-accent-1: #f9fbff;
   --cs-accent-2: #f1f6ff;
@@ -31,7 +31,7 @@
   --cs-color-text-on-accent: #ffffff;
   --cs-color-indicator-accent: #1f53b8;
   --cs-color-border-accent: #1f53b8;
-  --cs-color-focus-ring: #1f53b8;
+  --cs-color-text-link: #1f53b8;
   --cs-accent-near-negative: 0;
   --cs-accent-1: #f9fbff;
   --cs-accent-2: #f1f6ff;
@@ -54,7 +54,7 @@
   --cs-color-text-on-accent: #ffffff;
   --cs-color-indicator-accent: #1f53b8;
   --cs-color-border-accent: #1f53b8;
-  --cs-color-focus-ring: #1f53b8;
+  --cs-color-text-link: #1f53b8;
   --cs-accent-near-negative: 0;
   --cs-accent-1: #f9fbff;
   --cs-accent-2: #f1f6ff;

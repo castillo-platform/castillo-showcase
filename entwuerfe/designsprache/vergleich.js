@@ -1,0 +1,75 @@
+/* Vergleichsseite: Karten je Richtung (aus brand.js) und Matrix 3 Richtungen × 3 Apps.
+   Die Matrix zeigt statische Bilder (tools/assets.js); erst ein Tipp startet den Prototyp als iframe, höchstens einer gleichzeitig.
+   Unter 720 px: App-Umschalter und die drei Richtungen nebeneinander per Scroll-Snap. */
+(() => {
+  'use strict';
+  const THEMES = window.CsBrand.THEMES;
+  const APPS = ['paper', 'finance', 'omni'];
+  const NAMES = { paper: 'Paper', finance: 'Finance', omni: 'Omni' };
+  const VIEWS = {
+    start: { paper: 'paper/home', finance: 'finance/home', omni: 'omni/home' },
+    list: { paper: 'paper/list', finance: 'finance/list', omni: 'omni/mail' },
+    detail: { paper: 'paper/home/doc:p2', finance: 'finance/list/booking:1', omni: 'omni/mail/mail:m2' },
+    sheet: { paper: 'paper/home', finance: 'finance/home', omni: 'omni/home' },
+    suggest: { paper: 'paper/home/suggest:paper', finance: 'finance/home/suggest:finance', omni: 'omni/home/suggest:omni' },
+  };
+  const LABEL = { start: 'Start', list: 'Liste', detail: 'Detail', sheet: 'Mehr-Menü', suggest: 'KI-Vorschlag' };
+  const V = '?v=5';
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const full = '<svg class="vg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+  const play = '<svg class="vg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
+
+  /* Karten */
+  document.getElementById('vgCards').innerHTML = THEMES.map((t) => `<li class="vg-card">
+    <img class="vg-card__hero" src="img/hero-${t.key}.jpg${V}" width="390" height="600" alt="Richtung ${t.key.toUpperCase()} ${esc(t.name)}: Paper-Eingang auf dem iPhone">
+    <div class="vg-card__body">
+      <h3><span class="vg-badge">${t.key.toUpperCase()}</span> ${esc(t.name)}</h3>
+      <p>${esc(t.character)}</p>
+      <ul class="vg-points">${t.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+      <figure class="vg-detail"><img src="img/detail-${t.key}.png${V}" width="760" height="520" alt="Ausschnitt bei 2×: Titel, Zeile und Knopf in Richtung ${t.key.toUpperCase()}" loading="lazy"><figcaption>Titel, Zeile, Knopf bei 2×</figcaption></figure>
+      <div class="vg-card__actions">
+        <div class="vg-try"><a class="vg-btn" href="${t.key}/index.html">${full}Ausprobieren</a><p class="vg-try__hint">Auf dem iPhone: Teilen → Zum Home-Bildschirm.</p></div>
+        <img class="vg-qr" src="img/qr-${t.key}.svg" width="88" height="88" alt="QR-Code zu Richtung ${t.key.toUpperCase()} fürs iPhone">
+      </div>
+    </div>
+  </li>`).join('');
+
+  /* Matrix */
+  const box = document.getElementById('vgMatrix');
+  const viewSeg = document.getElementById('vgViews');
+  const appSeg = document.getElementById('vgApps');
+  const narrow = matchMedia('(max-width: 720px)');
+  let view = 'start', app = 'paper';
+  const src = (k, a) => `${k}/index.html${view === 'sheet' ? '?open=more' : ''}#${VIEWS[view][a]}`;
+  const titleOf = (t, a) => `${NAMES[a]} in Richtung ${t.key.toUpperCase()} ${t.name}, Sicht ${LABEL[view]}`;
+  const shot = (t, a) => `<button class="vg-shot" type="button" data-k="${t.key}" data-app="${a}" aria-label="Live ansehen: ${esc(titleOf(t, a))}"><img src="img/m/${view}-${t.key}-${a}.jpg${V}" width="390" height="844" alt="" loading="lazy"><span class="vg-shot__play">${play}Live</span></button>`;
+  const cell = (t, a) => {
+    const title = titleOf(t, a);
+    return `<div class="vg-cell"><div class="vg-phone">${shot(t, a)}</div>
+      <a class="vg-phone__open" href="${t.key}/index.html#${VIEWS[view][a]}">${full}Vollbild<span class="vg-sr">: ${esc(title)}</span></a></div>`;
+  };
+  function draw() {
+    if (narrow.matches) {
+      box.innerHTML = `<div class="vg-snap">${THEMES.map((t) => `<div class="vg-snap__item"><p class="vg-snap__head"><span class="vg-badge">${t.key.toUpperCase()}</span>${esc(t.name)}</p>${cell(t, app)}</div>`).join('')}</div>`;
+    } else {
+      box.innerHTML = `<table class="vg-table"><caption class="vg-sr">Zeilen sind Richtungen, Spalten sind Apps, Sicht ${LABEL[view]}</caption>
+        <thead><tr><td></td>${APPS.map((a) => `<th scope="col">${NAMES[a]}</th>`).join('')}</tr></thead>
+        <tbody>${THEMES.map((t) => `<tr><th scope="row"><span class="vg-rowhead"><span class="vg-badge">${t.key.toUpperCase()}</span><span>${esc(t.name)}</span></span></th>${APPS.map((a) => `<td>${cell(t, a)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+  }
+  /* Höchstens ein Live-Prototyp: der vorige wird wieder zum Bild */
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.vg-shot'); if (!b) return;
+    const live = box.querySelector('.vg-phone iframe');
+    if (live) live.parentElement.innerHTML = shot(THEMES.find((t) => t.key === live.dataset.k), live.dataset.app);
+    const t = THEMES.find((x) => x.key === b.dataset.k);
+    const ph = b.parentElement;
+    ph.innerHTML = `<iframe src="${src(t.key, b.dataset.app)}" title="${esc(`${NAMES[b.dataset.app]} in Richtung ${t.key.toUpperCase()} ${t.name}, live`)}" data-k="${t.key}" data-app="${b.dataset.app}"></iframe>`;
+    ph.querySelector('iframe').focus();
+  });
+  const press = (seg, b) => seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  viewSeg.addEventListener('click', (e) => { const b = e.target.closest('button[data-view]'); if (!b) return; press(viewSeg, b); view = b.dataset.view; draw(); });
+  appSeg.addEventListener('click', (e) => { const b = e.target.closest('button[data-app]'); if (!b) return; press(appSeg, b); app = b.dataset.app; draw(); });
+  narrow.addEventListener('change', draw);
+  draw();
+})();

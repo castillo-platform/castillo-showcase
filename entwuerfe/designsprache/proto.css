@@ -1,0 +1,97 @@
+/* Prototyp a/, b/, c/: dieselben Komponenten, aber das Dokument scrollt.
+   Die oberste Seite liegt im Fluss (Statusleisten-Tap, Scroll-Anchoring, natives 120-Hz-Scrollen in Safari);
+   verdeckte Seiten sind eingefroren (is-frozen: fixed, interner Scrollstand). Leisten deckend in Seitenfarbe. */
+
+@layer cs.reset {
+  html { color-scheme: only light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 120px; scroll-padding-bottom: 96px; }
+  html, body { margin: 0; }
+  body { min-height: 100dvh; }
+}
+
+@layer cs.components {
+  .cs-app--proto { position: relative; inset: auto; overflow: visible; min-height: 100dvh; }
+  .cs-app--proto .cs-shell { position: relative; inset: auto; display: block; min-height: 100dvh; }
+  .cs-app--proto .cs-main { display: block; }
+  .cs-app--proto .cs-viewport { overflow: visible; min-height: 100dvh; }
+
+  /* Seite im Fluss */
+  .cs-app--proto .cs-page { position: relative; inset: auto; display: block; min-height: 100dvh; }
+  .cs-app--proto .cs-page:not(.is-frozen) > .cs-scroll { overflow: visible; min-height: 0; padding-bottom: calc(var(--cs-tabbar-height) + var(--cs-safe-bottom) + var(--cs-space-400)); }
+  .cs-app--proto .cs-page:not(.is-frozen) > .cs-topbar { position: sticky; top: 0; }
+  .cs-app--proto .cs-page--large:not(.is-frozen) > .cs-topbar { position: sticky; inset: auto; top: 0; margin-bottom: calc(-1 * (var(--cs-safe-top) + var(--cs-topbar-height))); }
+  .cs-app--proto .cs-page:not(.is-frozen) .cs-sticky { top: calc(var(--cs-safe-top) + var(--cs-topbar-height)); }
+  /* Fußzeile: liegt im Fluss über der Tab-Leiste, damit am Seitenende nichts darunter verschwindet */
+  .cs-app--proto .cs-page:not(.is-frozen) > .cs-footer { position: sticky; bottom: calc(var(--cs-tabbar-height) + var(--cs-safe-bottom)); margin-bottom: calc(var(--cs-tabbar-height) + var(--cs-safe-bottom)); z-index: var(--cs-z-sticky); }
+  .cs-app--proto .cs-page:not(.is-frozen) > .cs-scroll:has(+ .cs-footer) { padding-bottom: var(--cs-space-300); }
+
+  /* Eingefroren: unter der neuen Seite, eigener Scrollstand */
+  .cs-app--proto .cs-page.is-frozen { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .cs-app--proto .cs-page.is-frozen > .cs-scroll { overflow: hidden; padding-bottom: calc(var(--cs-tabbar-height) + var(--cs-safe-bottom) + var(--cs-space-400)); }
+  .cs-app--proto .cs-page.is-frozen > .cs-footer { margin-bottom: calc(var(--cs-tabbar-height) + var(--cs-safe-bottom)); }
+
+  /* Leisten und Ebenen am Bildschirm */
+  .cs-app--proto .cs-tabbar { position: fixed; left: 0; right: 0; bottom: 0; }
+  .cs-app--proto .cs-toast-layer, .cs-app--proto .cs-sheet-layer, .cs-app--proto .cs-menu-layer { position: fixed; }
+
+  /* Large Title: Einklappen als scroll-driven animation (Compositor, auch bei 120 Hz flüssig).
+     Ohne Unterstützung übernimmt die Klasse is-collapsed (IntersectionObserver-artig per Scroll-Ereignis). */
+  @supports (animation-timeline: scroll()) {
+    .cs-app--proto .cs-page--large.is-top:not(.is-frozen) > .cs-topbar { animation: cs-lt-bar linear both; animation-timeline: scroll(root); animation-range: 36px 56px; }
+    .cs-app--proto .cs-page--large.is-top:not(.is-frozen) > .cs-topbar .cs-topbar__inner { animation: cs-lt-title linear both; animation-timeline: scroll(root); animation-range: 40px 52px; /* erst wenn die Grundlinie des großen Titels die Leiste passiert */ }
+    .cs-app--proto .cs-page--large.is-top:not(.is-frozen) .cs-largetitle h1 { animation: cs-lt-big linear both; animation-timeline: scroll(root); animation-range: 0 48px; transform-origin: left center; }
+  }
+  @keyframes cs-lt-bar { from { background-color: transparent; } to { background-color: var(--cs-topbar-bg); } }
+  @keyframes cs-lt-title { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cs-lt-big { from { opacity: 1; } to { opacity: 0; } }
+
+  /* Sheet als Scroll-Snap-Container: Rasten 0 (zu), 50 % und ganz offen */
+  @container cs-app (max-width: 899px) {
+    .cs-app--proto .cs-sheet-layer--snap { inset: 0; overflow-y: auto; overflow-x: hidden; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+    .cs-app--proto .cs-sheet-layer--snap::-webkit-scrollbar { display: none; }
+    .cs-app--proto .cs-sheet-layer--snap::before { content: ''; display: block; height: 100dvh; scroll-snap-align: start; }
+    .cs-app--proto .cs-sheet-layer--snap > .cs-scrim { position: fixed; inset: 0; transition: none; }
+    .cs-app--proto .cs-sheet-layer--snap > .cs-sheet { position: relative; left: auto; right: auto; bottom: auto; transform: none !important; transition: none; scroll-snap-align: end; margin: 0 max(var(--cs-sheet-inset), var(--cs-safe-right)) var(--cs-sheet-gap) max(var(--cs-sheet-inset), var(--cs-safe-left)); }
+    /* Halbe Raste: Das Sheet reicht unter den Bildschirmrand. Ein deckendes Band in Sheet-Farbe hält Text aus den Display-Ecken und vom Home-Indikator fern. */
+    .cs-app--proto .cs-sheet-layer--snap > .cs-sheet { overflow: clip; }
+    .cs-app--proto .cs-sheet-layer--snap > .cs-sheet::after { content: ''; position: sticky; bottom: 0; flex: none; height: var(--cs-sheet-gap); background: var(--cs-color-bg-surface); z-index: 1; }
+    .cs-app--proto .cs-sheet-layer--snap[data-kind="more"] > .cs-sheet { height: calc(92dvh - var(--cs-sheet-gap)); }
+    .cs-app--proto .cs-sheet-layer--snap > .cs-sheet__snap { display: block; position: absolute; top: 50dvh; left: 0; width: 1px; height: 1px; scroll-snap-align: start; }
+  }
+
+  /* Breit: Seitenleiste fest links, Inhalt daneben */
+  @container cs-app (min-width: 900px) {
+    .cs-app--proto .cs-sidenav { position: fixed; top: 0; bottom: 0; left: 0; width: calc(var(--cs-sidenav-width) + var(--cs-safe-left)); padding-left: calc(var(--cs-space-150) + var(--cs-safe-left)); }
+    .cs-app--proto .cs-main { margin-left: calc(var(--cs-sidenav-width) + var(--cs-safe-left)); }
+    .cs-app--proto .cs-page.is-frozen { left: calc(var(--cs-sidenav-width) + var(--cs-safe-left)); }
+    .cs-app--proto .cs-page:not(.is-frozen) > .cs-scroll, .cs-app--proto .cs-page.is-frozen > .cs-scroll { padding-bottom: var(--cs-space-500); }
+    .cs-app--proto .cs-page:not(.is-frozen) > .cs-footer { bottom: 0; margin-bottom: 0; }
+    .cs-app--proto .cs-page.is-frozen > .cs-footer { margin-bottom: 0; }
+  }
+
+  /* Weg zurück: App, Richtung, Vergleich (Mehr-Sheet und Seitenleiste) */
+  .cs-protoswitch { display: grid; gap: var(--cs-space-150); margin-top: var(--cs-space-300); padding-top: var(--cs-space-200); border-top: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
+  .cs-protoswitch__row { display: grid; gap: var(--cs-space-075); }
+  .cs-protoswitch__label { font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-muted); padding-left: var(--cs-space-050); }
+  .cs-protoswitch__seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 2px; border-radius: var(--cs-radius-250); background: var(--cs-color-bg-fill); }
+  .cs-protoswitch__seg button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: var(--cs-space-075); padding: 0 var(--cs-space-050); border-radius: calc(var(--cs-radius-250) - 2px); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); white-space: nowrap; min-width: 0; }
+  .cs-protoswitch__seg button[aria-pressed="true"] { background: var(--cs-color-bg-surface); color: var(--cs-color-text-default); font-weight: var(--cs-font-weight-semibold); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 .5px rgb(0 0 0 / .06); }
+  .cs-protoswitch__seg b { font-weight: 700; }
+  .cs-protoswitch__note { font-size: var(--cs-font-size-subhead); color: var(--cs-color-text-muted); }
+  .cs-logo--xs { width: 20px; height: 20px; border-radius: 6px; }
+  .cs-logo--xs svg { width: 12px; height: 12px; }
+  .cs-protoswitch__links { display: flex; flex-wrap: wrap; gap: var(--cs-space-050) var(--cs-space-150); }
+  .cs-protoswitch__link { display: inline-flex; align-items: center; gap: var(--cs-space-050); min-height: 44px; padding: 0 var(--cs-space-100); margin-left: calc(-1 * var(--cs-space-100)); border-radius: var(--cs-radius-200); color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); }
+  .cs-protoswitch__link .cs-i { width: 18px; height: 18px; color: var(--cs-color-text-accent); }
+  .cs-protoswitch--side { margin: 0 var(--cs-space-050) var(--cs-space-150); padding: 0 0 var(--cs-space-150); border-top: 0; border-bottom: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
+  .cs-protoswitch--side .cs-protoswitch__seg { grid-auto-flow: row; grid-auto-columns: auto; }
+  .cs-protoswitch--side .cs-protoswitch__seg button { justify-content: flex-start; min-height: 36px; padding: 0 var(--cs-space-100); }
+  .cs-protoswitch--side .cs-protoswitch__label { display: none; }
+  .cs-protoswitch--side .cs-protoswitch__links { display: grid; }
+  .cs-protoswitch--side .cs-protoswitch__link { min-height: 36px; margin-left: 0; }
+  @media (hover: hover) {
+    .cs-protoswitch__seg button:not([aria-pressed="true"]):hover, .cs-protoswitch__link:hover { background: var(--cs-color-bg-hover); }
+  }
+  @media (pointer: coarse) {
+    .cs-protoswitch--side .cs-protoswitch__seg button, .cs-protoswitch--side .cs-protoswitch__link { min-height: 44px; }
+  }
+}
