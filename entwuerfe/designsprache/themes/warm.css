@@ -23,7 +23,7 @@
     /* Kopf */
     --cs-topbar-bg: var(--cs-color-bg-page);
     --cs-topbar-line: transparent;
-    --cs-title-size: 28px;
+    --cs-title-size: 1.75rem;
     --cs-title-weight: var(--cs-font-weight-bold);
     --cs-title-tracking: -0.025em;
 
@@ -61,8 +61,8 @@
     --cs-stat-radius: 0;
     --cs-stat-padding-y: var(--cs-space-050);
     --cs-stat-line: var(--cs-color-border-separator);
-    --cs-stat-value-size: clamp(20px, 6.2cqi, 28px);
-    --cs-hero-size: 46px;
+    --cs-stat-value-size: clamp(1.25rem, 6.2cqi, 1.75rem);
+    --cs-hero-size: 2.875rem;
     --cs-hero-weight: var(--cs-font-weight-bold);
 
     /* Chips */

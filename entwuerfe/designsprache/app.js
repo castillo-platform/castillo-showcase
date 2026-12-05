@@ -33,7 +33,7 @@
   /* =================== Bausteine (HTML) =================== */
   const I = (n, cls = 'cs-i', label = '') => icon(n, cls, label);
   const dataVars = n => `--cs-ichip-bg:var(--cs-color-data-${n});--cs-ichip-fg:var(--cs-color-data-${n}-on)`;
-  const ichip = (ic, data, cls = '') => `<span class="cs-ichip ${cls}"${data ? ` style="${dataVars(data)}"` : ''}>${I(ic)}</span>`;
+  const ichip = (ic, data, cls = '') => `<span class="cs-ichip ${cls}"${data != null ? ` style="${dataVars(data)}"` : ''}>${I(ic)}</span>`;
   const mark = (id, cls = '') => Art.mark(id).replace('class="cs-mark"', `class="cs-mark ${cls}"`);
   const initials = t => `<span class="cs-initials" aria-hidden="true">${esc(t)}</span>`;
   const chev = () => I('chevR', 'cs-i cs-row__chev');
@@ -48,6 +48,7 @@
     else if (o.tab) attrs = `href="${hrefFor(null, o.tab)}" data-tab="${o.tab}"`;
     else if (o.action) attrs = `type="button" data-action="${o.action}"${o.id ? ` data-id="${o.id}"` : ''}`;
     if (o.attrs) attrs += ' ' + o.attrs;
+    if (o.menu) attrs += ` data-menu="${o.menu}" aria-keyshortcuts="Shift+F10"`;
     const cls = ['cs-row', o.lead === undefined ? 'cs-row--nolead' : '', o.cls || '', o.unread ? 'cs-row--unread' : ''].join(' ').trim();
     const lead = o.lead === undefined ? '' : `<span class="cs-row__lead">${o.lead}</span>`;
     const title = `<span class="cs-row__title${o.wrap ? ' cs-row__title--wrap' : ''}">${o.dot ? dot() : ''}${o.title}</span>`;
@@ -73,15 +74,24 @@
   function chips(list, cur) {
     return `<div class="cs-chips-wrap"><div class="cs-chips" role="group" aria-label="Filter">${list.map(c => `<button class="cs-chip" type="button" aria-pressed="${c.id === cur}" data-action="chip" data-id="${c.id}" data-fk="chip:${c.id}"><span class="cs-chip__pill">${I('check', 'cs-i cs-chip__check')}${c.label}${c.count != null ? ` <span class="cs-chip__count">${c.count}</span>` : ''}</span></button>`).join('')}</div></div>`;
   }
-  function search(label, value) {
-    return `<div class="cs-search" role="search"><label class="cs-search__field">${I('search')}<span class="cs-sr">${label}</span><input type="search" placeholder="Suchen" enterkeyhint="search" autocomplete="off" spellcheck="false" data-search value="${esc(value)}" data-fk="search"></label><button class="cs-search__clear" type="button" aria-label="Suche leeren" data-action="clear"${value ? '' : ' hidden'}>${I('xCircle')}</button></div>`;
+  function search(label, value, active) {
+    return `<div class="cs-search${active ? ' is-active' : ''}" role="search"><div class="cs-search__box"><label class="cs-search__field">${I('search')}<span class="cs-sr">${label}</span><input type="search" placeholder="Suchen" enterkeyhint="search" autocomplete="off" spellcheck="false" data-search value="${esc(value)}" data-fk="search"></label><button class="cs-search__clear" type="button" aria-label="Suche leeren" data-action="clear"${value ? '' : ' hidden'}>${I('xCircle')}</button></div><button class="cs-search__cancel" type="button" data-action="search-cancel" data-fk="btn:search-cancel"${active ? '' : ' hidden'}>Abbrechen</button></div>`;
+  }
+  /* Keine Treffer: Lupe und Suchbegriff zeigen (Tippfehler sichtbar), sonst Filter-Hinweis */
+  function noHits(st, thing) {
+    const t = st.q.trim();
+    if (t) return `<div class="cs-empty" role="status">${I('search')}<p class="cs-empty__title">Keine Treffer für „${esc(t)}“</p><p>Prüfe die Schreibweise oder suche nach dem Absender.</p>${st.chip !== 'all' ? btn('In allen suchen', { kind: 'secondary', action: 'reset-chip', compact: true }) : ''}</div>`;
+    return empty('search', `${thing} passt zu diesem Filter.`, btn('Filter zurücksetzen', { kind: 'secondary', action: 'reset-filter', compact: true }));
   }
   function segment(opts, cur, label) {
     const i = Math.max(0, opts.findIndex(o => o.id === cur));
     return `<div class="cs-segment" role="group" aria-label="${label}" style="--n:${opts.length};--i:${i}"><span class="cs-segment__thumb" aria-hidden="true"></span>${opts.map(o => `<button type="button" aria-pressed="${o.id === cur}" data-action="seg" data-id="${o.id}" data-fk="seg:${o.id}">${o.label}</button>`).join('')}</div>`;
   }
-  const btn = (label, { kind = 'primary', action, id, icon: ic, block, compact, attrs = '' } = {}) =>
-    `<button class="cs-btn cs-btn--${kind}${block ? ' cs-btn--block' : ''}${compact ? ' cs-btn--compact' : ''}" type="button"${action ? ` data-action="${action}"` : ''}${id ? ` data-id="${id}"` : ''} data-fk="btn:${action || label}" ${attrs}>${ic ? I(ic) : ''}<span>${label}</span></button>`;
+  const btn = (label, { kind = 'primary', action, id, icon: ic, block, compact, attrs = '', fk } = {}) =>
+    `<button class="cs-btn cs-btn--${kind}${block ? ' cs-btn--block' : ''}${compact ? ' cs-btn--compact' : ''}" type="button"${action ? ` data-action="${action}"` : ''}${id ? ` data-id="${id}"` : ''} data-fk="${fk || `btn:${action || label}`}" ${attrs}>${ic ? I(ic) : ''}<span>${label}</span></button>`;
+  /* Hauptaktion der Leiste: höchstens eine, rechts, als Akzent-Kapsel. Alles andere randlos und neutral. */
+  const capsule = (label, { action, id, icon: ic } = {}) =>
+    `<button class="cs-capsule" type="button" data-action="${action}"${id ? ` data-id="${esc(id)}"` : ''} data-fk="btn:capsule"><span class="cs-capsule__pill">${ic ? I(ic) : ''}<span>${label}</span></span></button>`;
   function kv(rows) {
     return `<dl class="cs-group cs-kv">${rows.filter(Boolean).map(r => {
       const val = r.push || r.action
@@ -96,8 +106,8 @@
   /* =================== Zustand =================== */
   const TABS = {
     finance: [{ id: 'home', label: 'Übersicht', icon: 'house' }, { id: 'list', label: 'Buchungen', icon: 'arrows', badge: () => bookings().filter(b => b.isNew && !S.checked.has(b.id)).length }, { id: 'goals', label: 'Ziele', icon: 'target' }],
-    paper: [{ id: 'home', label: 'Eingang', icon: 'inbox', badge: () => D.docs.filter(d => d.isNew).length }, { id: 'list', label: 'Dokumente', icon: 'file' }, { id: 'due', label: 'Fristen', icon: 'calendar' }],
-    omni: [{ id: 'home', label: 'Heute', icon: 'sun' }, { id: 'tasks', label: 'Aufgaben', icon: 'listChecks' }, { id: 'mail', label: 'Mail', icon: 'mail', badge: () => D.omni.mails.filter(m => m.unread && !S.read.has(m.id)).length }],
+    paper: [{ id: 'home', label: 'Eingang', icon: 'inbox', badge: () => docs().filter(d => d.isNew).length }, { id: 'list', label: 'Dokumente', icon: 'file' }, { id: 'due', label: 'Fristen', icon: 'calendar' }],
+    omni: [{ id: 'home', label: 'Heute', icon: 'sun' }, { id: 'tasks', label: 'Aufgaben', icon: 'listChecks' }, { id: 'mail', label: 'Mail', icon: 'mail', badge: () => mails().filter(m => m.unread && !S.read.has(m.id)).length }],
     cook: [{ id: 'home', label: 'Woche', icon: 'calendar' }, { id: 'list', label: 'Rezepte', icon: 'chefHat' }, { id: 'shop', label: 'Einkauf', icon: 'cart', badge: () => D.cook.shopping.filter(s => !S.shop.has(s.id)).length }],
     read: [{ id: 'home', label: 'Neu', icon: 'newspaper', badge: () => D.read.articles.filter(a => a.unread && !S.read.has(a.id)).length }, { id: 'list', label: 'Artikel', icon: 'book' }, { id: 'sources', label: 'Quellen', icon: 'rss' }],
   };
@@ -107,6 +117,8 @@
     theme: 'a', app: 'finance', view: 'app', device: 'phone', tab: 'home',
     stacks: {}, focusKeys: {}, scroll: new Map(), filter: {},
     hidden: new Set(), checked: new Set(), cats: {}, paid: new Set(), done: new Set(['t9']), shop: new Set(['s4', 's7']), read: new Set(),
+    gone: new Set(), folders: {}, planned: new Set(), dismissed: new Set(), applied: new Set(), sent: new Set(), extraTasks: [],
+    recent: { paper: ['Nordlicht', 'Steuerbescheid', 'Nebenkosten 2025'] }, textPlus: false, contrast: false,
     navDepth: 0, busy: false, lastHash: '', sheetOpen: false, notesOpen: false,
   };
   const themeObj = () => THEMES.find(t => t.key === S.theme);
@@ -116,10 +128,10 @@
   const isWide = () => appEl.clientWidth >= 900;
   const variant = () => getComputedStyle(appEl).getPropertyValue('--cs-theme-topbar-variant').trim() || 'default';
   const ms = name => { const v = getComputedStyle(appEl).getPropertyValue(name).trim(); return v.endsWith('ms') ? parseFloat(v) : parseFloat(v) * 1000 || 0; };
-  const filt = key => (S.filter[`${S.app}/${key}`] ||= { q: '', chip: 'all', seg: null });
+  const filt = key => (S.filter[`${S.app}/${key}`] ||= { q: '', chip: 'all', seg: null, searching: false });
 
   /* =================== Hash =================== */
-  const ROUTE_RE = /^(booking|account|doc|receipt|cat|goal|mail|recipe|article|source|kind):[\w%.-]+$|^profil$/;
+  const ROUTE_RE = /^(booking|account|doc|receipt|cat|goal|mail|recipe|article|source|kind|suggest|folder):[\w%.-]+$|^profil$/;
   function parseHash(h) {
     const p = decodeURIComponent(h.replace(/^#/, '')).split('/').filter(Boolean);
     const theme = THEMES.some(t => t.key === p[0]) ? p[0] : 'a';
@@ -153,12 +165,17 @@
       recipe: () => app === 'cook' && D.cook.recipes.some(x => x.id === id),
       article: () => app === 'read' && D.read.articles.some(x => x.id === id),
       source: () => app === 'read' && !!D.read.sources[id],
+      suggest: () => id === app && ['finance', 'paper', 'omni'].includes(app),
+      folder: () => app === 'paper' && D.docs.some(d => d.id === id),
     }[k];
     return !!has && has();
   }
 
   /* =================== Daten-Helfer =================== */
   const bookings = () => D.finance.bookings.filter(b => !S.hidden.has(b.id));
+  const docs = () => D.docs.filter(d => !S.gone.has(d.id));
+  const mails = () => D.omni.mails.filter(m => !S.gone.has(m.id));
+  const tasks = () => D.omni.tasks.concat(S.extraTasks);
   const catOf = b => D.finance.cats[S.cats[b.id] || b.cat];
   const acc = id => D.finance.accounts.find(a => a.id === id);
   const docById = id => D.docs.find(d => d.id === id);
@@ -167,7 +184,7 @@
 
   function bookingRow(b, key = `booking:${b.id}`) {
     const c = catOf(b);
-    return row({ key, push: `booking:${b.id}`, lead: ichip(c.icon, c.data), title: esc(b.who), dot: b.isNew && !S.checked.has(b.id),
+    return row({ key, push: `booking:${b.id}`, menu: `booking:${b.id}`, lead: ichip(c.icon, c.data), title: esc(b.who), dot: b.isNew && !S.checked.has(b.id),
       sub: `<span>${c.name}</span>`, value: n2(b.amount, true), tone: b.amount > 0 ? 'cs-tone-positive' : '', cls: 'cs-row--double' });
   }
   function dueInfo(d) {
@@ -182,14 +199,14 @@
   }
   function docRow(d, { showDue = true } = {}) {
     const due = showDue ? dueInfo(d) : null;
-    return row({ key: `doc:${d.id}`, push: `doc:${d.id}`, lead: thumb(d), title: esc(d.title), wrap: true, dot: d.isNew,
+    return row({ key: `doc:${d.id}`, push: `doc:${d.id}`, menu: `doc:${d.id}`, lead: thumb(d), title: esc(d.title), wrap: true, dot: d.isNew,
       sub: `${I(kindIcon(d.kind))}<span>${esc(markName(d.from).replace(/^Hausverwaltung |^Stadtwerke /, ''))} · ${short(d.date)}</span>${sr(`, ${d.pages} ${d.pages === 1 ? 'Seite' : 'Seiten'}`)}`,
       value: d.amount != null ? n2(d.amount, true) : '', tone: d.amount > 0 ? 'cs-tone-positive' : '',
       meta: due ? `${due.icon === 'alert' ? I('alert', 'cs-i cs-i--inline') : ''}${due.short}` : '', metaTone: due ? due.tone : '', cls: 'cs-row--thumb' });
   }
   function mailRow(m) {
     const unread = m.unread && !S.read.has(m.id);
-    return row({ key: `mail:${m.id}`, push: `mail:${m.id}`, lead: m.mark ? mark(m.mark) : initials(m.initials), title: esc(m.from), dot: unread, unread,
+    return row({ key: `mail:${m.id}`, push: `mail:${m.id}`, menu: `mail:${m.id}`, lead: m.mark ? mark(m.mark) : initials(m.initials), title: esc(m.from), dot: unread, unread,
       sub: `${m.attachment ? I('clip') + sr('Mit Anhang, ') : ''}<span>${esc(m.subject)}</span>`, meta: m.time, cls: 'cs-row--double' });
   }
   function taskRow(t) {
@@ -205,6 +222,80 @@
   }
   function recipeCard(r) {
     return `<li><a class="cs-card" href="${hrefFor(`recipe:${r.id}`)}" data-push="recipe:${r.id}" data-fk="recipe:${r.id}"><span class="cs-cover cs-cover--43">${Art.food(r.art, r.id)}</span><span class="cs-card__title">${esc(r.title)}</span><span class="cs-card__meta">${I('timer')}${r.min}${NB}Min. · ${r.kcal}${NB}kcal</span></a></li>`;
+  }
+
+  /* =================== Vorschläge (Agent) =================== */
+  /* Ein Vorschlag ist eine normale Listenzeile: Vorher → Nachher, eine Zeile Begründung, Quelle antippbar.
+     Übernehmen ist rückgängig machbar (Toast mit Widerrufen). Geld und Versand nur nach Bestätigungs-Sheet.
+     Unsicherheit nur als Label „Bitte prüfen“, nie als Prozentwert. */
+  const FOLDERS = ['Versicherungen › Auto', 'Versicherungen › Hausrat', 'Lohn 2026', 'Wohnung', 'Steuern 2025', 'Verträge'];
+  const folderOf = d => S.folders[d.id] || (d.kind === 'Versicherung' ? 'Versicherungen' : d.kind === 'Steuer' ? 'Steuern 2025' : d.kind === 'Lohn' ? 'Eingang' : d.isNew ? 'Eingang' : 'Wohnung');
+  const SUGGEST = {
+    finance: {
+      sub: 'Kategorien für neue Buchungen', intro: 'Erkannt aus deinen Buchungen. Nichts ändert sich, bevor du übernimmst.',
+      list: () => D.finance.bookings.filter(b => b.cat === 'offen' && !S.cats[b.id] && !S.hidden.has(b.id) && !S.dismissed.has(`fin${b.id}`)).map(b => {
+        const g = D.finance.cats[b.guess];
+        return { id: `fin${b.id}`, ref: b.id, lead: ichip('tag', 0), title: esc(b.who), value: n2(b.amount, true), from: 'Ohne Kategorie',
+          to: `<i class="cs-kv__swatch" style="--c:var(--cs-color-data-${g.data})" aria-hidden="true"></i>${g.name}`, why: b.why, unsure: b.unsure,
+          src: { push: `booking:${b.id}`, icon: 'receipt', label: `Buchung vom ${short(b.day)} · ${esc(b.purpose)}` },
+          apply: () => { S.cats[b.id] = b.guess; }, undo: () => { delete S.cats[b.id]; }, done: `Kategorie: ${g.name}`,
+          edit: () => go(`cat:${b.id}`, `btn:sg-edit:fin${b.id}`) };
+      }),
+    },
+    paper: {
+      sub: 'Ablage und Zahlung', intro: 'Erkannt aus deinen Dokumenten. Nichts ändert sich, bevor du übernimmst.',
+      list: () => D.paperSuggest.filter(x => !S.applied.has(x.id) && !S.dismissed.has(x.id) && !S.gone.has(x.doc)).map(x => {
+        const d = docById(x.doc);
+        const pay = x.kind === 'pay';
+        return { id: x.id, lead: thumb(d), title: esc(d.title), value: pay ? n2(d.amount, true) : '', from: pay ? 'Offen' : esc(folderOf(d)),
+          to: pay ? `${I('euro', 'cs-i cs-i--inline')}Zahlung vormerken` : `${I('folder', 'cs-i cs-i--inline')}${esc(x.to)}`, why: x.why, unsure: x.unsure,
+          src: { push: `doc:${d.id}`, icon: 'file', label: `${esc(markName(d.from))} · ${d.pages}${NB}${d.pages === 1 ? 'Seite' : 'Seiten'}` },
+          consequential: pay,
+          apply: () => { S.applied.add(x.id); if (pay) S.planned.add(d.id); else S.folders[d.id] = x.to; },
+          undo: () => { S.applied.delete(x.id); if (pay) S.planned.delete(d.id); else delete S.folders[d.id]; },
+          done: pay ? 'Zahlung vorgemerkt' : `Abgelegt in ${x.to}`,
+          sheet: pay ? () => ({ title: 'Zahlung vormerken?', ok: 'Vormerken', busy: 'Wird vorgemerkt …', icon: 'check',
+            rows: [{ k: 'Empfänger', v: esc(markName(d.from)) }, { k: 'Fällig', v: short(d.due) }, { k: 'Konto', v: 'Girokonto', lead: mark('linden', 'cs-mark--xs') }],
+            fields: [{ id: 'amount', label: 'Betrag in €', value: n2(-d.amount), inputmode: 'decimal' }],
+            note: 'Die Zahlung geht erst raus, wenn du sie in der Bank freigibst.' }) : null,
+          edit: pay ? null : () => go(`folder:${d.id}`, `btn:sg-edit:${x.id}`) };
+      }),
+    },
+    omni: {
+      sub: 'Aus deinen Mails', intro: 'Erkannt aus deinen Mails. Nichts wird angelegt oder gesendet, bevor du übernimmst.',
+      list: () => D.omni.suggest.filter(x => !S.applied.has(x.id) && !S.dismissed.has(x.id) && !S.gone.has(x.mail)).map(x => {
+        const m = D.omni.mails.find(y => y.id === x.mail);
+        const ic = { task: 'listChecks', event: 'calendarPlus', reply: 'send' }[x.kind];
+        return { id: x.id, lead: m.mark ? mark(m.mark) : initials(m.initials), title: esc(x.title), from: esc(x.from), to: `${I(ic, 'cs-i cs-i--inline')}${esc(x.to)}`, why: x.why, unsure: x.unsure,
+          src: { push: `mail:${m.id}`, icon: 'mail', label: `Mail von ${esc(m.from)} · ${m.time}` },
+          consequential: x.kind === 'reply',
+          apply: () => { S.applied.add(x.id); if (x.kind === 'task') S.extraTasks.push({ id: `x${x.id}`, title: x.title, when: 'Diese Woche', due: x.due, list: x.list, data: 6 }); if (x.kind === 'reply') { S.sent.add(m.id); S.read.add(m.id); } },
+          undo: () => { S.applied.delete(x.id); S.extraTasks = S.extraTasks.filter(t => t.id !== `x${x.id}`); if (x.kind === 'reply') { S.sent.delete(m.id); S.read.delete(m.id); } },
+          done: { task: 'Aufgabe angelegt', event: 'Termin eingetragen', reply: 'Mail gesendet' }[x.kind],
+          sheet: () => x.kind === 'reply'
+            ? { title: 'Mail senden?', ok: 'Senden', busy: 'Wird gesendet …', icon: 'send', rows: [{ k: 'An', v: esc(m.from) }, { k: 'Betreff', v: `Re: ${esc(m.subject)}` }],
+                fields: [{ id: 'text', label: 'Text', value: x.text, area: true }], note: 'Gesendet wird erst, wenn du auf Senden tippst.' }
+            : x.kind === 'task'
+              ? { title: 'Aufgabe anlegen', ok: 'Fertig', busy: 'Wird gespeichert …', icon: 'check', rows: [{ k: 'Liste', v: esc(x.list) }, { k: 'Fällig', v: 'Mi., 9. Dez.' }], fields: [{ id: 'title', label: 'Titel', value: x.title }] }
+              : { title: 'Termin eintragen', ok: 'Fertig', busy: 'Wird gespeichert …', icon: 'check', rows: [{ k: 'Kalender', v: 'Familie' }], fields: [{ id: 'title', label: 'Titel', value: x.title }, { id: 'when', label: 'Wann', value: 'Di., 8. Dez., 19:30' }] } };
+      }),
+    },
+  };
+  const suggestList = app => (SUGGEST[app] ? SUGGEST[app].list() : []);
+  function suggestEntry(app) {
+    const n = suggestList(app).length;
+    if (!n) return '';
+    return `<div class="cs-suggest-entry">${group([row({ key: `suggest:${app}`, push: `suggest:${app}`, lead: I('sparkles', 'cs-i cs-row__icon'), title: `${n} ${n === 1 ? 'Vorschlag' : 'Vorschläge'}`, sub: `<span>${SUGGEST[app].sub}</span>`, cls: 'cs-row--double', liCls: 'cs-li--icon' })])}</div>`;
+  }
+  function suggestCard(o) {
+    const okLabel = o.consequential ? 'Prüfen' : 'Übernehmen';
+    return `<li data-id="sg:${o.id}"><div class="cs-suggest">
+      <div class="cs-suggest__head"><span class="cs-suggest__lead">${o.lead}</span><span class="cs-suggest__title">${o.title}</span>${o.value ? `<span class="cs-suggest__value">${o.value}</span>` : ''}</div>
+      <p class="cs-suggest__change"><span class="cs-suggest__from">${o.from}</span>${I('arrowRight', 'cs-i cs-suggest__arrow')}<span class="cs-sr"> wird zu </span><span class="cs-suggest__to">${o.to}</span></p>
+      <p class="cs-suggest__why">${o.unsure ? `<span class="cs-suggest__check">${I('alert', 'cs-i')}Bitte prüfen.</span> ` : ''}${o.why}</p>
+      <a class="cs-suggest__src" href="${hrefFor(o.src.push)}" data-push="${o.src.push}" data-fk="src:${o.id}">${I(o.src.icon)}<span>${o.src.label}</span>${chev()}</a>
+      <div class="cs-suggest__actions">${btn(okLabel, { kind: 'primary', action: 'sg-ok', id: o.id, compact: true, fk: `btn:sg-ok:${o.id}` })}${o.edit || o.sheet ? btn('Ändern', { kind: 'secondary', action: 'sg-edit', id: o.id, compact: true, fk: `btn:sg-edit:${o.id}` }) : ''}${btn('Verwerfen', { kind: 'quiet', action: 'sg-no', id: o.id, compact: true, fk: `btn:sg-no:${o.id}` })}</div>
+    </div></li>`;
   }
 
   /* =================== Seiten-Modelle =================== */
@@ -226,7 +317,7 @@
         const total = sum(F.accounts, a => a.balance);
         const dec = bookings().filter(b => b.day >= '2026-12-01' && b.amount < 0);
         const spent = -sum(dec, b => b.amount);
-        const due = D.docs.filter(d => d.due && d.amount < 0 && !S.paid.has(d.id));
+        const due = docs().filter(d => d.due && d.amount < 0 && !S.paid.has(d.id));
         const byCat = {};
         dec.forEach(b => { const k = S.cats[b.id] || b.cat; byCat[k] = (byCat[k] || 0) - b.amount; });
         const parts = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
@@ -243,6 +334,7 @@
             { label: 'Ausgaben Dez.', value: `${n0(spent)}${EUR}`, delta: `<span aria-hidden="true">▼${NB}12${NB}% ggü. Nov.</span>${sr('12 Prozent weniger als im November')}`, deltaTone: 'cs-tone-positive' },
             { label: 'Fällig', value: `${due.length}`, delta: `${n2(sum(due, d => -d.amount))}${NB}€`, deltaTone: 'cs-muted' },
           ])}
+          ${suggestEntry('finance')}
           <div class="cs-start-grid"><div>
             ${section('Konten', sideText(`${F.accounts.length} Konten`))}${group(accRows)}
             ${section('Fällig', sideText(n2(sum(due, d => d.amount))))}${group(due.map(d => docRow(d)))}
@@ -266,10 +358,10 @@
         cs.forEach(c => { const keep = st.chip; st.chip = c.id; const q0 = st.q; st.q = ''; c.count = bookings().filter(match).length; st.chip = keep; st.q = q0; });
         return {
           title: 'Buchungen', count: bookings().length,
-          sticky: search('Buchungen durchsuchen', st.q) + chips(cs, st.chip),
+          sticky: search('Buchungen durchsuchen', st.q, st.searching) + chips(cs, st.chip),
           results: () => {
             const list = bookings().filter(match);
-            if (!list.length) return empty('search', 'Keine Buchung passt zu diesem Filter.', btn('Filter zurücksetzen', { kind: 'secondary', action: 'reset-filter', compact: true }));
+            if (!list.length) return noHits(st, 'Keine Buchung');
             const daysMap = new Map();
             list.forEach(b => { if (!daysMap.has(b.day)) daysMap.set(b.day, []); daysMap.get(b.day).push(b); });
             return `<div class="cs-listmeta" role="status">${list.length} ${list.length === 1 ? 'Buchung' : 'Buchungen'}</div>` + [...daysMap].map(([d, bs]) =>
@@ -296,18 +388,20 @@
     },
     paper: {
       home() {
-        const neu = D.docs.filter(d => d.isNew);
-        const due = D.docs.filter(d => dueInfo(d)).sort((a, b) => a.due.localeCompare(b.due));
+        const neu = docs().filter(d => d.isNew);
+        const due = docs().filter(d => dueInfo(d)).sort((a, b) => a.due.localeCompare(b.due));
         const kinds = Object.keys(D.docKinds);
         return {
           title: 'Eingang', count: neu.length,
+          actions: capsule('Scannen', { action: 'toast', id: 'Kamera zum Scannen: im Entwurf nicht ausgebaut', icon: 'scan' }),
           html: `${stats([{ label: 'Neu', value: `${neu.length}` }, { label: 'Fällig', value: `${due.length}`, delta: `${n2(-sum(due, d => d.amount || 0))}${NB}€`, deltaTone: 'cs-muted' }, { label: 'Überfällig', value: `${due.filter(d => days(d.due) < 0).length}` }])}
+            ${suggestEntry('paper')}
             <div class="cs-start-grid"><div>
             ${section('Neu eingegangen', sideText(`${neu.length} Dokumente`))}
-            <ul class="cs-previews" role="list">${neu.concat(D.docs.filter(d => !d.isNew).slice(0, 2)).map(d => `<li><a class="cs-preview" href="${hrefFor(`doc:${d.id}`)}" data-push="doc:${d.id}" data-fk="preview:${d.id}">${thumb(d, 'cs-thumb--md')}<span class="cs-preview__title">${shy(esc(d.title))}</span><span class="cs-preview__meta">${d.isNew ? dot() : ''}${short(d.date)} · ${d.pages}${NB}S.</span></a></li>`).join('')}</ul>
+            <ul class="cs-previews" role="list">${neu.concat(docs().filter(d => !d.isNew).slice(0, 2)).map(d => `<li><a class="cs-preview" href="${hrefFor(`doc:${d.id}`)}" data-push="doc:${d.id}" data-fk="preview:${d.id}">${thumb(d, 'cs-thumb--md')}<span class="cs-preview__title">${shy(esc(d.title))}</span><span class="cs-preview__meta">${d.isNew ? dot() : ''}${short(d.date)} · ${d.pages}${NB}S.</span></a></li>`).join('')}</ul>
             ${section('Fällig', sideLink('Alle', 'due', 'Fristen'))}${group(due.map(d => docRow(d)))}
             </div><div>
-            ${section('Nach Art')}${group(kinds.map((k, i) => row({ key: `kind:${k}`, push: `kind:${k}`, lead: ichip(D.docKinds[k], [1, 3, 6, 7, 5][i]), title: k, value: `${D.docs.filter(d => d.kind === k).length}`, tone: 'cs-muted' })))}
+            ${section('Nach Art')}${group(kinds.map((k, i) => row({ key: `kind:${k}`, push: `kind:${k}`, lead: ichip(D.docKinds[k], [1, 3, 6, 7, 5][i]), title: k, value: `${docs().filter(d => d.kind === k).length}`, tone: 'cs-muted' })))}
             </div></div>`,
         };
       },
@@ -315,19 +409,26 @@
         const st = filt('list');
         const cs = [{ id: 'all', label: 'Alle' }, { id: 'new', label: 'Neu' }, ...Object.keys(D.docKinds).map(k => ({ id: k, label: k }))];
         const match = (d, c = st.chip, t = st.q) => (c === 'all' || (c === 'new' ? d.isNew : d.kind === c)) && (!t.trim() || `${d.title} ${markName(d.from)} ${d.kind}`.toLowerCase().includes(t.trim().toLowerCase()));
-        cs.forEach(c => { c.count = D.docs.filter(d => match(d, c.id, '')).length; });
+        cs.forEach(c => { c.count = docs().filter(d => match(d, c.id, '')).length; });
         return {
-          title: 'Dokumente', count: D.docs.length,
-          sticky: search('Dokumente durchsuchen', st.q) + chips(cs, st.chip),
+          title: 'Dokumente', count: docs().length,
+          sticky: search('Dokumente durchsuchen', st.q, st.searching) + chips(cs, st.chip),
           results: () => {
-            const list = D.docs.filter(d => match(d)).sort((a, b) => b.date.localeCompare(a.date));
-            if (!list.length) return empty('search', 'Kein Dokument passt zu diesem Filter.', btn('Filter zurücksetzen', { kind: 'secondary', action: 'reset-filter', compact: true }));
+            /* Suchansicht: leeres Feld im Suchmodus zeigt „Zuletzt gesucht“ statt der Liste */
+            if (st.searching && !st.q.trim()) {
+              const rec = S.recent.paper;
+              if (!rec.length) return `<div class="cs-empty">${I('search')}<p>Suche nach Titel, Absender oder Art, zum Beispiel „Versicherung“.</p></div>`;
+              return section('Zuletzt gesucht', `<button class="cs-section__link" type="button" data-action="recent-clear" data-fk="btn:recent-clear">Alle löschen</button>`)
+                + group(rec.map(t => row({ key: `recent:${t}`, action: 'recent-pick', id: t, lead: I('clock', 'cs-i cs-row__icon'), title: esc(t), trail: I('arrowUpRight', 'cs-i cs-row__chev'), liCls: 'cs-li--icon' })));
+            }
+            const list = docs().filter(d => match(d)).sort((a, b) => b.date.localeCompare(a.date));
+            if (!list.length) return noHits(st, 'Kein Dokument');
             return `<div class="cs-listmeta" role="status">${list.length} ${list.length === 1 ? 'Dokument' : 'Dokumente'}</div>${group(list.map(d => docRow(d)))}`;
           },
         };
       },
       due() {
-        const open = D.docs.filter(d => dueInfo(d));
+        const open = docs().filter(d => dueInfo(d));
         const over = open.filter(d => days(d.due) < 0), week = open.filter(d => days(d.due) >= 0 && days(d.due) <= 7), later = open.filter(d => days(d.due) > 7);
         const block = (t, l) => l.length ? section(t, sideText(n2(sum(l, d => d.amount || 0)))) + group(l.map(d => docRow(d))) : '';
         return { title: 'Fristen', count: open.length, html: (block('Überfällig', over) + block('Diese Woche', week) + block('Später', later)) || empty('checkCircle', 'Keine offenen Fristen.') };
@@ -335,43 +436,44 @@
     },
     omni: {
       home() {
-        const today = D.omni.tasks.filter(t => t.when === 'Heute');
-        const unread = D.omni.mails.filter(m => m.unread && !S.read.has(m.id));
+        const today = tasks().filter(t => t.when === 'Heute');
+        const unread = mails().filter(m => m.unread && !S.read.has(m.id));
         return {
           title: 'Heute', wide: true,
           html: `${stats([{ label: 'Heute offen', value: `${today.filter(t => !S.done.has(t.id)).length}` }, { label: 'Ungelesen', value: `${unread.length}` }, { label: 'Überfällig', value: `${today.filter(t => t.tone === 'negative' && !S.done.has(t.id)).length}` }])}
+            ${suggestEntry('omni')}
             <div class="cs-start-grid"><div>
             ${section('Aufgaben', sideLink('Alle', 'tasks', 'Aufgaben'))}${group(today.map(taskRow))}
             </div><div>
-            ${section('Posteingang', sideLink('Alle', 'mail', 'Mails'))}${group(D.omni.mails.slice(0, 4).map(mailRow))}
+            ${section('Posteingang', sideLink('Alle', 'mail', 'Mails'))}${group(mails().slice(0, 4).map(mailRow))}
             </div></div>`,
         };
       },
       tasks() {
         const st = filt('tasks');
-        const lists = [...new Set(D.omni.tasks.map(t => t.list))];
-        const cs = [{ id: 'all', label: 'Alle', count: D.omni.tasks.length }, ...lists.map(l => ({ id: l, label: l, count: D.omni.tasks.filter(t => t.list === l).length }))];
+        const lists = [...new Set(tasks().map(t => t.list))];
+        const cs = [{ id: 'all', label: 'Alle', count: tasks().length }, ...lists.map(l => ({ id: l, label: l, count: tasks().filter(t => t.list === l).length }))];
         return {
-          title: 'Aufgaben', count: D.omni.tasks.filter(t => !S.done.has(t.id)).length,
+          title: 'Aufgaben', count: tasks().filter(t => !S.done.has(t.id)).length,
           sticky: chips(cs, st.chip),
           results: () => {
-            const l = D.omni.tasks.filter(t => st.chip === 'all' || t.list === st.chip);
+            const l = tasks().filter(t => st.chip === 'all' || t.list === st.chip);
             return ['Heute', 'Diese Woche', 'Später'].map(w => { const g = l.filter(t => t.when === w); return g.length ? section(w, sideText(`${g.filter(t => !S.done.has(t.id)).length} offen`)) + group(g.map(taskRow)) : ''; }).join('');
           },
-          actions: `<button class="cs-icon-button" type="button" data-action="toast" data-id="Neue Aufgabe: im Entwurf nicht ausgebaut" aria-label="Neue Aufgabe" data-fk="btn:newtask">${I('plus')}</button>`,
+          actions: capsule('Neu', { action: 'toast', id: 'Neue Aufgabe: im Entwurf nicht ausgebaut', icon: 'plus' }),
         };
       },
       mail() {
         const st = filt('mail');
-        const M = D.omni.mails;
+        const M = mails();
         const cs = [{ id: 'all', label: 'Alle', count: M.length }, { id: 'unread', label: 'Ungelesen', count: M.filter(m => m.unread && !S.read.has(m.id)).length }, { id: 'familie', label: 'Familie', count: M.filter(m => m.tags.includes('familie')).length }, { id: 'att', label: 'Mit Anhang', count: M.filter(m => m.attachment).length }];
         const match = m => (st.chip === 'all' || (st.chip === 'unread' ? m.unread && !S.read.has(m.id) : st.chip === 'att' ? m.attachment : m.tags.includes(st.chip))) && (!st.q.trim() || `${m.from} ${m.subject} ${m.snippet}`.toLowerCase().includes(st.q.trim().toLowerCase()));
         return {
           title: 'Mail', count: cs[1].count,
-          sticky: search('Mail durchsuchen', st.q) + chips(cs, st.chip),
+          sticky: search('Mail durchsuchen', st.q, st.searching) + chips(cs, st.chip),
           results: () => {
             const l = M.filter(match);
-            if (!l.length) return empty('search', 'Keine Mail passt zu diesem Filter.', btn('Filter zurücksetzen', { kind: 'secondary', action: 'reset-filter', compact: true }));
+            if (!l.length) return noHits(st, 'Keine Mail');
             const g = new Map(); l.forEach(m => { const k = days(m.day) >= -1 ? dayLabel(m.day) : 'Früher'; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
             return `<div class="cs-listmeta" role="status">${l.length} ${l.length === 1 ? 'Mail' : 'Mails'}</div>` + [...g].map(([k, ms_]) => `<h2 class="cs-dayhead"><span>${k}</span></h2>${group(ms_.map(mailRow))}`).join('');
           },
@@ -399,8 +501,8 @@
         const match = r => (st.chip === 'all' || r.tags.includes(st.chip)) && (!st.q.trim() || r.title.toLowerCase().includes(st.q.trim().toLowerCase()));
         return {
           title: 'Rezepte', count: R.length, wide: true,
-          sticky: search('Rezepte durchsuchen', st.q) + chips(cs, st.chip),
-          results: () => { const l = R.filter(match); return l.length ? `<div class="cs-listmeta" role="status">${l.length} Rezepte</div><ul class="cs-cards" role="list">${l.map(recipeCard).join('')}</ul>` : empty('search', 'Kein Rezept passt zu diesem Filter.', btn('Filter zurücksetzen', { kind: 'secondary', action: 'reset-filter', compact: true })); },
+          sticky: search('Rezepte durchsuchen', st.q, st.searching) + chips(cs, st.chip),
+          results: () => { const l = R.filter(match); return l.length ? `<div class="cs-listmeta" role="status">${l.length} Rezepte</div><ul class="cs-cards" role="list">${l.map(recipeCard).join('')}</ul>` : noHits(st, 'Kein Rezept'); },
         };
       },
       shop() {
@@ -434,8 +536,8 @@
         const match = a => (st.chip === 'all' || (st.chip === 'unread' ? a.unread && !S.read.has(a.id) : a.tags.includes(st.chip))) && (!st.q.trim() || a.title.toLowerCase().includes(st.q.trim().toLowerCase()));
         return {
           title: 'Artikel', count: A.length,
-          sticky: search('Artikel durchsuchen', st.q) + chips(cs, st.chip),
-          results: () => { const l = A.filter(match); return l.length ? `<div class="cs-listmeta" role="status">${l.length} Artikel</div>${group(l.map(articleRow), 'cs-group--media')}` : empty('search', 'Kein Artikel passt zu diesem Filter.', btn('Filter zurücksetzen', { kind: 'secondary', action: 'reset-filter', compact: true })); },
+          sticky: search('Artikel durchsuchen', st.q, st.searching) + chips(cs, st.chip),
+          results: () => { const l = A.filter(match); return l.length ? `<div class="cs-listmeta" role="status">${l.length} Artikel</div>${group(l.map(articleRow), 'cs-group--media')}` : noHits(st, 'Kein Artikel'); },
         };
       },
       sources() {
@@ -464,7 +566,7 @@
       const checked = S.checked.has(b.id);
       const st = checked ? status('Geprüft', 'positive', 'checkCircle') : b.isNew ? status('Neu', 'accent') : status('Ungeprüft', 'muted');
       return {
-        title: b.who, h1: 'hero',
+        title: b.who, bar: 'Buchung', h1: 'hero',
         html: `<div class="cs-hero">${ichip(c.icon, c.data, 'cs-ichip--lg')}<h1 class="cs-hero__title" tabindex="-1">${esc(b.who)}</h1><p class="cs-hero__amount ${b.amount > 0 ? 'cs-tone-positive' : ''}">${n2(b.amount, true)}${EUR}</p><p class="cs-hero__sub">${dayLabel(b.day)} · ${acc(b.acc).name}</p>${st}</div>
           ${kv([
             { k: 'Kategorie', push: `cat:${b.id}`, lead: `<i class="cs-kv__swatch" style="--c:var(--cs-color-data-${c.data})" aria-hidden="true"></i>`, v: c.name },
@@ -488,7 +590,7 @@
       const b = D.finance.bookings.find(x => String(x.id) === id);
       const d = { from: 'brandt', amount: b.amount, pages: 1 };
       return {
-        title: 'Kassenbon', h1: 'hero',
+        title: 'Kassenbon', bar: 'Kassenbon', h1: 'hero',
         html: `<div class="cs-hero cs-hero--doc">${thumb(d, 'cs-thumb--lg')}<h1 class="cs-hero__title" tabindex="-1">Kassenbon ${esc(b.who)}</h1><p class="cs-hero__sub">${dayLabel(b.day)} · 1 Seite</p></div>
           ${kv([{ k: 'Betrag', v: `${n2(b.amount, true)}${NB}€`, num: true }, { k: 'Erkannt', v: 'Datum, Betrag, Händler' }, { k: 'Ablage', push: null, action: 'toast', id: 'Paper öffnet den Beleg', v: 'In Paper öffnen' }])}`,
       };
@@ -498,7 +600,7 @@
       const list = bookings().filter(b => b.acc === id);
       const g = new Map(); list.forEach(b => { if (!g.has(b.day)) g.set(b.day, []); g.get(b.day).push(b); });
       return {
-        title: a.name, h1: 'hero',
+        title: a.name, bar: a.name, h1: 'hero',
         html: `<div class="cs-hero">${mark(a.mark, 'cs-mark--lg')}<h1 class="cs-hero__title" tabindex="-1">${a.name}</h1><p class="cs-hero__amount">${n2(a.balance)}${EUR}</p><p class="cs-hero__sub">${esc(a.bank)}${a.sub ? ' · ' + esc(a.sub).replace(' %', NB + '%') : ''}</p></div>`
           + (list.length ? [...g].map(([d, bs]) => `<h2 class="cs-dayhead"><span>${dayLabel(d)}</span><span class="cs-dayhead__sum">${n2(sum(bs, b => b.amount), true)}</span></h2>${group(bs.map(b => bookingRow(b, `booking:${b.id}:acc`)))}`).join('') : empty('inbox', 'Noch keine Buchungen auf diesem Konto.')),
       };
@@ -509,7 +611,7 @@
       const months = Math.ceil((g.want - g.have) / g.rate);
       const end = new Date(Date.UTC(2026, 11 + months, 1));
       return {
-        title: g.name, h1: 'hero',
+        title: g.name, bar: 'Ziel', h1: 'hero',
         html: `<div class="cs-hero">${ichip(g.icon, g.data, 'cs-ichip--lg')}<h1 class="cs-hero__title" tabindex="-1">${g.name}</h1><p class="cs-hero__amount">${n0(g.have)}${EUR}</p><p class="cs-hero__sub">von ${n0(g.want)}${NB}€ · ${p}${NB}%</p>
             <span class="cs-progressbar cs-progressbar--hero" role="progressbar" aria-label="Fortschritt ${g.name}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="--c:var(--cs-color-data-${g.data})"><span style="width:${p}%"></span></span></div>
           ${kv([{ k: 'Monatlich', v: `${n2(g.rate)}${NB}€`, num: true }, { k: 'Noch offen', v: `${n2(g.want - g.have)}${NB}€`, num: true }, { k: 'Erreicht', v: `${MONL[end.getUTCMonth()]} ${end.getUTCFullYear()}` }, { k: 'Konto', v: 'Tagesgeld', lead: mark('kranich', 'cs-mark--xs') }])}`,
@@ -520,10 +622,10 @@
       const d = docById(id);
       const due = dueInfo(d);
       const paid = S.paid.has(d.id);
-      const st = paid ? status('Bezahlt', 'positive', 'checkCircle') : due ? status(due.text.replace(/^./, c => c.toUpperCase()), due.st === 'muted' ? 'muted' : due.st, due.icon) : d.isNew ? status('Neu', 'accent') : '';
+      const st = paid ? status('Bezahlt', 'positive', 'checkCircle') : S.planned.has(d.id) ? status('Zahlung vorgemerkt', 'accent', 'clock') : due ? status(due.text.replace(/^./, c => c.toUpperCase()), due.st === 'muted' ? 'muted' : due.st, due.icon) : d.isNew ? status('Neu', 'accent') : '';
       const canPay = d.amount < 0 && d.due;
       return {
-        title: d.title, h1: 'hero',
+        title: d.title, bar: 'Dokument', h1: 'hero',
         html: `<div class="cs-hero cs-hero--doc">${thumb(d, 'cs-thumb--lg')}<h1 class="cs-hero__title" tabindex="-1">${esc(d.title)}</h1><p class="cs-hero__sub">${esc(markName(d.from))} · ${d.pages}${NB}${d.pages === 1 ? 'Seite' : 'Seiten'}</p>${st}</div>
           ${kv([
             { k: 'Absender', v: esc(markName(d.from)), lead: mark(d.from, 'cs-mark--xs') },
@@ -531,27 +633,28 @@
             { k: 'Eingang', v: short(d.date) },
             d.amount != null ? { k: 'Betrag', v: `${n2(d.amount, true)}${NB}€`, num: true } : null,
             d.due ? { k: 'Fällig', v: short(d.due) } : null,
-            { k: 'Ordner', action: 'toast', id: 'Ordner wählen: im Entwurf nicht ausgebaut', v: d.kind === 'Versicherung' ? 'Versicherungen' : d.kind === 'Steuer' ? 'Steuern 2025' : 'Wohnung' },
+            { k: 'Ordner', push: `folder:${d.id}`, v: esc(folderOf(d)) },
           ])}
-          <div class="cs-after">${btn('Löschen', { kind: 'danger-quiet', action: 'toast', id: 'Löschen: im Entwurf nicht ausgebaut' })}</div>`,
+          <div class="cs-after">${btn('Löschen', { kind: 'danger-quiet', action: 'doc-delete', id: d.id, icon: 'trash' })}</div>`,
         footer: canPay ? (paid ? btn('Zahlung zurücknehmen', { kind: 'secondary', action: 'paid', id: d.id, block: true }) : btn('Als bezahlt markieren', { kind: 'primary', action: 'paid', id: d.id, block: true, icon: 'check' }))
           : btn('Teilen', { kind: 'primary', action: 'toast', id: 'Teilen: im Entwurf nicht ausgebaut', block: true, icon: 'share' }),
       };
     },
     kind(id) {
-      const l = D.docs.filter(d => d.kind === id);
+      const l = docs().filter(d => d.kind === id);
       return { title: id, count: l.length, h1: 'bar', html: `<div class="cs-listmeta">${l.length} Dokumente</div>${group(l.map(d => docRow(d)))}` };
     },
     mail(id) {
       const m = D.omni.mails.find(x => x.id === id);
       const docFor = { m2: 'p1', m5: 'p2' }[m.id];
       return {
-        title: m.subject, h1: 'hero',
+        title: m.subject, bar: 'Mail', h1: 'hero',
         html: `<div class="cs-msghead"><h1 class="cs-hero__title" tabindex="-1">${esc(m.subject)}</h1>
             <div class="cs-msghead__from">${m.mark ? mark(m.mark) : initials(m.initials)}<span class="cs-msghead__who"><b>${esc(m.from)}</b><span>an ${D.person.name.split(' ')[0]} · ${m.time}</span></span></div></div>
-          ${prose([esc(m.snippet.replace(' …', '.')), 'Wir freuen uns über eine kurze Rückmeldung bis Mittwoch. Bei Fragen erreichen Sie uns wie gewohnt per Mail oder telefonisch zu den Bürozeiten.', 'Freundliche Grüsse'])}
+          ${prose([esc(m.snippet.replace(' …', '.')), 'Wir freuen uns über eine kurze Rückmeldung bis Mittwoch. Bei Fragen erreichen Sie uns wie gewohnt per Mail oder telefonisch zu den Bürozeiten.', 'Freundliche Grüße'])}
           ${m.attachment ? section('Anhang') + group([docFor ? row({ key: `att:${docFor}`, push: `doc:${docFor}`, lead: thumb(docById(docFor)), title: `${esc(docById(docFor).title)}.pdf`, wrap: true, sub: `<span>PDF · ${docById(docFor).pages} Seiten</span>`, cls: 'cs-row--thumb' }) : row({ key: 'att:fotos', action: 'toast', id: '12 Fotos: im Entwurf nicht ausgebaut', lead: ichip('file', 6), title: '12 Fotos', sub: '<span>JPG · 18 MB</span>', cls: 'cs-row--double', trail: chev() })]) : ''}
-          <div class="cs-after">${btn('Als Aufgabe übernehmen', { kind: 'quiet', action: 'toast', id: 'Aufgabe angelegt', icon: 'listChecks', compact: true })}</div>`,
+          ${S.sent.has(m.id) ? `<p class="cs-sentnote">${I('send', 'cs-i')}Antwort gesendet</p>` : ''}
+          <div class="cs-after">${btn('Als Aufgabe übernehmen', { kind: 'quiet', action: 'mail-task', id: m.id, icon: 'listChecks', compact: true })}</div>`,
         footer: btn('Antworten', { kind: 'primary', action: 'toast', id: 'Antwort: im Entwurf nicht ausgebaut', block: true, icon: 'reply' }),
       };
     },
@@ -559,7 +662,7 @@
       const r = D.cook.recipes.find(x => x.id === id);
       const ing = D.cook.ingredients[r.id] || D.cook.ingredients.default;
       return {
-        title: r.title, h1: 'hero',
+        title: r.title, bar: 'Rezept', h1: 'hero',
         html: `<div class="cs-hero cs-hero--media"><span class="cs-cover cs-cover--43">${Art.food(r.art, r.id)}</span><h1 class="cs-hero__title" tabindex="-1">${esc(r.title)}</h1><p class="cs-hero__sub">${I('timer')}<span>${r.min}${NB}Min. · ${r.kcal}${NB}kcal · ${r.portions} Portionen</span></p></div>
           ${section('Zutaten', sideText(`${ing.length}`))}${group(ing.map((x, i) => { const [qty, ...rest] = x.match(/^([\d\s]+(?:g|EL|Zehen|Bund)?)\s(.*)$/)?.slice(1) || ['', x]; return row({ key: `ing:${i}`, title: esc(rest.join(' ') || x), value: esc(qty.trim()), tone: 'cs-muted', liCls: 'cs-li--flush' }); }))}
           ${section('Zubereitung')}<ol class="cs-steps">${['Ofen auf 200 Grad vorheizen. Gemüse waschen und vorbereiten.', 'Alles mit Öl, Salz und Pfeffer mischen und 15 Minuten garen.', 'Mit den übrigen Zutaten vermengen, abschmecken und sofort servieren.'].map(s => `<li>${s}</li>`).join('')}</ol>`,
@@ -570,7 +673,7 @@
       const a = D.read.articles.find(x => x.id === id);
       const read = S.read.has(a.id) || !a.unread;
       return {
-        title: a.title, h1: 'hero',
+        title: a.title, bar: 'Artikel', h1: 'hero',
         html: `<div class="cs-hero cs-hero--media"><span class="cs-cover cs-cover--169">${Art.article(a.scene, a.id)}</span><h1 class="cs-hero__title" tabindex="-1">${esc(a.title)}</h1><p class="cs-hero__sub">${mark(a.src, 'cs-mark--xs')}<span>${esc(D.read.sources[a.src].name)} · ${dayLabel(a.day)} · ${a.min}${NB}Min.</span></p></div>
           ${prose(['Seit dem Frühjahr wird geplant, gemessen und verhandelt. Was zunächst nach einer kleinen Änderung aussah, betrifft am Ende mehr Menschen als gedacht.', 'Die Beteiligten sind sich in einem Punkt einig: Es braucht Zeit, und es braucht eine Lösung, die auch in zehn Jahren noch trägt. Über den Weg dahin wird weiter gestritten.', 'Bis zum Sommer soll ein Entwurf vorliegen. Dann haben alle Interessierten vier Wochen Zeit, Einwände und Vorschläge einzureichen.'])}
           <div class="cs-after">${btn('Quelle öffnen', { kind: 'quiet', action: 'toast', id: 'Quelle: im Entwurf nicht ausgebaut', icon: 'arrowUpRight', compact: true })}</div>`,
@@ -579,7 +682,27 @@
     },
     source(id) {
       const l = D.read.articles.filter(a => a.src === id);
-      return { title: D.read.sources[id].name, h1: 'bar', html: `<div class="cs-listmeta">${l.length} Artikel</div>${group(l.map(articleRow), 'cs-group--media')}` };
+      return { title: D.read.sources[id].name, bar: 'Quelle', h1: 'bar', html: `<div class="cs-listmeta">${l.length} Artikel</div>${group(l.map(articleRow), 'cs-group--media')}` };
+    },
+    suggest(app) {
+      const cfg = SUGGEST[app];
+      const items = suggestList(app);
+      const easy = items.filter(o => !o.consequential);
+      const head = items.length ? section(`${items.length} ${items.length === 1 ? 'Vorschlag' : 'Vorschläge'}`, easy.length > 1 ? `<button class="cs-section__link" type="button" data-action="sg-all" data-fk="btn:sg-all">Alle ${easy.length} übernehmen</button>` : '') : '';
+      return {
+        title: 'Vorschläge', h1: 'bar',
+        html: items.length
+          ? `<p class="cs-intro">${I('sparkles', 'cs-i')}<span>${cfg.intro}</span></p>${head}<ul class="cs-group cs-group--suggest" role="list">${items.map(suggestCard).join('')}</ul>${easy.length < items.length ? `<p class="cs-footnote">Zahlungen und Mails bestätigst du einzeln.</p>` : ''}`
+          : `<div class="cs-empty" role="status">${I('checkCircle')}<p class="cs-empty__title">Alles erledigt</p><p>Neue Vorschläge erscheinen hier, sobald etwas Neues eintrifft.</p></div>`,
+      };
+    },
+    folder(id) {
+      const d = docById(id);
+      const cur = folderOf(d);
+      return {
+        title: 'Ordner', h1: 'bar',
+        html: section(`Für ${esc(d.title)}`) + group(FOLDERS.map(f => row({ key: `pickf:${f}`, action: 'pick-folder', id: `${d.id}|${f}`, attrs: `aria-pressed="${f === cur}"`, lead: ichip('folder', f.startsWith('Vers') ? 1 : f.startsWith('Lohn') ? 8 : f.startsWith('Steu') ? 7 : 6), title: esc(f), trail: f === cur ? I('check', 'cs-i cs-tone-accent cs-i--check') : '<span></span>' }))),
+      };
     },
     profil() {
       return {
@@ -600,16 +723,16 @@
     sec.className = ['cs-page', large ? 'cs-page--large' : '', model.sticky ? 'cs-page--has-sticky' : '', model.h1 === 'hero' ? 'cs-page--detail' : '', depth > 0 ? 'cs-page--pushed' : ''].join(' ').replace(/\s+/g, ' ').trim();
     sec.setAttribute('aria-labelledby', `${pid}-h`);
     const a = appObj();
-    const logo = `<span class="cs-logo" aria-hidden="true"><svg viewBox="0 0 24 24">${a.logo}</svg></span>`;
+    const logo = `<span class="cs-logo" aria-hidden="true"><svg viewBox="0 0 24 24">${a.glyph}</svg></span>`;
     const count = model.count != null ? ` <span class="cs-count">${model.count}${sr(' Einträge')}</span>` : '';
-    const titleText = `<span class="cs-topbar__text">${esc(model.title)}</span>`;
+    const titleText = `<span class="cs-topbar__text">${esc(depth > 0 ? model.bar || model.title : model.title)}</span>`;
     let bar;
     if (depth === 0 && !large) bar = `<h1 class="cs-topbar__title" id="${pid}-h" tabindex="-1">${logo}${titleText}${count}</h1>`;
     else if (depth > 0 && model.h1 === 'bar') bar = `<h1 class="cs-topbar__title cs-topbar__title--center" id="${pid}-h" tabindex="-1">${titleText}</h1>`;
     else bar = `<div class="cs-topbar__title cs-topbar__title--center cs-topbar__title--mirror" aria-hidden="true">${titleText}</div>`;
     const backLabel = prevTitle && prevTitle.length <= 14 ? prevTitle : 'Zurück';
     const back = depth > 0 ? `<button class="cs-back" type="button" data-action="back" aria-label="Zurück zu ${esc(prevTitle || 'vorher')}" data-fk="btn:back">${I('chevL')}<span>${esc(backLabel)}</span></button>` : '';
-    const actions = depth === 0 && !large ? model.actions || '' : depth > 0 ? '' : '';
+    const actions = depth === 0 && !large ? model.actions || '' : '';
     const largeRow = large ? `<div class="cs-largetitle">${logo}<h1 id="${pid}-h" tabindex="-1">${esc(model.title)}${count}</h1><div class="cs-topbar__actions">${model.actions || ''}</div></div>` : '';
     let html = model.html || '';
     if (model.h1 === 'hero') html = html.replace('class="cs-hero__title" tabindex="-1"', `class="cs-hero__title" id="${pid}-h" tabindex="-1"`);
@@ -682,7 +805,7 @@
     chain.forEach((e, i) => {
       const m = e.route ? routeModel(e.route) : rootModel(S.app, S.tab);
       const sec = pageEl(m, i, prev);
-      prev = m.title;
+      prev = m.bar || m.title;
       if (i < chain.length - 1) { sec.classList.add(i === chain.length - 2 ? 'is-covered' : 'is-buried'); sec.inert = true; }
       else sec.classList.add('is-top');
       vp.appendChild(sec);
@@ -699,7 +822,7 @@
     if (S.busy || !route) return;
     if (stack().at(-1)?.route === route) return;
     const st = stack();
-    const prevTitle = (topPage() && models.get(topPage())?.title) || '';
+    const prevTitle = (topPage() && (models.get(topPage())?.bar || models.get(topPage())?.title)) || '';
     st.push({ route, fk });
     S.navDepth++;
     history.pushState({ d: S.navDepth }, '', hashOf());
@@ -735,11 +858,13 @@
     S.lastHash = hashOf();
     animatePop(entry, gesture);
   }
-  function animatePop(entry, gesture, after) {
+  function animatePop(entry, gesture, after, instant) {
     const ps = pages();
     const top = ps.at(-1), below = ps.at(-2);
     if (!top || !below) { buildTab(); return; }
     S.busy = true;
+    /* System hat den Übergang schon gezeigt (Randgeste in Safari): eigene Animation überspringen */
+    if (instant) appEl.classList.add('cs-app--instant');
     below.classList.remove('is-covered', 'is-buried'); below.inert = false; below.classList.add('is-top');
     below.style.removeProperty('--cs-shade');
     const deeper = ps.at(-3);
@@ -752,7 +877,7 @@
     const target = (fk && below.querySelector(`[data-fk="${CSS.escape(fk)}"]`)) || below.querySelector('h1');
     if (target) target.focus({ preventScroll: true });
     setDocTitle(models.get(below)?.title || '');
-    setTimeout(() => { top.remove(); S.busy = false; if (after) after(below); }, (gesture ? ms('--cs-motion-duration-push') * .7 : ms('--cs-motion-duration-push')) + 30);
+    setTimeout(() => { top.remove(); S.busy = false; appEl.classList.remove('cs-app--instant'); if (after) after(below); }, instant ? 0 : (gesture ? ms('--cs-motion-duration-push') * .7 : ms('--cs-motion-duration-push')) + 30);
     updateTabbar();
   }
   /* Seite unter dem Stapel nach Zustandsänderung frisch rendern, Scroll und Fokus bleiben */
@@ -804,7 +929,7 @@
     updateTabbar();
   }
 
-  addEventListener('popstate', () => {
+  addEventListener('popstate', ev => {
     if (ignorePop) { ignorePop = false; S.lastHash = location.hash; return; }
     const n = parseHash(location.hash);
     S.lastHash = location.hash;
@@ -813,10 +938,10 @@
     if (same && n.routes.length === cur.length - 1 && n.routes.every((r, i) => r === cur[i])) {
       S.navDepth = Math.max(0, S.navDepth - 1);
       const e = stack().pop();
-      return animatePop(e);
+      return animatePop(e, false, null, ev.hasUAVisualTransition === true);
     }
     if (same && n.routes.length === cur.length + 1 && cur.every((r, i) => r === n.routes[i])) {
-      const prevTitle = models.get(topPage())?.title;
+      const prevTitle = models.get(topPage())?.bar || models.get(topPage())?.title;
       stack().push({ route: n.routes.at(-1) });
       S.navDepth++;
       return animatePush(n.routes.at(-1), prevTitle);
@@ -844,17 +969,17 @@
   }
   function sidenavHtml() {
     const a = appObj();
-    return `<nav class="cs-sidenav" aria-label="Hauptnavigation"><div class="cs-sidenav__brand"><span class="cs-logo" aria-hidden="true"><svg viewBox="0 0 24 24">${a.logo}</svg></span>${a.name}</div>
+    return `<nav class="cs-sidenav" aria-label="Hauptnavigation"><div class="cs-sidenav__brand"><span class="cs-logo" aria-hidden="true"><svg viewBox="0 0 24 24">${a.glyph}</svg></span>${a.name}</div>
       ${TABS[S.app].map(t => { const b = t.badge ? t.badge() : 0; return `<a class="cs-sidenav__item" href="${hrefFor(null, t.id)}" data-tab="${t.id}" data-fk="side:${t.id}"${t.id === S.tab ? ' aria-current="page"' : ''}>${I(t.icon)}<span>${t.label}</span>${b ? `<span class="cs-sidenav__count">${b}${sr(' neu')}</span>` : ''}</a>`; }).join('')}
       <div class="cs-sidenav__head" aria-hidden="true">Mehr</div>
       ${MORE[S.app].map(m => `<button class="cs-sidenav__item" type="button" data-action="toast" data-id="${m.label}: im Entwurf nicht ausgebaut" data-fk="side:${m.label}"><span class="cs-ichip cs-ichip--sm" style="${dataVars(m.data)}">${I(m.icon)}</span><span>${m.label}</span></button>`).join('')}
       <button class="cs-sidenav__me" type="button" data-push-btn="profil" data-fk="side:me"><span class="cs-avatar" data-initials="${D.person.initials}" aria-hidden="true"></span><span>${D.person.name}</span>${sr(', Profil')}</button></nav>`;
   }
   function sheetHtml() {
-    return `<div class="cs-sheet-layer" hidden><div class="cs-scrim" data-action="sheet-close"></div>
+    return `<div class="cs-sheet-layer" data-kind="more" hidden><div class="cs-scrim" data-action="sheet-close"></div>
       <div class="cs-sheet" id="cs-sheet" role="dialog" aria-modal="true" aria-labelledby="cs-sheet-title" tabindex="-1">
         <div class="cs-sheet__grab" aria-hidden="true"><span></span></div>
-        <div class="cs-sheet__head"><h2 id="cs-sheet-title">Mehr</h2><button class="cs-icon-button" type="button" data-action="sheet-close" aria-label="Schliessen" data-fk="btn:sheetclose">${I('x')}</button></div>
+        <div class="cs-sheet__head"><h2 id="cs-sheet-title">Mehr</h2><button class="cs-icon-button" type="button" data-action="sheet-close" aria-label="Schließen" data-fk="btn:sheetclose">${I('x')}</button></div>
         <div class="cs-sheet__body">
           <ul class="cs-tiles" role="list">${MORE[S.app].map(m => `<li><button class="cs-tile" type="button" data-action="tile" data-id="${m.label}" data-fk="tile:${m.label}"><span class="cs-ichip cs-ichip--tile" style="${dataVars(m.data)}">${I(m.icon)}</span><span class="cs-tile__label">${m.label}</span></button></li>`).join('')}</ul>
           ${group([
@@ -872,12 +997,16 @@
     appEl.setAttribute('data-cs-theme', t.id);
     appEl.setAttribute('data-cs-app', a.id);
     appEl.classList.toggle('cs-app--no-tabbar', S.view === 'kit');
+    appEl.classList.toggle('cs-app--contrast', S.contrast);
+    if (S.textPlus) document.documentElement.style.fontSize = '19px'; else if (document.documentElement.style.fontSize === '19px') document.documentElement.style.fontSize = '';
     frame.className = `mk-device mk-device--${S.device}`;
     appEl.innerHTML = `<div class="cs-shell">${S.view === 'kit' ? '' : sidenavHtml()}<div class="cs-main"><div class="cs-viewport" id="cs-main" tabindex="-1"></div>${S.view === 'kit' ? '' : tabbarHtml()}</div></div>
       <div class="cs-toast-layer"><div class="cs-toast" id="cs-toast">${I('checkCircle')}<span class="cs-toast__msg"></span><button class="cs-toast__action" type="button" hidden data-fk="btn:toast"></button></div></div>
       <div class="cs-sr" role="status" aria-live="polite" id="cs-live"></div>
-      ${S.view === 'kit' ? '' : sheetHtml()}`;
-    S.sheetOpen = false;
+      ${S.view === 'kit' ? '' : sheetHtml()}
+      ${S.view === 'kit' ? '' : `<div class="cs-sheet-layer" data-kind="confirm" hidden><div class="cs-scrim" data-action="sheet-close"></div><div class="cs-sheet cs-sheet--confirm" id="cs-confirm" role="dialog" aria-modal="true" aria-labelledby="cs-confirm-title" tabindex="-1"><div class="cs-sheet__grab" aria-hidden="true"><span></span></div><div class="cs-sheet__head"><h2 id="cs-confirm-title"></h2></div><div class="cs-sheet__body"></div></div></div>
+      <div class="cs-menu-layer" hidden><div class="cs-menu__scrim"></div><div class="cs-menu__preview" aria-hidden="true"></div><div class="cs-menu" role="menu"></div></div>`}`;
+    S.sheetOpen = false; S.menuOpen = false; SH.L = null;
     buildTab();
     S.lastHash = hashOf();
     if (location.hash !== S.lastHash) history.replaceState(history.state, '', S.lastHash);
@@ -902,7 +1031,7 @@
     b.hidden = !action; b.textContent = action || '';
     T.undo = onAction || null;
     appEl.querySelector('#cs-live').textContent = msg + (action ? `. ${action} mit Strg oder Cmd plus Z.` : '');
-    /* über einem Fuss-Knopf der obersten Seite anzeigen, nie darüber */
+    /* über einem Fuß-Knopf der obersten Seite anzeigen, nie darüber */
     const ft = topPage()?.querySelector('.cs-footer');
     appEl.style.setProperty('--cs-toast-lift', ft ? `${ft.offsetHeight}px` : '0px');
     el.classList.add('is-on');
@@ -923,31 +1052,33 @@
   appEl.addEventListener('focusout', e => { if (e.target.closest('.cs-toast') && !e.relatedTarget?.closest?.('.cs-toast') && appEl.querySelector('.cs-toast.is-on') && !T.started) startToastTimer(); });
   function runUndo() { const f = T.undo; hideToast(); if (f) f(); }
 
-  /* =================== Sheet =================== */
-  const SH = { y: 0, H: 0, med: 0, trigger: null };
-  const layer = () => appEl.querySelector('.cs-sheet-layer');
+  /* =================== Sheets: „Mehr“ (Rasten 50/92 %) und Bestätigen (Inhaltshöhe) =================== */
+  const SH = { y: 0, H: 0, med: 0, trigger: null, L: null, kind: 'more', onOk: null };
+  const layer = () => SH.L || appEl.querySelector('.cs-sheet-layer');
+  const sheetEl = () => layer().querySelector('.cs-sheet');
   function setSheetY(y, scrim = true) {
-    const sh = appEl.querySelector('.cs-sheet');
+    const sh = sheetEl();
     SH.y = y;
     sh.style.transform = `translateY(${y}px)`;
-    if (scrim) appEl.querySelector('.cs-scrim').style.opacity = String(Math.max(0, Math.min(1, (SH.H - y) / Math.max(1, SH.H - SH.med))));
+    const span = SH.kind === 'more' ? Math.max(1, SH.H - SH.med) : Math.max(1, SH.H);
+    if (scrim) layer().querySelector('.cs-scrim').style.opacity = String(Math.max(0, Math.min(1, (SH.H - y) / span)));
   }
-  function openSheet(trigger) {
-    if (S.sheetOpen) return;
-    const L = layer(); if (!L) return;
-    SH.trigger = trigger;
+  function openSheet(trigger, kind = 'more') {
+    if (S.sheetOpen || S.menuOpen) return;
+    const L = appEl.querySelector(`.cs-sheet-layer[data-kind="${kind}"]`); if (!L) return;
+    SH.L = L; SH.kind = kind; SH.trigger = trigger;
     L.hidden = false;
     const sh = L.querySelector('.cs-sheet');
     appEl.querySelector('.cs-shell').inert = true;
     document.getElementById('mk').inert = true;
     S.sheetOpen = true;
-    trigger?.setAttribute('aria-expanded', 'true');
+    if (kind === 'more') trigger?.setAttribute('aria-expanded', 'true');
     if (isWide()) {
       sh.style.transform = '';
       requestAnimationFrame(() => L.classList.add('is-open'));
-      appEl.querySelector('.cs-scrim').style.opacity = '1';
+      L.querySelector('.cs-scrim').style.opacity = '1';
     } else {
-      SH.H = sh.offsetHeight; SH.med = SH.H - L.clientHeight * 0.5;
+      SH.H = sh.offsetHeight; SH.med = kind === 'more' ? SH.H - L.clientHeight * 0.5 : 0;
       sh.classList.add('is-dragging'); L.classList.add('is-dragging');
       setSheetY(SH.H);
       sh.getBoundingClientRect();
@@ -956,30 +1087,36 @@
     }
     sh.focus({ preventScroll: true });
   }
-  function closeSheet() {
+  function closeSheet({ restore = true } = {}) {
     if (!S.sheetOpen) return;
     const L = layer();
     S.sheetOpen = false;
     L.classList.remove('is-open');
-    if (!isWide()) setSheetY(SH.H); else appEl.querySelector('.cs-scrim').style.opacity = '0';
+    if (!isWide()) setSheetY(SH.H); else L.querySelector('.cs-scrim').style.opacity = '0';
     appEl.querySelector('.cs-shell').inert = false;
     document.getElementById('mk').inert = false;
-    const t = appEl.querySelector('[data-action="more"]');
-    t?.setAttribute('aria-expanded', 'false');
-    (t || SH.trigger)?.focus({ preventScroll: true });
-    setTimeout(() => { if (!S.sheetOpen) L.hidden = true; }, ms('--cs-motion-duration-sheet'));
+    if (SH.kind === 'more') {
+      const t = appEl.querySelector('[data-action="more"]');
+      t?.setAttribute('aria-expanded', 'false');
+      if (restore) (t || SH.trigger)?.focus({ preventScroll: true });
+    } else if (restore) {
+      const t = SH.trigger && appEl.contains(SH.trigger) && !SH.trigger.closest('[inert]') ? SH.trigger : topPage()?.querySelector('h1');
+      t?.focus({ preventScroll: true });
+    }
+    SH.onOk = null;
+    setTimeout(() => { if (!S.sheetOpen || SH.L !== L) L.hidden = true; }, ms('--cs-motion-duration-sheet'));
   }
   function settleSheet(v) {
-    const det = [0, SH.med, SH.H];
     let target;
-    if (v > 0.5) target = SH.y < SH.med - 10 ? SH.med : SH.H;
+    if (SH.kind !== 'more') target = v > 0.5 || SH.y > SH.H * 0.4 ? SH.H : 0;
+    else if (v > 0.5) target = SH.y < SH.med - 10 ? SH.med : SH.H;
     else if (v < -0.5) target = 0;
-    else target = det.reduce((a, b) => Math.abs(b - SH.y) < Math.abs(a - SH.y) ? b : a);
+    else target = [0, SH.med, SH.H].reduce((a, b) => Math.abs(b - SH.y) < Math.abs(a - SH.y) ? b : a);
     if (target === SH.H) return closeSheet();
     setSheetY(target);
   }
-  function sheetDrag(startY, pointSrc) {
-    const sh = appEl.querySelector('.cs-sheet'), L = layer();
+  function sheetDrag(startY) {
+    const sh = sheetEl(), L = layer();
     const y0 = SH.y; const samples = [];
     sh.classList.add('is-dragging'); L.classList.add('is-dragging');
     return {
@@ -1013,7 +1150,7 @@
   appEl.addEventListener('touchstart', e => {
     if (!S.sheetOpen || isWide()) return;
     const body = e.target.closest('.cs-sheet__body');
-    if (!body) return;
+    if (!body || e.target.closest('input, textarea')) return;
     const sy = e.touches[0].clientY, sx = e.touches[0].clientX;
     let d = null, decided = false;
     const mv = ev => {
@@ -1029,9 +1166,126 @@
     body.addEventListener('touchmove', mv, { passive: false }); body.addEventListener('touchend', end); body.addEventListener('touchcancel', end);
   }, { passive: true });
 
-  /* =================== Rand-Wischen zurück =================== */
+  /* Bestätigen: folgenreiche Aktionen (Geld, Versand) und Ändern vor dem Übernehmen */
+  function confirmSheet(o, trigger, onOk, focusField) {
+    const L = appEl.querySelector('.cs-sheet-layer[data-kind="confirm"]'); if (!L) return;
+    L.querySelector('#cs-confirm-title').textContent = o.title;
+    L.querySelector('.cs-sheet__body').innerHTML = `${o.rows ? kv(o.rows) : ''}
+      ${(o.fields || []).map(f => `<div class="cs-field"><label for="cf-${f.id}">${f.label}</label>${f.area ? `<textarea id="cf-${f.id}" rows="4" data-cf="${f.id}">${esc(f.value)}</textarea>` : `<input id="cf-${f.id}" data-cf="${f.id}" value="${esc(f.value)}"${f.inputmode ? ` inputmode="${f.inputmode}"` : ''} autocomplete="off">`}</div>`).join('')}
+      ${o.note ? `<p class="cs-note">${I('info')}<span>${o.note}</span></p>` : ''}
+      <div class="cs-actions cs-confirm__actions">${btn(o.ok, { kind: 'primary', action: 'confirm-ok', block: true, icon: o.icon, attrs: `data-busy-label="${o.busy || 'Wird gespeichert …'}"` })}${btn('Abbrechen', { kind: 'secondary', action: 'sheet-close', block: true, fk: 'btn:confirm-cancel' })}</div>`;
+    openSheet(trigger, 'confirm');
+    SH.onOk = onOk;
+    if (focusField) setTimeout(() => L.querySelector(`[data-cf="${focusField}"]`)?.focus({ preventScroll: true }), 30);
+  }
+
+  /* =================== Kontextmenü (Gedrückt halten, Rechtsklick, Shift+F10) =================== */
+  /* Zweiter Weg zu jeder Zeilen-Aktion. Höchstens drei Gruppen, destruktiv unten und rot,
+     Vorschau der Zeile mit gleichem Eckradius. Nichts davon gibt es nur hier: alles steht auch im Detail. */
+  const MENUS = {
+    booking: id => {
+      const b = D.finance.bookings.find(x => String(x.id) === id); if (!b) return null;
+      const ck = S.checked.has(b.id);
+      return { label: b.who, groups: [
+        [{ label: ck ? 'Prüfung zurücknehmen' : 'Als geprüft markieren', icon: ck ? 'undo' : 'checkCircle', run: () => menuCheck(b) },
+          { label: 'Kategorie ändern', icon: 'tag', run: () => go(`cat:${b.id}`) }],
+        [{ label: 'Ausblenden', icon: 'eyeOff', danger: true, run: (key) => removeRow(key, () => S.hidden.add(b.id), () => S.hidden.delete(b.id), 'Buchung ausgeblendet') }],
+      ] };
+    },
+    doc: id => {
+      const d = docById(id); if (!d) return null;
+      const g1 = [{ label: 'In Ordner legen', icon: 'folder', run: () => go(`folder:${d.id}`) }];
+      if (d.amount < 0 && d.due && !S.paid.has(d.id)) g1.unshift({ label: 'Als bezahlt markieren', icon: 'checkCircle', run: () => { S.paid.add(d.id); refreshTop(); toast('Als bezahlt markiert', { action: 'Widerrufen', onAction: () => { S.paid.delete(d.id); refreshTop(); } }); } });
+      return { label: d.title, groups: [g1, [{ label: 'Löschen', icon: 'trash', danger: true, run: (key) => removeRow(key, () => S.gone.add(d.id), () => S.gone.delete(d.id), 'Dokument gelöscht') }]] };
+    },
+    mail: id => {
+      const m = D.omni.mails.find(x => x.id === id); if (!m) return null;
+      const unread = m.unread && !S.read.has(m.id);
+      return { label: m.subject, groups: [
+        [{ label: unread ? 'Als gelesen markieren' : 'Als ungelesen markieren', icon: unread ? 'mailOpen' : 'mail', run: () => { if (unread) S.read.add(m.id); else { S.read.delete(m.id); m.unread = true; } refreshTop(); updateTabbar(); } },
+          { label: 'Als Aufgabe übernehmen', icon: 'listChecks', run: () => mailToTask(m) }],
+        [{ label: 'Archivieren', icon: 'archive', run: (key) => removeRow(key, () => S.gone.add(m.id), () => S.gone.delete(m.id), 'Mail archiviert') },
+          { label: 'Löschen', icon: 'trash', danger: true, run: (key) => removeRow(key, () => S.gone.add(m.id), () => S.gone.delete(m.id), 'Mail gelöscht') }],
+      ] };
+    },
+  };
+  const MN = { row: null, timer: 0, fired: false, items: [] };
+  function openMenu(rowEl) {
+    if (S.menuOpen || S.sheetOpen || S.busy) return;
+    const [k, id] = rowEl.dataset.menu.split(':');
+    const def = MENUS[k] && MENUS[k](id); if (!def) return;
+    const L = appEl.querySelector('.cs-menu-layer'); if (!L) return;
+    MN.row = rowEl; MN.key = rowEl.getAttribute('data-fk');
+    const ar = appEl.getBoundingClientRect(), rr = rowEl.getBoundingClientRect();
+    const pv = L.querySelector('.cs-menu__preview'), menu = L.querySelector('.cs-menu');
+    const g = rowEl.closest('.cs-group');
+    pv.innerHTML = `<div class="${rowEl.className.replace(/\bis-pressed\b/, '')}">${rowEl.innerHTML}</div>`;
+    pv.style.cssText = `left:${rr.left - ar.left}px;top:${rr.top - ar.top}px;width:${rr.width}px;--cs-group-radius:${g ? getComputedStyle(g).borderTopLeftRadius : '12px'}`;
+    MN.items = [];
+    menu.setAttribute('aria-label', `Aktionen: ${def.label}`);
+    menu.innerHTML = def.groups.map(grp => `<div class="cs-menu__group" role="group">${grp.map(it => { MN.items.push(it); const i = MN.items.length - 1; return `<button class="cs-menu__item${it.danger ? ' cs-menu__item--danger' : ''}" type="button" role="menuitem" tabindex="-1" data-mi="${i}"><span>${it.label}</span>${I(it.icon)}</button>`; }).join('')}</div>`).join('');
+    L.hidden = false;
+    /* Lage: unter der Zeile, sonst darüber; die Vorschau rückt bei Bedarf nach oben */
+    const mh = menu.offsetHeight, mw = menu.offsetWidth, H = ar.height, gap = 8, top0 = rr.top - ar.top;
+    const minTop = parseFloat(getComputedStyle(appEl).getPropertyValue('--cs-safe-top')) + 8 || 8;
+    let pvTop = top0, mTop = top0 + rr.height + gap;
+    if (mTop + mh > H - 16) { if (top0 - gap - mh >= minTop) mTop = top0 - gap - mh; else { pvTop = Math.max(minTop, H - 16 - mh - gap - rr.height); mTop = pvTop + rr.height + gap; } }
+    pv.style.top = `${pvTop}px`;
+    menu.style.top = `${mTop}px`;
+    menu.style.left = `${Math.min(Math.max(12, rr.left - ar.left + 12), ar.width - mw - 12)}px`;
+    menu.style.transformOrigin = mTop > pvTop ? 'top left' : 'bottom left';
+    appEl.querySelector('.cs-shell').inert = true;
+    document.getElementById('mk').inert = true;
+    S.menuOpen = true;
+    requestAnimationFrame(() => L.classList.add('is-open'));
+    menu.querySelector('[role="menuitem"]').focus({ preventScroll: true });
+  }
+  function closeMenu({ restore = true } = {}) {
+    if (!S.menuOpen) return;
+    const L = appEl.querySelector('.cs-menu-layer');
+    S.menuOpen = false;
+    L.classList.remove('is-open');
+    appEl.querySelector('.cs-shell').inert = false;
+    document.getElementById('mk').inert = false;
+    if (restore && MN.row && appEl.contains(MN.row)) MN.row.focus({ preventScroll: true });
+    setTimeout(() => { if (!S.menuOpen) L.hidden = true; }, ms('--cs-motion-duration-spatial') + 60);
+  }
+  function runMenuItem(i) {
+    const it = MN.items[i]; if (!it) return;
+    const key = MN.key;
+    closeMenu({ restore: true });
+    setTimeout(() => it.run(key), 10);
+  }
+  /* Gedrückt halten (Touch und Maus) */
   appEl.addEventListener('pointerdown', e => {
-    if (S.busy || S.sheetOpen || S.view === 'kit' || !stack().length || isWide() || e.button > 0) return;
+    const r = e.target.closest('[data-menu]');
+    if (!r || r.closest('[inert]') || e.button > 0 || S.busy) return;
+    MN.fired = false;
+    const sx = e.clientX, sy = e.clientY;
+    clearTimeout(MN.timer);
+    MN.timer = setTimeout(() => { MN.fired = true; r.classList.remove('is-pressed'); openMenu(r); }, ms('--cs-motion-duration-longpress') || 450);
+    const cancel = () => { clearTimeout(MN.timer); removeEventListener('pointerup', cancel, true); removeEventListener('pointercancel', cancel, true); removeEventListener('pointermove', mv, true); };
+    const mv = ev => { if (Math.abs(ev.clientX - sx) > 8 || Math.abs(ev.clientY - sy) > 8) cancel(); };
+    addEventListener('pointerup', cancel, true); addEventListener('pointercancel', cancel, true); addEventListener('pointermove', mv, true);
+  });
+  /* Nach dem Gedrückt-Halten keinen Klick (Navigation) auslösen */
+  appEl.addEventListener('click', e => { if (MN.fired && e.target.closest('[data-menu]')) { MN.fired = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  appEl.addEventListener('contextmenu', e => {
+    const r = e.target.closest('[data-menu]');
+    if (r && !r.closest('[inert]')) { e.preventDefault(); clearTimeout(MN.timer); if (!S.menuOpen) openMenu(r); }
+    else if (e.target.closest('.cs-menu-layer')) e.preventDefault();
+  });
+  appEl.addEventListener('click', e => {
+    const mi = e.target.closest('.cs-menu__item');
+    if (mi) { e.stopPropagation(); return runMenuItem(Number(mi.dataset.mi)); }
+    if (e.target.closest('.cs-menu__scrim, .cs-menu__preview')) { e.stopPropagation(); closeMenu(); }
+  }, true);
+
+  /* =================== Rand-Wischen zurück =================== */
+  /* Nur im Mock-Rahmen. Als installierte Web-App gehört die Randgeste dem System (popstate mit hasUAVisualTransition). */
+  const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  appEl.addEventListener('pointerdown', e => {
+    if (STANDALONE || S.busy || S.sheetOpen || S.view === 'kit' || !stack().length || isWide() || e.button > 0) return;
     const vp = viewport(); if (!vp || !vp.contains(e.target)) return;
     const r = vp.getBoundingClientRect();
     if (e.clientX - r.left > 20) return;
@@ -1069,7 +1323,7 @@
   });
 
   /* =================== Druck-Feedback =================== */
-  const PRESS = '.cs-row:is(a,button), .cs-btn, .cs-tab, .cs-chip, .cs-tile, .cs-card, .cs-icon-button, .cs-back, .cs-kv__btn, .cs-preview, .cs-section__link';
+  const PRESS = '.cs-row:is(a,button), .cs-btn, .cs-tab, .cs-chip, .cs-tile, .cs-card, .cs-icon-button, .cs-back, .cs-kv__btn, .cs-preview, .cs-section__link, .cs-capsule, .cs-suggest__src, .cs-search__cancel';
   appEl.addEventListener('pointerdown', e => {
     const el = e.target.closest(PRESS);
     if (!el || el.closest('[inert]')) return;
@@ -1105,6 +1359,19 @@
     filt(key).q = inp.value;
     sec.querySelector('.cs-search__clear').hidden = !inp.value;
     rerenderResults(sec);
+  });
+  /* Suchmodus: Fokus ins Feld zeigt „Abbrechen“ (und in Paper „Zuletzt gesucht“) */
+  appEl.addEventListener('focusin', e => {
+    const inp = e.target.closest?.('[data-search]');
+    if (!inp || S.view === 'kit') return;
+    const sec = inp.closest('.cs-page');
+    if (!filt(S.tab).searching) setSearching(sec, true);
+  });
+  appEl.addEventListener('keydown', e => {
+    const inp = e.target.closest?.('[data-search]');
+    if (!inp || S.view === 'kit') return;
+    if (e.key === 'Enter') { e.preventDefault(); remember(inp.value); inp.blur(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setSearching(inp.closest('.cs-page'), false, { clear: true }); }
   });
   function rerenderResults(sec, { keepPinned } = {}) {
     const r = sec.querySelector('[data-results]'); if (!r) return;
@@ -1154,7 +1421,7 @@
       on ? S.done.add(id) : S.done.delete(id);
       b.setAttribute('aria-checked', String(on));
       b.querySelector('.cs-row__meta')?.classList.toggle('cs-tone-negative', false);
-      if (on) toast('Aufgabe erledigt', { action: 'Rückgängig', onAction: () => { S.done.delete(id); appEl.querySelectorAll(`[data-action="task"][data-id="${id}"]`).forEach(x => x.setAttribute('aria-checked', 'false')); } });
+      if (on) toast('Aufgabe erledigt', { action: 'Widerrufen', onAction: () => { S.done.delete(id); appEl.querySelectorAll(`[data-action="task"][data-id="${id}"]`).forEach(x => x.setAttribute('aria-checked', 'false')); } });
     },
     shop: (b, id) => {
       const on = !S.shop.has(id);
@@ -1196,26 +1463,53 @@
       back();
       toast(`Kategorie: ${D.finance.cats[k].name}`);
     },
-    hide: (b, id) => {
-      const n = Number(id);
-      const key = stack().at(-1)?.fk;
+    hide: (b, id) => { const n = Number(id); removeFromDetail(() => S.hidden.add(n), () => S.hidden.delete(n), 'Buchung ausgeblendet'); },
+    'doc-delete': (b, id) => removeFromDetail(() => S.gone.add(id), () => S.gone.delete(id), 'Dokument gelöscht'),
+    'mail-task': (b, id) => mailToTask(D.omni.mails.find(m => m.id === id)),
+    'pick-folder': (b, id) => {
+      const [did, f] = id.split('|');
+      const prev = S.folders[did];
+      S.folders[did] = f;
+      const sg = D.paperSuggest.find(x => x.doc === did && x.kind === 'file');
+      const had = sg && S.applied.has(sg.id);
+      if (sg) S.applied.add(sg.id);
       back();
-      /* Erst zurück, dann klappt die Zeile sichtbar zu; danach gilt sie als ausgeblendet */
-      setTimeout(() => {
-        const sec = topPage();
-        const li = key ? sec.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.closest('li') : null;
-        S.hidden.add(n);
-        if (li) { li.classList.add('is-collapsing'); setTimeout(() => { if (S.hidden.has(n)) li.hidden = true; }, ms('--cs-motion-duration-collapse') + 20); }
-        updateTabbar();
-      }, ms('--cs-motion-duration-push') + 40);
-      toast('Buchung ausgeblendet', {
-        action: 'Rückgängig', onAction: () => {
-          S.hidden.delete(n);
-          const li = topPage()?.querySelector(`[data-fk="${CSS.escape(key || '')}"]`)?.closest('li');
-          if (li) { li.hidden = false; li.getBoundingClientRect(); li.classList.remove('is-collapsing'); li.querySelector('[data-fk]')?.focus({ preventScroll: true }); }
-          updateTabbar();
-        },
-      });
+      toast(`Abgelegt in ${f}`, { action: 'Widerrufen', onAction: () => { if (prev) S.folders[did] = prev; else delete S.folders[did]; if (sg && !had) S.applied.delete(sg.id); refreshTop(); } });
+    },
+    'recent-pick': (b, id) => {
+      const sec = b.closest('.cs-page'); const st = filt(S.tab); const inp = sec.querySelector('[data-search]');
+      st.q = id; inp.value = id; sec.querySelector('.cs-search__clear').hidden = false;
+      remember(id); rerenderResults(sec);
+    },
+    'recent-clear': b => { S.recent[S.app] = []; const sec = b.closest('.cs-page'); rerenderResults(sec); sec.querySelector('[data-search]')?.focus({ preventScroll: true }); live('Zuletzt gesucht gelöscht'); },
+    'search-cancel': b => { const sec = b.closest('.cs-page'); setSearching(sec, false, { clear: true }); },
+    'reset-chip': b => { const st = filt(S.tab); st.chip = 'all'; const sec = b.closest('.cs-page'); rerenderResults(sec); sec.querySelector('[data-fk="chip:all"]')?.focus({ preventScroll: true }); },
+    'sg-ok': (b, id) => {
+      const o = suggestList(S.app).find(x => x.id === id); if (!o) return;
+      if (o.consequential) return confirmSheet(o.sheet(), b, () => applySuggestion(o));
+      applySuggestion(o, b);
+    },
+    'sg-edit': (b, id) => {
+      const o = suggestList(S.app).find(x => x.id === id); if (!o) return;
+      if (o.edit) return o.edit();
+      const sh = o.sheet(); confirmSheet(sh, b, () => applySuggestion(o), sh.fields?.[0]?.id);
+    },
+    'sg-no': (b, id) => {
+      const o = suggestList(S.app).find(x => x.id === id); if (!o) return;
+      collapseSuggestion(id, () => S.dismissed.add(id));
+      toast('Vorschlag verworfen', { action: 'Widerrufen', onAction: () => { S.dismissed.delete(id); refreshTop(); topPage()?.querySelector(`[data-fk="btn:sg-ok:${CSS.escape(id)}"]`)?.focus({ preventScroll: true }); } });
+    },
+    'sg-all': () => {
+      const easy = suggestList(S.app).filter(o => !o.consequential);
+      easy.forEach(o => o.apply());
+      refreshTop(); updateTabbar();
+      appEl.querySelector('.cs-page.is-top h1')?.focus({ preventScroll: true });
+      toast(`${easy.length} Vorschläge übernommen`, { action: 'Widerrufen', onAction: () => { easy.forEach(o => o.undo()); refreshTop(); updateTabbar(); } });
+    },
+    'confirm-ok': b => {
+      const f = SH.onOk; if (!f) return;
+      setBusy(b, true);
+      setTimeout(() => { closeSheet({ restore: false }); f(); }, 700);
     },
     refresh: b => {
       const sec = b.closest('.cs-page');
@@ -1226,18 +1520,109 @@
     },
     ...KitActions(),
   };
+  /* Wartezustand: Spinner im Knopf und neues Label („Wird gespeichert …“), Breite bleibt */
   function setBusy(b, on) {
-    if (on) { b.setAttribute('aria-busy', 'true'); const i = b.querySelector('svg'); const sp = I('loader', 'cs-i cs-spin'); if (i) i.outerHTML = sp; else b.insertAdjacentHTML('afterbegin', sp); }
-    else { b.removeAttribute('aria-busy'); b.querySelector('.cs-spin')?.remove(); }
+    const lab = b.querySelector('span');
+    if (on) {
+      b.setAttribute('aria-busy', 'true');
+      b.style.minWidth = `${b.offsetWidth}px`;
+      const i = b.querySelector('svg'); const sp = I('loader', 'cs-i cs-spin'); if (i) { b._icon = i.outerHTML; i.outerHTML = sp; } else b.insertAdjacentHTML('afterbegin', sp);
+      if (lab) { b._label = lab.textContent; lab.textContent = b.dataset.busyLabel || `Wird gespeichert${NB}…`; }
+    } else {
+      b.removeAttribute('aria-busy'); b.style.minWidth = '';
+      const sp = b.querySelector('.cs-spin'); if (sp) { if (b._icon) sp.outerHTML = b._icon; else sp.remove(); }
+      if (lab && b._label) lab.textContent = b._label;
+    }
+  }
+  const live = msg => { const l = appEl.querySelector('#cs-live'); if (l) { l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); } };
+  function refreshTop() { const t = topPage(); if (t) refreshPage(t); }
+  /* Zeile sichtbar zuklappen; danach gilt der Zustand. Widerrufen klappt sie wieder auf. */
+  function collapseLi(li, after) {
+    if (!li) { after(); return; }
+    /* Fokus nicht auf einer verschwindenden Zeile lassen */
+    if (li.contains(document.activeElement)) {
+      let n = li.nextElementSibling; while (n && n.hidden) n = n.nextElementSibling;
+      let pr = li.previousElementSibling; while (pr && pr.hidden) pr = pr.previousElementSibling;
+      const t = (n || pr)?.querySelector('a[href], button') || topPage()?.querySelector('h1');
+      t?.focus({ preventScroll: true });
+    }
+    li.classList.add('is-collapsing');
+    setTimeout(() => { after(); li.hidden = true; }, ms('--cs-motion-duration-collapse') + 20);
+  }
+  function removeRow(key, apply, undo, msg) {
+    const li = key ? topPage()?.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.closest('li') : null;
+    collapseLi(li, () => { apply(); updateTabbar(); });
+    toast(msg, { action: 'Widerrufen', onAction: () => { undo(); refreshTop(); updateTabbar(); topPage()?.querySelector(`[data-fk="${CSS.escape(key || '')}"]`)?.focus({ preventScroll: true }); } });
+  }
+  /* Aus dem Detail heraus: erst zurück, dann klappt die Zeile in der Liste sichtbar zu */
+  function removeFromDetail(apply, undo, msg) {
+    const key = stack().at(-1)?.fk;
+    back();
+    setTimeout(() => {
+      const li = key ? topPage()?.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.closest('li') : null;
+      collapseLi(li, () => { apply(); updateTabbar(); });
+    }, ms('--cs-motion-duration-push') + 40);
+    toast(msg, { action: 'Widerrufen', onAction: () => { undo(); refreshTop(); updateTabbar(); topPage()?.querySelector(`[data-fk="${CSS.escape(key || '')}"]`)?.focus({ preventScroll: true }); } });
+  }
+  function menuCheck(b) {
+    const was = S.checked.has(b.id);
+    was ? S.checked.delete(b.id) : S.checked.add(b.id);
+    refreshTop(); updateTabbar();
+    toast(was ? 'Prüfung zurückgenommen' : 'Als geprüft markiert', { action: 'Widerrufen', onAction: () => { was ? S.checked.add(b.id) : S.checked.delete(b.id); refreshTop(); updateTabbar(); } });
+  }
+  function mailToTask(m) {
+    const id = `xm${m.id}`;
+    if (S.extraTasks.some(t => t.id === id)) return toast('Aufgabe gibt es schon', { icon: 'info' });
+    S.extraTasks.push({ id, title: m.subject, when: 'Diese Woche', due: 'Fr.', list: m.tags.includes('familie') ? 'Familie' : 'Haushalt', data: 6 });
+    toast('Aufgabe angelegt', { action: 'Widerrufen', onAction: () => { S.extraTasks = S.extraTasks.filter(t => t.id !== id); } });
+  }
+  function collapseSuggestion(id, after) {
+    const li = topPage()?.querySelector(`li[data-id="sg:${CSS.escape(id)}"]`);
+    const next = li && (li.nextElementSibling || li.previousElementSibling);
+    collapseLi(li, () => {
+      after(); refreshTop(); updateTabbar();
+      const nid = next?.getAttribute('data-id');
+      const t = (nid && topPage()?.querySelector(`li[data-id="${CSS.escape(nid)}"] .cs-btn--primary`)) || topPage()?.querySelector('h1');
+      t?.focus({ preventScroll: true });
+    });
+  }
+  function applySuggestion(o) {
+    collapseSuggestion(o.id, () => o.apply());
+    toast(o.done, { action: 'Widerrufen', onAction: () => { o.undo(); refreshTop(); updateTabbar(); topPage()?.querySelector(`[data-fk="btn:sg-ok:${CSS.escape(o.id)}"]`)?.focus({ preventScroll: true }); } });
+  }
+  function remember(t) {
+    t = t.trim(); if (!t || !S.recent[S.app]) return;
+    S.recent[S.app] = [t, ...S.recent[S.app].filter(x => x.toLowerCase() !== t.toLowerCase())].slice(0, 5);
+  }
+  function setSearching(sec, on, { clear } = {}) {
+    const st = filt(S.tab);
+    const inp = sec.querySelector('[data-search]');
+    st.searching = on;
+    if (clear) { st.q = ''; if (inp) inp.value = ''; const c = sec.querySelector('.cs-search__clear'); if (c) c.hidden = true; }
+    sec.querySelector('.cs-search')?.classList.toggle('is-active', on);
+    const cb = sec.querySelector('.cs-search__cancel'); if (cb) cb.hidden = !on;
+    rerenderResults(sec);
+    if (!on) inp?.blur();
   }
 
   /* =================== Tastatur =================== */
   document.addEventListener('keydown', e => {
+    if (S.menuOpen) {
+      const items = [...appEl.querySelectorAll('.cs-menu__item')];
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); return closeMenu(); }
+      if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); items.at(-1).focus(); }
+      return;
+    }
+    if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && document.activeElement?.matches?.('[data-menu]')) { e.preventDefault(); return openMenu(document.activeElement); }
     if (S.sheetOpen) {
       if (e.key === 'Escape') { e.preventDefault(); return closeSheet(); }
       if (e.key === 'Tab') {
-        const sh = appEl.querySelector('.cs-sheet');
-        const f = [...sh.querySelectorAll('button, a[href], input, [tabindex="0"]')].filter(x => !x.hidden && x.offsetParent !== null);
+        const sh = sheetEl();
+        const f = [...sh.querySelectorAll('button, a[href], input, textarea, [tabindex="0"]')].filter(x => !x.hidden && x.offsetParent !== null);
         if (!f.length) return;
         const first = f[0], last = f.at(-1);
         if (e.shiftKey && (document.activeElement === first || document.activeElement === sh)) { e.preventDefault(); last.focus(); }
@@ -1247,7 +1632,7 @@
       return;
     }
     if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && T.undo && !e.target.closest?.('input, textarea')) { e.preventDefault(); runUndo(); }
-    if (e.key === 'Escape' && stack().length && appEl.contains(document.activeElement) && !e.target.closest('input')) { e.preventDefault(); back(); }
+    if (e.key === 'Escape' && stack().length && appEl.contains(document.activeElement) && !e.target.closest('input, textarea')) { e.preventDefault(); back(); }
   });
   appEl.addEventListener('click', e => { if (e.target.closest('#cs-toast .cs-toast__action')) { e.stopPropagation(); runUndo(); } }, true);
 
@@ -1273,10 +1658,22 @@
         <p class="cs-note">${I('info')}<span>Erzeugt mit <code>node color.js build</code> aus ${a.seed}. Text mindestens 5.0:1, Grafik 3:1.</span></p></div>`),
       kitSec('all', 'Alle fünf Akzente', `<div class="cs-pane"><ul class="cs-accentrow" role="list">${accentAll.map(({ x, r }) => `<li><span class="cs-accentrow__solid" style="background:${r.bgAccent};color:${r.textOnAccent}">${x.name}</span><span class="cs-accentrow__text" style="color:${r.textAccent}">${r.checks.text.toFixed(1)}:1</span></li>`).join('')}</ul></div>`),
       kitSec('data', 'Datenfarben', `<div class="cs-pane"><ul class="cs-legend cs-legend--kit" role="list">${dataNames.map((n, i) => { const v = tok(`--cs-color-data-${i + 1}`); return `<li style="--c:${v}"><i aria-hidden="true"></i><span class="cs-legend__name">${i + 1} ${n}</span><span class="cs-legend__value">${ratio(v, surface)}</span></li>`; }).join('')}</ul></div>`),
-      kitSec('type', 'Schrift', `<div class="cs-pane cs-typeramp">${[['large-title', 'Grosser Titel', 'cs-ty-lt'], ['title-2', 'Seitentitel', 'cs-ty-t2'], ['title-3', 'Hero-Titel', 'cs-ty-t3'], ['headline', 'Zeilentitel', 'cs-ty-hl'], ['body', 'Fliesstext für Beschreibungen', 'cs-ty-body'], ['subhead', 'Untertitel, Sektionskopf', 'cs-ty-sub'], ['tab', 'Tab-Label (Ausnahme 12)', 'cs-ty-tab']].map(([t, s, c]) => `<div class="cs-tokline"><span class="${c}">${s}</span><code>${t}</code></div>`).join('')}<div class="cs-tokline"><span class="cs-ty-body cs-num">Kontostand 31’806.05 · −84.20</span><code>tnum</code></div></div>`),
+      kitSec('type', 'Schrift', `<div class="cs-pane cs-typeramp">${[['large-title', 'Großer Titel', 'cs-ty-lt'], ['title-2', 'Seitentitel', 'cs-ty-t2'], ['title-3', 'Hero-Titel', 'cs-ty-t3'], ['headline', 'Zeilentitel', 'cs-ty-hl'], ['body', 'Fließtext für Beschreibungen', 'cs-ty-body'], ['subhead', 'Untertitel, Sektionskopf', 'cs-ty-sub'], ['tab', 'Tab-Label (Ausnahme 12)', 'cs-ty-tab']].map(([t, s, c]) => `<div class="cs-tokline"><span class="${c}">${s}</span><code>${t}</code></div>`).join('')}<div class="cs-tokline"><span class="cs-ty-body cs-num">Kontostand 31’806.05 · −84.20</span><code>tnum</code></div><div class="cs-tokline"><span class="cs-ty-body cs-ty-label">Zeile <span class="cs-ty-em">betont</span></span><code>500 → 600</code></div><div class="cs-tokline"><span class="cs-ty-body cs-ty-regular">Fließtext <span class="cs-ty-em-body">betont</span></span><code>400 → 500</code></div></div>
+        <p class="cs-note">${I('info')}<span>Betont heißt dieselbe Größe, eine Gewichtsstufe mehr: ungelesene Zeilen, aktiver Tab, gewählter Chip. Alle Größen in rem, Höhen nur als min-height.</span></p>`),
+      kitSec('a11y', 'Textgröße und Kontrast', `${group([
+        row({ key: 'k:text', action: 'kit-text', attrs: `role="switch" aria-checked="${S.textPlus}"`, lead: ichip('textSize', 8), title: 'Textgröße +2', sub: '<span>Wurzel 19 statt 16 px, wie Dynamic Type „Extragroß“</span>', trail: '<span class="cs-switch" aria-hidden="true"><span></span></span>', cls: 'cs-row--double cs-row--switch' }),
+        row({ key: 'k:contrast', action: 'kit-contrast', attrs: `role="switch" aria-checked="${S.contrast}"`, lead: ichip('contrast', 8), title: 'Mehr Kontrast', sub: '<span>Wie die Systemeinstellung: Sekundärtext dunkler, Linien kräftiger</span>', trail: '<span class="cs-switch" aria-hidden="true"><span></span></span>', cls: 'cs-row--double cs-row--switch' }),
+      ])}<p class="cs-note">${I('info')}<span>Beide Schalter gelten auch in der App. Mehr Kontrast greift sonst über prefers-contrast: more.</span></p>`),
+      kitSec('icon', 'App-Icon', `<div class="cs-pane"><div class="cs-appicons"><span class="cs-appicon cs-appicon--xl" style="--ic-bg:${tok('--cs-color-bg-accent')};--ic-fg:${tok('--cs-color-text-on-accent')}" role="img" aria-label="App-Icon ${a.name}"><svg viewBox="0 0 24 24" aria-hidden="true">${a.glyph}</svg></span>
+          <ul class="cs-appicons__row" role="list">${accentAll.map(({ x, r }) => `<li><span class="cs-appicon" style="--ic-bg:${r.bgAccent};--ic-fg:${r.textOnAccent}" aria-hidden="true"><svg viewBox="0 0 24 24">${x.glyph}</svg></span><span>${x.name}</span></li>`).join('')}</ul></div>
+        <p class="cs-note">${I('info')}<span>1024 × 1024 ohne Maske, Akzentfläche, gefülltes Logo mittig (56 %), kein Text, kein Glanz, kein Verlauf. Die Ecken rundet das System.</span></p></div>`),
+      kitSec('motion', 'Bewegung', `<div class="cs-pane"><div class="cs-tokline"><span>Lage, Größe, Form</span><code>spatial k 700 · ζ 0.9 · 220 ms</code></div><div class="cs-tokline"><span>Farbe, Deckkraft</span><code>effects k 1600 · ζ 1 · 210 ms</code></div><div class="cs-tokline"><span>Push und Sheet</span><code>cubic-bezier(.32,.72,0,1)</code></div>
+        <div class="cs-motiondemo" aria-hidden="true"><span class="cs-motiondemo__track"><i class="cs-motiondemo__dot"></i></span><span class="cs-motiondemo__fade"></span></div>
+        <div class="cs-actions--row">${btn('Abspielen', { kind: 'secondary', action: 'kit-motion', compact: true, icon: 'refresh' })}</div>
+        <p class="cs-note">${I('info')}<span>Drücken: Ecke 12 → 10 und scale(.97) mit effects-fast (140 ms). Weniger Bewegung: nur Überblendungen.</span></p></div>`),
     ];
     const right = [
-      kitSec('btn', 'Knöpfe', `<div class="cs-pane"><div class="cs-actions">${btn('Speichern', { kind: 'primary', block: true, action: 'kit-noop' })}${btn('Abbrechen', { kind: 'secondary', block: true, action: 'kit-noop' })}<button class="cs-btn cs-btn--primary cs-btn--block" type="button" aria-busy="true" data-fk="btn:busydemo">${I('loader', 'cs-i cs-spin')}<span>Speichert</span></button></div>
+      kitSec('btn', 'Knöpfe', `<div class="cs-pane"><div class="cs-actions">${btn('Speichern', { kind: 'primary', block: true, action: 'kit-noop' })}${btn('Abbrechen', { kind: 'secondary', block: true, action: 'kit-noop' })}<button class="cs-btn cs-btn--primary cs-btn--block" type="button" aria-busy="true" data-fk="btn:busydemo">${I('loader', 'cs-i cs-spin')}<span>Wird gespeichert${NB}…</span></button></div>
         <div class="cs-actions--row" style="margin-top:8px">${btn('Mehr erfahren', { kind: 'quiet', action: 'kit-noop', compact: true })}${btn('Löschen', { kind: 'danger-quiet', action: 'kit-noop' })}${btn('Busy zeigen', { kind: 'secondary', action: 'kit-busy', compact: true })}</div></div>`),
       kitSec('field', 'Eingabe', `<div class="cs-pane"><div class="cs-field"><label for="kit-amount">Betrag</label><input id="kit-amount" inputmode="decimal" value="84.20" aria-describedby="kit-amount-help"><p class="cs-field__help" id="kit-amount-help">Punkt als Dezimaltrenner</p></div>
         <div class="cs-field"><label for="kit-iban">IBAN</label><input id="kit-iban" value="DE12 3456" aria-invalid="true" aria-describedby="kit-iban-err" autocomplete="off" data-kit-iban><p class="cs-field__error" id="kit-iban-err">${I('alert')}<span>Die IBAN ist zu kurz: 22 Zeichen nötig.</span></p></div></div>`),
@@ -1293,7 +1690,7 @@
         <div class="cs-kitload__box"><div class="cs-progress" hidden><i></i></div><div class="cs-kitload__list" aria-live="polite">${kitLoadList()}</div></div>
         <p class="cs-note">${I('info')}<span>Skeleton nur beim ersten Laden und erst nach 300 ms. Beim Aktualisieren bleibt das alte Bild stehen (Deckkraft .58) mit 2-px-Balken.</span></p></div>`),
       kitSec('empty', 'Leerzustand', `<div class="cs-pane">${empty('inbox', 'Noch keine Belege. Fotografiere eine Rechnung oder leite eine Mail weiter.', btn('Beleg scannen', { kind: 'secondary', action: 'kit-noop', icon: 'scan', compact: true }))}</div>`),
-      kitSec('toast', 'Toast und Badge', `<div class="cs-pane"><div class="cs-toast cs-toast--static">${I('checkCircle')}<span class="cs-toast__msg">Buchung ausgeblendet</span><button class="cs-toast__action" type="button" data-action="kit-toast" data-fk="btn:kittoast">Rückgängig</button></div>
+      kitSec('toast', 'Toast und Badge', `<div class="cs-pane"><div class="cs-toast cs-toast--static">${I('checkCircle')}<span class="cs-toast__msg">Buchung ausgeblendet</span><button class="cs-toast__action" type="button" data-action="kit-toast" data-fk="btn:kittoast">Widerrufen</button></div>
         <div class="cs-actions--row" style="margin-top:12px">${btn('Toast zeigen', { kind: 'secondary', action: 'kit-toast', compact: true })}${status('Neu', 'accent')}${status('Geprüft', 'positive', 'checkCircle')}${status('Überfällig', 'negative', 'alert')}</div>
         <div class="cs-minitabs" aria-hidden="true"><div class="cs-tabbar">${TABS[S.app].map((t, i) => `<span class="cs-tab"${i === 0 ? ' aria-current="page"' : ''}><span class="cs-tab__icon">${I(t.icon)}${i === 1 ? '<span class="cs-badge">2</span>' : ''}</span><span class="cs-tab__label">${t.label}</span></span>`).join('')}<span class="cs-tab"><span class="cs-tab__icon">${I('ellipsis')}</span><span class="cs-tab__label">Mehr</span></span></div></div></div>`),
     ];
@@ -1316,7 +1713,10 @@
       'kit-busy': b => { const t = b.closest('.cs-pane').querySelector('.cs-btn--primary:not([aria-busy])'); if (!t) return; setBusy(t, true); setTimeout(() => setBusy(t, false), 1500); },
       'kit-chip': b => { b.closest('.cs-chips').querySelectorAll('.cs-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); },
       'kit-check': b => b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')),
-      'kit-toast': () => toast('Buchung ausgeblendet', { action: 'Rückgängig', onAction: () => toast('Wiederhergestellt') }),
+      'kit-toast': () => toast('Buchung ausgeblendet', { action: 'Widerrufen', onAction: () => toast('Wiederhergestellt') }),
+      'kit-text': () => { S.textPlus = !S.textPlus; render(); appEl.querySelector('[data-fk="k:text"]')?.focus({ preventScroll: true }); },
+      'kit-contrast': () => { S.contrast = !S.contrast; render(); appEl.querySelector('[data-fk="k:contrast"]')?.focus({ preventScroll: true }); },
+      'kit-motion': b => { const d = b.closest('.cs-pane').querySelector('.cs-motiondemo'); d.classList.toggle('is-on'); },
       'kit-skeleton': b => {
         const box = b.closest('.cs-pane').querySelector('.cs-kitload__list');
         box.innerHTML = '';
@@ -1345,7 +1745,7 @@
     const roleOf = x => CsColor.roles(x.seed, { surface, page: pageBg });
     document.getElementById('mkDirs').innerHTML = THEMES.map(x => `<button class="mk-dir" type="button" data-theme="${x.key}" aria-pressed="${x.key === S.theme}"><b aria-hidden="true">${x.key.toUpperCase()}</b><span>${x.name}</span>${x.recommended ? '<span class="mk-rec">Empfehlung</span>' : ''}${x.recommended ? '<span class="cs-sr">, Empfehlung</span>' : ''}</button>`).join('');
     document.getElementById('mkDirCount').textContent = `${THEMES.indexOf(t) + 1} von ${THEMES.length}`;
-    const logo = (x, r) => `<span class="mk-logo" style="background:${r.bgAccent};color:${r.textOnAccent}" aria-hidden="true"><svg viewBox="0 0 24 24">${x.logo}</svg></span>`;
+    const logo = (x, r) => `<span class="mk-logo" style="background:${r.bgAccent};color:${r.textOnAccent}" aria-hidden="true"><svg viewBox="0 0 24 24">${x.glyph}</svg></span>`;
     document.getElementById('mkApps').innerHTML = APPS.map(x => `<button class="mk-app" type="button" data-app="${x.id}" aria-pressed="${x.id === S.app}">${logo(x, roleOf(x))}${x.name}</button>`).join('');
     document.getElementById('mkCur').innerHTML = `${logo(a, roleOf(a))}<span>${a.name}</span><span class="mk-count">${APPS.indexOf(a) + 1}/${APPS.length}</span>`;
     document.getElementById('mkAppCount').textContent = `${APPS.indexOf(a) + 1} von ${APPS.length}`;
@@ -1353,10 +1753,10 @@
     mk.querySelectorAll('[data-device]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.device === S.device)));
     const r = roleOf(a);
     document.getElementById('mkNotes').innerHTML = `<h2>${t.key.toUpperCase()} · ${t.name}${t.recommended ? ' <span class="mk-rec">Empfehlung</span>' : ''}</h2>
-      ${t.recommended ? '<p>Übernimmt aus C die gefüllten Icon-Chips und Sektionsköpfe, aus B das Kennzahlenband ohne Karte und den grossen Hero-Betrag.</p>' : ''}
+      ${t.recommended ? '<p>Übernimmt aus C die gefüllten Icon-Chips und Sektionsköpfe, aus B das Kennzahlenband ohne Karte und den großen Hero-Betrag.</p>' : ''}
       <h3>Merkmale</h3><ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
       <h3>${a.name} · ${a.note}</h3><ul><li><span><span class="mk-sw" style="background:${r.bgAccent}"></span>Fläche ${r.bgAccent}, Schrift ${r.checks.onAccent.toFixed(1)}:1</span></li><li><span><span class="mk-sw" style="background:${r.textAccent}"></span>Text ${r.textAccent}, ${r.checks.text.toFixed(1)}:1</span></li>${r.nearNegative ? '<li>Nah am Negativ-Rot: Löschen nur als Quiet-Text</li>' : ''}</ul>
-      <h3>Zum Ausprobieren</h3><ul><li>Zeile antippen, dann vom linken Rand nach rechts wischen</li><li>Mehr: Sheet ziehen, rastet bei 50 und 92 %</li><li>Aktiven Tab erneut tippen: zur Wurzel, dann nach oben</li><li>Buchung: Geprüft, Ausblenden mit Rückgängig (Cmd/Strg+Z)</li><li>Übersicht: Aktualisieren zeigt den Ladezustand</li></ul>`;
+      <h3>Zum Ausprobieren</h3><ul><li>Zeile antippen, dann vom linken Rand nach rechts wischen</li><li>Mehr: Sheet ziehen, rastet bei 50 und 92 %</li><li>Aktiven Tab erneut tippen: zur Wurzel, dann nach oben</li><li>Zeile gedrückt halten (oder Rechtsklick): Kontextmenü</li><li>Übersicht, Eingang, Heute: Vorschläge prüfen und übernehmen</li><li>Buchung: Geprüft, Ausblenden mit Widerrufen (Cmd/Strg+Z)</li><li>Übersicht: Aktualisieren zeigt den Ladezustand</li></ul>`;
   }
   mk.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;

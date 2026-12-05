@@ -11,7 +11,7 @@
 
 @layer cs.tokens {
   :root, [data-cs-theme] {
-    color-scheme: light;
+    color-scheme: only light;
 
     /* ---- Ebene 1: Abstände (4er-Raster) ---- */
     --cs-space-025: 2px;
@@ -46,36 +46,62 @@
     --cs-z-sheet: 30;
     --cs-z-toast: 40;
 
-    /* ---- Bewegung ---- */
+    /* ---- Bewegung ----
+       iOS-Kurve für Push und Sheet (Apple), Federn für alles andere (M3-Standardschema, Masse 1):
+       spatial  k 700,  ζ 0.9  Lage, Größe, Form (darf minimal überschwingen)
+       effects  k 1600, ζ 1.0  Farbe, Deckkraft (schwingt nie über)
+       Die Form der Kurve hängt nur von ζ ab, die Steifigkeit k bestimmt die Dauer (bis 0.2 % Rest). */
     --cs-motion-easing-standard: cubic-bezier(.32, .72, 0, 1);
     --cs-motion-easing-exit: cubic-bezier(.4, 0, 1, 1);
+    --cs-motion-easing-spatial: linear(0, 0.025, 0.087, 0.171, 0.264, 0.358, 0.45, 0.535, 0.612, 0.68, 0.739, 0.79, 0.833, 0.868, 0.897, 0.921, 0.94, 0.955, 0.967, 0.976, 0.984, 0.989, 0.993, 0.996, 1);
+    --cs-motion-easing-effects: linear(0, 0.049, 0.157, 0.284, 0.41, 0.525, 0.623, 0.705, 0.771, 0.824, 0.866, 0.898, 0.923, 0.942, 0.957, 0.968, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1);
+    --cs-motion-duration-spatial-fast: 160ms;   /* k 1400 */
+    --cs-motion-duration-spatial: 220ms;        /* k 700 */
+    --cs-motion-duration-spatial-slow: 330ms;   /* k 300 */
+    --cs-motion-duration-effects-fast: 140ms;   /* k 3800 */
+    --cs-motion-duration-effects: 210ms;        /* k 1600 */
+    --cs-motion-duration-effects-slow: 300ms;   /* k 800 */
+    --cs-motion-spring-spatial: var(--cs-motion-duration-spatial) var(--cs-motion-easing-spatial);
+    --cs-motion-spring-spatial-fast: var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial);
+    --cs-motion-spring-effects: var(--cs-motion-duration-effects) var(--cs-motion-easing-effects);
+    --cs-motion-spring-effects-fast: var(--cs-motion-duration-effects-fast) var(--cs-motion-easing-effects);
     --cs-motion-duration-press: 60ms;
     --cs-motion-duration-tab: 120ms;
     --cs-motion-duration-release: 150ms;
     --cs-motion-duration-collapse: 250ms;
-    --cs-motion-duration-push: 400ms;
+    --cs-motion-duration-push: 540ms;
     --cs-motion-duration-sheet: 500ms;
+    --cs-motion-duration-longpress: 450ms;
+    --cs-press-scale: .97;
+    --cs-press-radius-step: 2px;                /* Ecke 12 → 10 beim Drücken */
 
-    /* ---- Typo-Rampe (Apple Dynamic Type „Medium“) ---- */
-    --cs-font-size-large-title: 32px;  --cs-line-height-large-title: 38px;
-    --cs-font-size-title-1: 26px;      --cs-line-height-title-1: 32px;
-    --cs-font-size-title-2: 22px;      --cs-line-height-title-2: 28px;
-    --cs-font-size-title-3: 19px;      --cs-line-height-title-3: 24px;
-    --cs-font-size-headline: 16px;     --cs-line-height-headline: 21px;
-    --cs-font-size-body: 16px;         --cs-line-height-body: 22px;
-    --cs-font-size-callout: 15px;      --cs-line-height-callout: 20px;
-    --cs-font-size-subhead: 14px;      --cs-line-height-subhead: 19px;
-    --cs-font-size-tab: 12px;          /* einzige Ausnahme der 14-px-Regel, mit Badge */
-    --cs-font-size-badge: 12px;
+    /* ---- Typo-Rampe (Apple Dynamic Type „Medium“), in rem: wächst mit der Textgrösse ----
+       16 px = 1rem. Feste Höhen gibt es nur als min-height, damit grössere Schrift nichts sprengt. */
+    --cs-font-size-large-title: 2rem;       --cs-line-height-large-title: 2.375rem;
+    --cs-font-size-title-1: 1.625rem;       --cs-line-height-title-1: 2rem;
+    --cs-font-size-title-2: 1.375rem;       --cs-line-height-title-2: 1.75rem;
+    --cs-font-size-title-3: 1.1875rem;      --cs-line-height-title-3: 1.5rem;
+    --cs-font-size-headline: 1rem;          --cs-line-height-headline: 1.3125rem;
+    --cs-font-size-body: 1rem;              --cs-line-height-body: 1.375rem;
+    --cs-font-size-callout: .9375rem;       --cs-line-height-callout: 1.25rem;
+    --cs-font-size-subhead: .875rem;        --cs-line-height-subhead: 1.1875rem;
+    --cs-font-size-prose: 1.0625rem;        --cs-line-height-prose: 1.625rem;
+    --cs-font-size-tab: .75rem;             /* einzige Ausnahme der 14-px-Regel, mit Badge */
+    --cs-font-size-badge: .75rem;
     --cs-font-weight-regular: 400;
     --cs-font-weight-medium: 500;
     --cs-font-weight-semibold: 600;
     --cs-font-weight-bold: 700;
+    /* Betont = dieselbe Größe, eine Gewichtsstufe mehr (M3 Emphasized): 400 → 500, 500 → 600, 600 → 700 */
+    --cs-font-weight-body: var(--cs-font-weight-regular);
+    --cs-font-weight-body-emphasized: var(--cs-font-weight-medium);
+    --cs-font-weight-label: var(--cs-font-weight-medium);
+    --cs-font-weight-label-emphasized: var(--cs-font-weight-semibold);
     --cs-letter-spacing-body: -0.011em;
     --cs-letter-spacing-title: -0.02em;
 
     /* ---- Linien, Schatten ---- */
-    --cs-border-width-hairline: 0.5px;
+    --cs-border-width-hairline: 0.5px; /* 3x-Displays: 1 Gerätepixel, siehe unten */
     --cs-border-width-input: 1px;
     --cs-shadow-sm: 0 1px 2px rgb(16 24 40 / .06);
     --cs-shadow-md: 0 4px 12px rgb(16 24 40 / .08), 0 1px 2px rgb(16 24 40 / .04);
@@ -106,6 +132,9 @@
     --cs-color-indicator-positive: #1a7f37;
     --cs-color-indicator-negative: #c8102e;
     --cs-color-indicator-handle: rgb(0 0 0 / .15);
+    /* Datenfarbe 0 = ohne Zuordnung (neutral), Glyphe weiß ≥ 3:1 */
+    --cs-color-data-0: var(--cs-neutral-text-3);
+    --cs-color-data-0-on: #ffffff;
 
     /* Akzent-Rollen: Fallback, falls keine accent-<app>.css geladen ist */
     --cs-color-bg-accent: #1f4fc1;
@@ -147,6 +176,38 @@
       --cs-motion-duration-collapse: 150ms;
       --cs-motion-duration-push: 150ms;
       --cs-motion-duration-sheet: 150ms;
+      /* Nur Überblendungen: räumliche Federn werden zu kurzen Fades, kein Skalieren beim Drücken */
+      --cs-motion-duration-spatial-fast: 1ms;
+      --cs-motion-duration-spatial: 1ms;
+      --cs-motion-duration-spatial-slow: 1ms;
+      --cs-press-scale: 1;
+      --cs-press-radius-step: 0px;
     }
   }
+
+  /* Mehr Kontrast (Systemeinstellung, im Bausteine-Kit auch als Schalter):
+     Sekundärtext dunkler, Haarlinien kräftiger und 1 px breit, Eingaberahmen dunkler. */
+  @media (prefers-contrast: more) {
+    [data-cs-theme] {
+      --cs-color-text-muted: color-mix(in oklab, var(--cs-neutral-text-2), var(--cs-neutral-text-1) 55%);
+      --cs-color-text-subtle: color-mix(in oklab, var(--cs-neutral-text-3), var(--cs-neutral-text-1) 50%);
+      --cs-color-border-separator: color-mix(in oklab, var(--cs-neutral-separator), var(--cs-neutral-text-1) 30%);
+      --cs-color-border-input: var(--cs-neutral-text-2);
+      --cs-color-border-ring-mark: rgb(0 0 0 / .22);
+      --cs-border-width-hairline: 1px;
+    }
+  }
+  [data-cs-theme].cs-app--contrast {
+    --cs-color-text-muted: color-mix(in oklab, var(--cs-neutral-text-2), var(--cs-neutral-text-1) 55%);
+    --cs-color-text-subtle: color-mix(in oklab, var(--cs-neutral-text-3), var(--cs-neutral-text-1) 50%);
+    --cs-color-border-separator: color-mix(in oklab, var(--cs-neutral-separator), var(--cs-neutral-text-1) 30%);
+    --cs-color-border-input: var(--cs-neutral-text-2);
+    --cs-color-border-ring-mark: rgb(0 0 0 / .22);
+    --cs-border-width-hairline: 1px;
+  }
+}
+
+/* Haarlinie = 1 Gerätepixel auf 3x-Displays (iPhone Pro/Plus) */
+@layer cs.tokens {
+  @media (min-resolution: 3dppx) and (not (prefers-contrast: more)) { :root, [data-cs-theme]:not(.cs-app--contrast) { --cs-border-width-hairline: 0.333px; } }
 }

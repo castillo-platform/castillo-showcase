@@ -1,6 +1,6 @@
 /* Entwurfs-Hülle: Leiste, Bühne, Gerätrahmen, Notizen. Gehört nicht zur App und nicht zum System. */
 @layer cs.mock {
-  html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  html { color-scheme: only light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body { margin: 0; height: 100%; }
   body {
     display: flex; flex-direction: column; min-height: 100dvh; height: 100dvh; overflow: hidden;
@@ -36,7 +36,7 @@
   .mk-app { height: 44px; padding: 0 10px 0 6px; border-radius: 12px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; color: #5b616b; white-space: nowrap; }
   .mk-app[aria-pressed="true"] { color: #16181d; font-weight: 600; background: rgb(0 0 0 / .06); }
   .mk-logo { width: 26px; height: 26px; border-radius: 22%; display: grid; place-items: center; color: #fff; flex: none; }
-  .mk-logo svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .mk-logo svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
   .mk-count { font-size: 14px; color: #5b616b; font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 4px; }
   .mk-seg { display: flex; padding: 0 2px; position: relative; }
   .mk-seg::before { content: ''; position: absolute; inset: 6px 0; border-radius: 11px; background: rgb(0 0 0 / .06); }
@@ -109,6 +109,11 @@
       --cs-frame-top: 0px; --cs-frame-bottom: env(safe-area-inset-bottom, 0px);
     }
     .mk-status, .mk-island, .mk-home { display: none; }
+  }
+  /* Sehr schmal (320): Richtungen nur als Buchstabe, App nur Logo und Zähler; Namen bleiben für Screenreader */
+  @media (max-width: 359px) {
+    .mk-dir span:not(.mk-rec), .mk-cur > span:not(.mk-count):not(.mk-logo) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .mk-seg button { padding: 0 8px; min-width: 44px; justify-content: center; }
   }
   @media (min-width: 760px) and (max-height: 960px) {
     .mk-stage { align-items: flex-start; }
