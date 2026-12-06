@@ -9,7 +9,7 @@
   [data-cs-theme="kombi"] {
     --cs-theme-topbar-variant: large;
     --cs-v-list: inset;
-    --cs-v-chip: glyph;      /* C: Glyphe statt farbiger Fläche */
+    --cs-v-chip: filled;     /* A: gefüllte Icon-Chips (Owner 2026-12-06) */
     --cs-v-stats: columns;
     --cs-v-paper: plain;
     --cs-v-chrome: glass;    /* D: Navigation aus Glas */
