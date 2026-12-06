@@ -1,5 +1,5 @@
 /* cs · Token-Basis. Reihenfolge der Ebenen für das ganze System. */
-@layer cs.reset, cs.tokens, cs.theme, cs.accent, cs.components, cs.mock;
+@layer cs.reset, cs.tokens, cs.theme, cs.accent, cs.components, cs.direction, cs.app, cs.mock;
 
 /* Schema:
    --cs-{category}-{property}-{role}-{emphasis}-{state}   z. B. --cs-color-text-accent, --cs-color-bg-accent-hover
@@ -10,6 +10,19 @@
    Komponenten lesen nur Ebene 2 und 3. Keine rohen Farben, keine --cs-accent-N in Komponenten. */
 
 @layer cs.tokens {
+  /* shape() vor polygon(): höhere Spezifität, weil der Block vor der Grundregel steht */
+  @supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+    :root:root, [data-cs-theme][data-cs-theme] {
+      --cs-shape-circle: shape(from 50% 0%,line to 56.53% 0.43%,line to 62.94% 1.7%,line to 69.13% 3.81%,line to 75% 6.7%,line to 80.44% 10.33%,line to 85.36% 14.64%,line to 89.67% 19.56%,line to 93.3% 25%,line to 96.19% 30.87%,line to 98.3% 37.06%,line to 99.57% 43.47%,line to 100% 50%,line to 99.57% 56.53%,line to 98.3% 62.94%,line to 96.19% 69.13%,line to 93.3% 75%,line to 89.67% 80.44%,line to 85.36% 85.36%,line to 80.44% 89.67%,line to 75% 93.3%,line to 69.13% 96.19%,line to 62.94% 98.3%,line to 56.53% 99.57%,line to 50% 100%,line to 43.47% 99.57%,line to 37.06% 98.3%,line to 30.87% 96.19%,line to 25% 93.3%,line to 19.56% 89.67%,line to 14.64% 85.36%,line to 10.33% 80.44%,line to 6.7% 75%,line to 3.81% 69.13%,line to 1.7% 62.94%,line to 0.43% 56.53%,line to 0% 50%,line to 0.43% 43.47%,line to 1.7% 37.06%,line to 3.81% 30.87%,line to 6.7% 25%,line to 10.33% 19.56%,line to 14.64% 14.64%,line to 19.56% 10.33%,line to 25% 6.7%,line to 30.87% 3.81%,line to 37.06% 1.7%,line to 43.47% 0.43%,close);
+      --cs-shape-cookie9: shape(from 50% 0%,line to 56.12% 3.49%,line to 60.73% 9.95%,line to 65.45% 12.69%,line to 72.5% 11.03%,line to 80.21% 10.63%,line to 84.32% 15.68%,line to 84.18% 23.77%,line to 84.64% 30%,line to 89.81% 33.51%,line to 96.88% 37.44%,line to 99.19% 43.52%,line to 95% 50%,line to 90.04% 55.27%,line to 90.05% 60.73%,line to 93.34% 67.95%,line to 93.3% 75%,line to 87.22% 78.56%,line to 79.32% 79.32%,line to 74.58% 82.04%,line to 72.5% 88.97%,line to 68.99% 95.84%,line to 62.56% 96.88%,line to 55.62% 92.72%,line to 50% 90%,line to 44.38% 92.72%,line to 37.44% 96.88%,line to 31.01% 95.84%,line to 27.5% 88.97%,line to 25.42% 82.04%,line to 20.68% 79.32%,line to 12.78% 78.56%,line to 6.7% 75%,line to 6.66% 67.95%,line to 9.95% 60.73%,line to 9.96% 55.27%,line to 5% 50%,line to 0.81% 43.52%,line to 3.12% 37.44%,line to 10.19% 33.51%,line to 15.36% 30%,line to 15.82% 23.77%,line to 15.68% 15.68%,line to 19.79% 10.63%,line to 27.5% 11.03%,line to 34.55% 12.69%,line to 39.27% 9.95%,line to 43.88% 3.49%,close);
+      --cs-shape-cookie4: shape(from 50% 0%,line to 56.4% 1.36%,line to 62.04% 5.08%,line to 66.46% 10.27%,line to 69.75% 15.79%,line to 72.49% 20.7%,line to 75.46% 24.54%,line to 79.3% 27.51%,line to 84.21% 30.25%,line to 89.73% 33.54%,line to 94.92% 37.96%,line to 98.64% 43.6%,line to 100% 50%,line to 98.64% 56.4%,line to 94.92% 62.04%,line to 89.73% 66.46%,line to 84.21% 69.75%,line to 79.3% 72.49%,line to 75.46% 75.46%,line to 72.49% 79.3%,line to 69.75% 84.21%,line to 66.46% 89.73%,line to 62.04% 94.92%,line to 56.4% 98.64%,line to 50% 100%,line to 43.6% 98.64%,line to 37.96% 94.92%,line to 33.54% 89.73%,line to 30.25% 84.21%,line to 27.51% 79.3%,line to 24.54% 75.46%,line to 20.7% 72.49%,line to 15.79% 69.75%,line to 10.27% 66.46%,line to 5.08% 62.04%,line to 1.36% 56.4%,line to 0% 50%,line to 1.36% 43.6%,line to 5.08% 37.96%,line to 10.27% 33.54%,line to 15.79% 30.25%,line to 20.7% 27.51%,line to 24.54% 24.54%,line to 27.51% 20.7%,line to 30.25% 15.79%,line to 33.54% 10.27%,line to 37.96% 5.08%,line to 43.6% 1.36%,close);
+      --cs-shape-sunny: shape(from 50% 0%,line to 56.13% 3.4%,line to 60.61% 10.4%,line to 64.54% 14.89%,line to 70.5% 14.49%,line to 78.61% 12.71%,line to 85.36% 14.64%,line to 87.29% 21.39%,line to 85.51% 29.5%,line to 85.11% 35.46%,line to 89.6% 39.39%,line to 96.6% 43.87%,line to 100% 50%,line to 96.6% 56.13%,line to 89.6% 60.61%,line to 85.11% 64.54%,line to 85.51% 70.5%,line to 87.29% 78.61%,line to 85.36% 85.36%,line to 78.61% 87.29%,line to 70.5% 85.51%,line to 64.54% 85.11%,line to 60.61% 89.6%,line to 56.13% 96.6%,line to 50% 100%,line to 43.87% 96.6%,line to 39.39% 89.6%,line to 35.46% 85.11%,line to 29.5% 85.51%,line to 21.39% 87.29%,line to 14.64% 85.36%,line to 12.71% 78.61%,line to 14.49% 70.5%,line to 14.89% 64.54%,line to 10.4% 60.61%,line to 3.4% 56.13%,line to 0% 50%,line to 3.4% 43.87%,line to 10.4% 39.39%,line to 14.89% 35.46%,line to 14.49% 29.5%,line to 12.71% 21.39%,line to 14.64% 14.64%,line to 21.39% 12.71%,line to 29.5% 14.49%,line to 35.46% 14.89%,line to 39.39% 10.4%,line to 43.87% 3.4%,close);
+      --cs-shape-softburst: shape(from 50% 0%,line to 56.37% 1.61%,line to 61.67% 6.43%,line to 67.64% 7.42%,line to 74.62% 7.36%,line to 80.41% 10.37%,line to 84.14% 15.86%,line to 84.85% 23.26%,line to 90.64% 26.54%,line to 95.8% 31.03%,line to 98.11% 37.11%,line to 97.24% 43.78%,line to 92% 50%,line to 97.24% 56.22%,line to 98.11% 62.89%,line to 95.8% 68.97%,line to 90.64% 73.46%,line to 84.85% 76.74%,line to 84.14% 84.14%,line to 80.41% 89.63%,line to 74.62% 92.64%,line to 67.64% 92.58%,line to 61.67% 93.57%,line to 56.37% 98.39%,line to 50% 100%,line to 43.63% 98.39%,line to 38.33% 93.57%,line to 32.36% 92.58%,line to 25.38% 92.64%,line to 19.59% 89.63%,line to 15.86% 84.14%,line to 15.15% 76.74%,line to 9.36% 73.46%,line to 4.2% 68.97%,line to 1.89% 62.89%,line to 2.76% 56.22%,line to 8% 50%,line to 2.76% 43.78%,line to 1.89% 37.11%,line to 4.2% 31.03%,line to 9.36% 26.54%,line to 15.15% 23.26%,line to 15.86% 15.86%,line to 19.59% 10.37%,line to 25.38% 7.36%,line to 32.36% 7.42%,line to 38.33% 6.43%,line to 43.63% 1.61%,close);
+      --cs-shape-clover4: shape(from 50% 0%,line to 56.46% 0.9%,line to 62.46% 3.52%,line to 67.56% 7.59%,line to 71.5% 12.76%,line to 74.12% 18.56%,line to 75.46% 24.54%,line to 81.44% 25.88%,line to 87.24% 28.5%,line to 92.41% 32.44%,line to 96.48% 37.54%,line to 99.1% 43.54%,line to 100% 50%,line to 99.1% 56.46%,line to 96.48% 62.46%,line to 92.41% 67.56%,line to 87.24% 71.5%,line to 81.44% 74.12%,line to 75.46% 75.46%,line to 74.12% 81.44%,line to 71.5% 87.24%,line to 67.56% 92.41%,line to 62.46% 96.48%,line to 56.46% 99.1%,line to 50% 100%,line to 43.54% 99.1%,line to 37.54% 96.48%,line to 32.44% 92.41%,line to 28.5% 87.24%,line to 25.88% 81.44%,line to 24.54% 75.46%,line to 18.56% 74.12%,line to 12.76% 71.5%,line to 7.59% 67.56%,line to 3.52% 62.46%,line to 0.9% 56.46%,line to 0% 50%,line to 0.9% 43.54%,line to 3.52% 37.54%,line to 7.59% 32.44%,line to 12.76% 28.5%,line to 18.56% 25.88%,line to 24.54% 24.54%,line to 25.88% 18.56%,line to 28.5% 12.76%,line to 32.44% 7.59%,line to 37.54% 3.52%,line to 43.54% 0.9%,close);
+      --cs-shape-pentagon: shape(from 50% 11.59%,line to 54.85% 13.17%,line to 59.47% 14.67%,line to 64.02% 16.15%,line to 68.67% 17.66%,line to 73.59% 19.26%,line to 78.99% 21.01%,line to 85.16% 23.02%,line to 86.53% 28.91%,line to 86.53% 34.87%,line to 86.53% 40.21%,line to 86.53% 45.19%,line to 86.53% 50%,line to 86.53% 54.81%,line to 86.53% 59.79%,line to 86.53% 65.13%,line to 86.53% 71.09%,line to 85.16% 76.98%,line to 78.99% 78.99%,line to 73.59% 80.74%,line to 68.67% 82.34%,line to 64.02% 83.85%,line to 59.47% 85.33%,line to 54.85% 86.83%,line to 50% 88.41%,line to 44.72% 90.12%,line to 38.73% 92.07%,line to 33.61% 89.58%,line to 30.01% 84.63%,line to 26.81% 80.22%,line to 23.85% 76.15%,line to 21.01% 72.24%,line to 18.19% 68.36%,line to 15.29% 64.38%,line to 12.21% 60.13%,line to 8.79% 55.43%,line to 4.85% 50%,line to 8.79% 44.57%,line to 12.21% 39.87%,line to 15.29% 35.62%,line to 18.19% 31.64%,line to 21.01% 27.76%,line to 23.85% 23.85%,line to 26.81% 19.78%,line to 30.01% 15.37%,line to 33.61% 10.42%,line to 38.73% 7.93%,line to 44.72% 9.88%,close);
+      --cs-shape-oval: shape(from 50% 0%,line to 56.49% 0.68%,line to 62.68% 2.67%,line to 68.33% 5.75%,line to 73.28% 9.68%,line to 77.48% 14.19%,line to 80.93% 19.07%,line to 83.7% 24.14%,line to 85.84% 29.31%,line to 87.43% 34.5%,line to 88.52% 39.68%,line to 89.16% 44.84%,line to 89.37% 50%,line to 89.16% 55.16%,line to 88.52% 60.32%,line to 87.43% 65.5%,line to 85.84% 70.69%,line to 83.7% 75.86%,line to 80.93% 80.93%,line to 77.48% 85.81%,line to 73.28% 90.32%,line to 68.33% 94.25%,line to 62.68% 97.33%,line to 56.49% 99.32%,line to 50% 100%,line to 43.51% 99.32%,line to 37.32% 97.33%,line to 31.67% 94.25%,line to 26.72% 90.32%,line to 22.52% 85.81%,line to 19.07% 80.93%,line to 16.3% 75.86%,line to 14.16% 70.69%,line to 12.57% 65.5%,line to 11.48% 60.32%,line to 10.84% 55.16%,line to 10.63% 50%,line to 10.84% 44.84%,line to 11.48% 39.68%,line to 12.57% 34.5%,line to 14.16% 29.31%,line to 16.3% 24.14%,line to 19.07% 19.07%,line to 22.52% 14.19%,line to 26.72% 9.68%,line to 31.67% 5.75%,line to 37.32% 2.67%,line to 43.51% 0.68%,close);
+    }
+  }
   :root, [data-cs-theme] {
     color-scheme: only light;
 
@@ -27,15 +40,24 @@
     --cs-space-600: 48px;
 
     /* ---- Radien ---- */
-    --cs-radius-050: 4px;
-    --cs-radius-100: 6px;
-    --cs-radius-150: 8px;
-    --cs-radius-200: 10px;
-    --cs-radius-250: 12px;
-    --cs-radius-300: 14px;
-    --cs-radius-350: 16px;
-    --cs-radius-400: 20px;
-    --cs-radius-500: 28px;
+    /* Radius-Skala (Runde 9, Anti-KI-Katalog): 0 Listen · 4 Tags, Miniaturen · 6 Knöpfe, Felder, Chips ·
+       10 Gruppen, Bilder · 12 Obergrenze für Flächen · 16 nur Sheet-Oberkante. Innen = aussen − Abstand (konzentrisch).
+       Vollrund nur Avatar, Schalter, Badge und die schwebenden Leisten von D/E. Alte Stufen zeigen auf die neue Skala. */
+    --cs-radius-0: 0px;
+    --cs-radius-tag: 4px;
+    --cs-radius-control: 6px;
+    --cs-radius-surface: 10px;
+    --cs-radius-max: 12px;
+    --cs-radius-sheet-top: 16px;
+    --cs-radius-050: var(--cs-radius-tag);
+    --cs-radius-100: var(--cs-radius-control);
+    --cs-radius-150: var(--cs-radius-control);
+    --cs-radius-200: var(--cs-radius-surface);
+    --cs-radius-250: var(--cs-radius-max);
+    --cs-radius-300: var(--cs-radius-max);
+    --cs-radius-350: var(--cs-radius-sheet-top);
+    --cs-radius-400: var(--cs-radius-max);
+    --cs-radius-500: var(--cs-radius-max);
     --cs-radius-full: 999px;
 
     /* ---- Z-Ebenen ---- */
@@ -77,17 +99,30 @@
 
     /* ---- Typo-Rampe (Apple Dynamic Type „Medium“), in rem: wächst mit der Textgröße ----
        16 px = 1rem. Feste Höhen gibt es nur als min-height, damit größere Schrift nichts sprengt. */
-    --cs-font-size-large-title: 2rem;       --cs-line-height-large-title: 2.375rem;
-    --cs-font-size-title-1: 1.625rem;       --cs-line-height-title-1: 2rem;
-    --cs-font-size-title-2: 1.375rem;       --cs-line-height-title-2: 1.75rem;
-    --cs-font-size-title-3: 1.1875rem;      --cs-line-height-title-3: 1.5rem;
-    --cs-font-size-headline: 1rem;          --cs-line-height-headline: 1.3125rem;
-    --cs-font-size-body: 1rem;              --cs-line-height-body: 1.375rem;
-    --cs-font-size-callout: .9375rem;       --cs-line-height-callout: 1.25rem;
-    --cs-font-size-subhead: .875rem;        --cs-line-height-subhead: 1.1875rem;
-    --cs-font-size-prose: 1.0625rem;        --cs-line-height-prose: 1.625rem;
-    --cs-font-size-tab: .75rem;             /* einzige Ausnahme der 14-px-Regel, mit Badge */
-    --cs-font-size-badge: .75rem;
+    /* Typo-Skala (Runde 9): 34 · 22 · 17 · 16 · 14, harte Sprünge. Fliesstext 16, Minimum 14;
+       12 nur Tab-Beschriftung und Badge, 11 nur Tab-Beschriftung in der Kapsel (D). Höchstens vier Grössen pro Sicht. */
+    --cs-type-34: 2.125rem;
+    --cs-type-22: 1.375rem;
+    --cs-type-17: 1.0625rem;
+    --cs-type-16: 1rem;
+    --cs-type-14: .875rem;
+    --cs-type-12: .75rem;
+    --cs-type-11: .6875rem;
+    --cs-font-size-large-title: var(--cs-type-34);  --cs-line-height-large-title: 2.5625rem; /* 34/41 */
+    --cs-font-size-title-1: var(--cs-type-22);      --cs-line-height-title-1: 1.75rem;      /* 22/28 */
+    --cs-font-size-title-2: var(--cs-type-22);      --cs-line-height-title-2: 1.75rem;
+    --cs-font-size-title-3: var(--cs-type-22);      --cs-line-height-title-3: 1.75rem;
+    --cs-font-size-headline: var(--cs-type-17);     --cs-line-height-headline: 1.375rem;    /* 17/22 */
+    --cs-font-size-body: var(--cs-type-16);         --cs-line-height-body: 1.375rem;        /* 16/22 */
+    --cs-font-size-callout: var(--cs-type-16);      --cs-line-height-callout: 1.375rem;
+    --cs-font-size-subhead: var(--cs-type-14);      --cs-line-height-subhead: 1.25rem;      /* 14/20 */
+    --cs-font-size-prose: var(--cs-type-16);        --cs-line-height-prose: 1.625rem;       /* 16/26 */
+    --cs-font-size-tab: var(--cs-type-12);          /* einzige Ausnahme der 14-px-Regel, mit Badge */
+    --cs-font-size-badge: var(--cs-type-12);
+    --cs-font-size-stat: var(--cs-type-22);
+    --cs-font-size-hero: var(--cs-type-34);
+    /* Systemschrift: SF Pro auf Apple-Geräten, Segoe/Roboto auf Windows/Android; Inter nur als Ersatz, wo keine davon da ist (Linux, Screenshots) */
+    --cs-font-family-system: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Segoe UI Variable', 'Segoe UI', Roboto, 'Helvetica Neue', 'Inter', sans-serif;
     --cs-font-weight-regular: 400;
     --cs-font-weight-medium: 500;
     --cs-font-weight-semibold: 600;
@@ -166,15 +201,30 @@
     --cs-sheet-gap: max(var(--cs-safe-bottom), var(--cs-corner-safe));
     /* konzentrisch zum Display: Radius minus Abstand */
     --cs-sheet-radius-floating: calc(var(--cs-display-radius) - var(--cs-sheet-inset));
-    --cs-tabbar-icon-size: 24px;
+    /* Oberkante 16 (einzige Stelle mit 16), Unterkante konzentrisch zum Display; D rundum konzentrisch (components.css) */
+    --cs-sheet-radius-top: var(--cs-radius-sheet-top);
+    /* Proportionen nach iOS 26/27 auf dem iPhone 17 Pro (Rückmeldung Nik, Runde 9): Logo 36, Kopfaktionen 36 sichtbar
+       bei 44 Trefffläche, Avatar 36, Suche 44, Chips 36, Tab-Symbole 26 mit 4 px Abstand zum Text,
+       Grundlinie des grossen Titels 52 px unter safe-top */
+    --cs-logo-size: 36px;
+    --cs-logo-glyph: 22px;
+    --cs-avatar-size: 36px;
+    --cs-capsule-height: 36px;
+    --cs-capsule-pad-x: 14px;
+    --cs-capsule-icon: 19px;
+    --cs-largetitle-top: 20px;
+    --cs-thumb-width: 44px;
+    --cs-thumb-height: 58px;
+    --cs-tabbar-icon-size: 26px;
+    --cs-tabbar-gap: 4px;
     --cs-tabbar-stroke: 1.75;
     --cs-tabbar-stroke-active: 2.25;
-    --cs-row-lead-size: 40px;
+    --cs-row-lead-size: 44px;
     --cs-button-height: 50px;
     --cs-button-height-compact: 44px;
     --cs-button-height-desktop: 36px;
-    --cs-chip-height: 32px;
-    --cs-search-height: 36px;
+    --cs-chip-height: 36px;
+    --cs-search-height: 44px;
     --cs-segment-height: 32px;
     --cs-badge-height: 18px;
     --cs-grabber-width: 36px;
@@ -183,6 +233,33 @@
     --cs-content-max-dashboard: 1120px;
     --cs-sidenav-width: 248px;
     --cs-icon-stroke: 1.75;
+
+    /* Varianten der Richtungen D bis F (Runde 9). A bis C nutzen die Grundform. */
+    --cs-v-chrome: solid;    /* solid | glass (D) | float (E) | line (F): Tab-Leiste, Kopf, Sheet */
+    --cs-v-action: inline;   /* inline | fab (E): Kopfaktion als schwebender Aktionsknopf */
+    --cs-v-page: plain;      /* plain | dots (F): Punktraster im Seitengrund */
+    --cs-v-accessory: none;  /* none | search (D: Glas-Suche neben der Kapsel) | fab (E: FAB neben der Werkzeugleiste) */
+    --cs-v-ios: off;         /* off | on (D: iOS 26/27 wie das Original: Typo-Skala, Radien ≈ 26, Kapseln; nicht F) */
+
+    /* ---- KI-Signal (Runde 9 Phase C, Googles „Energy“): in allen Apps gleich („learn once“). Googles vier helle
+       Partnerfarben, gemessen aus den offiziellen Bildern (round9-google-neu.md): Blau → Periwinkel, Rot → Pink,
+       Gelb → Hellrosa, Grün → Himmel-Cyan. Nur Lichtkante während die KI arbeitet, nie als Knopf- oder Flächenfarbe. ---- */
+    --cs-ki-1: #9ca3fb;
+    --cs-ki-2: #fc5f98;
+    --cs-ki-3: #fdb3e5;
+    --cs-ki-4: #70c6f4;
+
+    /* ---- M3-Expressive-Formen (Runde 9 Phase C, Richtung E): je 48 Punkte, damit clip-path zwischen ihnen morpht.
+       polygon() als Fallback für jedes Safari, shape() (Safari 18.4, Chrome 135) darüber; erzeugt aus Radiusfunktionen
+       (Cookie 9/4, Sunny, SoftBurst, Clover 4, Pentagon, Oval, Kreis). Nur Avatare, KI-Zeichen, Ladezeichen. ---- */
+    --cs-shape-circle: polygon(50% 0%,56.53% 0.43%,62.94% 1.7%,69.13% 3.81%,75% 6.7%,80.44% 10.33%,85.36% 14.64%,89.67% 19.56%,93.3% 25%,96.19% 30.87%,98.3% 37.06%,99.57% 43.47%,100% 50%,99.57% 56.53%,98.3% 62.94%,96.19% 69.13%,93.3% 75%,89.67% 80.44%,85.36% 85.36%,80.44% 89.67%,75% 93.3%,69.13% 96.19%,62.94% 98.3%,56.53% 99.57%,50% 100%,43.47% 99.57%,37.06% 98.3%,30.87% 96.19%,25% 93.3%,19.56% 89.67%,14.64% 85.36%,10.33% 80.44%,6.7% 75%,3.81% 69.13%,1.7% 62.94%,0.43% 56.53%,0% 50%,0.43% 43.47%,1.7% 37.06%,3.81% 30.87%,6.7% 25%,10.33% 19.56%,14.64% 14.64%,19.56% 10.33%,25% 6.7%,30.87% 3.81%,37.06% 1.7%,43.47% 0.43%);
+    --cs-shape-cookie9: polygon(50% 0%,56.12% 3.49%,60.73% 9.95%,65.45% 12.69%,72.5% 11.03%,80.21% 10.63%,84.32% 15.68%,84.18% 23.77%,84.64% 30%,89.81% 33.51%,96.88% 37.44%,99.19% 43.52%,95% 50%,90.04% 55.27%,90.05% 60.73%,93.34% 67.95%,93.3% 75%,87.22% 78.56%,79.32% 79.32%,74.58% 82.04%,72.5% 88.97%,68.99% 95.84%,62.56% 96.88%,55.62% 92.72%,50% 90%,44.38% 92.72%,37.44% 96.88%,31.01% 95.84%,27.5% 88.97%,25.42% 82.04%,20.68% 79.32%,12.78% 78.56%,6.7% 75%,6.66% 67.95%,9.95% 60.73%,9.96% 55.27%,5% 50%,0.81% 43.52%,3.12% 37.44%,10.19% 33.51%,15.36% 30%,15.82% 23.77%,15.68% 15.68%,19.79% 10.63%,27.5% 11.03%,34.55% 12.69%,39.27% 9.95%,43.88% 3.49%);
+    --cs-shape-cookie4: polygon(50% 0%,56.4% 1.36%,62.04% 5.08%,66.46% 10.27%,69.75% 15.79%,72.49% 20.7%,75.46% 24.54%,79.3% 27.51%,84.21% 30.25%,89.73% 33.54%,94.92% 37.96%,98.64% 43.6%,100% 50%,98.64% 56.4%,94.92% 62.04%,89.73% 66.46%,84.21% 69.75%,79.3% 72.49%,75.46% 75.46%,72.49% 79.3%,69.75% 84.21%,66.46% 89.73%,62.04% 94.92%,56.4% 98.64%,50% 100%,43.6% 98.64%,37.96% 94.92%,33.54% 89.73%,30.25% 84.21%,27.51% 79.3%,24.54% 75.46%,20.7% 72.49%,15.79% 69.75%,10.27% 66.46%,5.08% 62.04%,1.36% 56.4%,0% 50%,1.36% 43.6%,5.08% 37.96%,10.27% 33.54%,15.79% 30.25%,20.7% 27.51%,24.54% 24.54%,27.51% 20.7%,30.25% 15.79%,33.54% 10.27%,37.96% 5.08%,43.6% 1.36%);
+    --cs-shape-sunny: polygon(50% 0%,56.13% 3.4%,60.61% 10.4%,64.54% 14.89%,70.5% 14.49%,78.61% 12.71%,85.36% 14.64%,87.29% 21.39%,85.51% 29.5%,85.11% 35.46%,89.6% 39.39%,96.6% 43.87%,100% 50%,96.6% 56.13%,89.6% 60.61%,85.11% 64.54%,85.51% 70.5%,87.29% 78.61%,85.36% 85.36%,78.61% 87.29%,70.5% 85.51%,64.54% 85.11%,60.61% 89.6%,56.13% 96.6%,50% 100%,43.87% 96.6%,39.39% 89.6%,35.46% 85.11%,29.5% 85.51%,21.39% 87.29%,14.64% 85.36%,12.71% 78.61%,14.49% 70.5%,14.89% 64.54%,10.4% 60.61%,3.4% 56.13%,0% 50%,3.4% 43.87%,10.4% 39.39%,14.89% 35.46%,14.49% 29.5%,12.71% 21.39%,14.64% 14.64%,21.39% 12.71%,29.5% 14.49%,35.46% 14.89%,39.39% 10.4%,43.87% 3.4%);
+    --cs-shape-softburst: polygon(50% 0%,56.37% 1.61%,61.67% 6.43%,67.64% 7.42%,74.62% 7.36%,80.41% 10.37%,84.14% 15.86%,84.85% 23.26%,90.64% 26.54%,95.8% 31.03%,98.11% 37.11%,97.24% 43.78%,92% 50%,97.24% 56.22%,98.11% 62.89%,95.8% 68.97%,90.64% 73.46%,84.85% 76.74%,84.14% 84.14%,80.41% 89.63%,74.62% 92.64%,67.64% 92.58%,61.67% 93.57%,56.37% 98.39%,50% 100%,43.63% 98.39%,38.33% 93.57%,32.36% 92.58%,25.38% 92.64%,19.59% 89.63%,15.86% 84.14%,15.15% 76.74%,9.36% 73.46%,4.2% 68.97%,1.89% 62.89%,2.76% 56.22%,8% 50%,2.76% 43.78%,1.89% 37.11%,4.2% 31.03%,9.36% 26.54%,15.15% 23.26%,15.86% 15.86%,19.59% 10.37%,25.38% 7.36%,32.36% 7.42%,38.33% 6.43%,43.63% 1.61%);
+    --cs-shape-clover4: polygon(50% 0%,56.46% 0.9%,62.46% 3.52%,67.56% 7.59%,71.5% 12.76%,74.12% 18.56%,75.46% 24.54%,81.44% 25.88%,87.24% 28.5%,92.41% 32.44%,96.48% 37.54%,99.1% 43.54%,100% 50%,99.1% 56.46%,96.48% 62.46%,92.41% 67.56%,87.24% 71.5%,81.44% 74.12%,75.46% 75.46%,74.12% 81.44%,71.5% 87.24%,67.56% 92.41%,62.46% 96.48%,56.46% 99.1%,50% 100%,43.54% 99.1%,37.54% 96.48%,32.44% 92.41%,28.5% 87.24%,25.88% 81.44%,24.54% 75.46%,18.56% 74.12%,12.76% 71.5%,7.59% 67.56%,3.52% 62.46%,0.9% 56.46%,0% 50%,0.9% 43.54%,3.52% 37.54%,7.59% 32.44%,12.76% 28.5%,18.56% 25.88%,24.54% 24.54%,25.88% 18.56%,28.5% 12.76%,32.44% 7.59%,37.54% 3.52%,43.54% 0.9%);
+    --cs-shape-pentagon: polygon(50% 11.59%,54.85% 13.17%,59.47% 14.67%,64.02% 16.15%,68.67% 17.66%,73.59% 19.26%,78.99% 21.01%,85.16% 23.02%,86.53% 28.91%,86.53% 34.87%,86.53% 40.21%,86.53% 45.19%,86.53% 50%,86.53% 54.81%,86.53% 59.79%,86.53% 65.13%,86.53% 71.09%,85.16% 76.98%,78.99% 78.99%,73.59% 80.74%,68.67% 82.34%,64.02% 83.85%,59.47% 85.33%,54.85% 86.83%,50% 88.41%,44.72% 90.12%,38.73% 92.07%,33.61% 89.58%,30.01% 84.63%,26.81% 80.22%,23.85% 76.15%,21.01% 72.24%,18.19% 68.36%,15.29% 64.38%,12.21% 60.13%,8.79% 55.43%,4.85% 50%,8.79% 44.57%,12.21% 39.87%,15.29% 35.62%,18.19% 31.64%,21.01% 27.76%,23.85% 23.85%,26.81% 19.78%,30.01% 15.37%,33.61% 10.42%,38.73% 7.93%,44.72% 9.88%);
+    --cs-shape-oval: polygon(50% 0%,56.49% 0.68%,62.68% 2.67%,68.33% 5.75%,73.28% 9.68%,77.48% 14.19%,80.93% 19.07%,83.7% 24.14%,85.84% 29.31%,87.43% 34.5%,88.52% 39.68%,89.16% 44.84%,89.37% 50%,89.16% 55.16%,88.52% 60.32%,87.43% 65.5%,85.84% 70.69%,83.7% 75.86%,80.93% 80.93%,77.48% 85.81%,73.28% 90.32%,68.33% 94.25%,62.68% 97.33%,56.49% 99.32%,50% 100%,43.51% 99.32%,37.32% 97.33%,31.67% 94.25%,26.72% 90.32%,22.52% 85.81%,19.07% 80.93%,16.3% 75.86%,14.16% 70.69%,12.57% 65.5%,11.48% 60.32%,10.84% 55.16%,10.63% 50%,10.84% 44.84%,11.48% 39.68%,12.57% 34.5%,14.16% 29.31%,16.3% 24.14%,19.07% 19.07%,22.52% 14.19%,26.72% 9.68%,31.67% 5.75%,37.32% 2.67%,43.51% 0.68%);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-/* Prototyp a/, b/, c/: dieselben Komponenten, aber das Dokument scrollt.
+/* Prototyp a/ bis f/: dieselben Komponenten, aber das Dokument scrollt.
    Die oberste Seite liegt im Fluss (Statusleisten-Tap, Scroll-Anchoring, natives 120-Hz-Scrollen in Safari);
    verdeckte Seiten sind eingefroren (is-frozen: fixed, interner Scrollstand). Leisten deckend in Seitenfarbe. */
 
@@ -71,11 +71,14 @@
   /* Weg zurück: App, Richtung, Vergleich (Mehr-Sheet und Seitenleiste) */
   .cs-protoswitch { display: grid; gap: var(--cs-space-150); margin-top: var(--cs-space-300); padding-top: var(--cs-space-200); border-top: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
   .cs-protoswitch__row { display: grid; gap: var(--cs-space-075); }
-  .cs-protoswitch__label { font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-muted); padding-left: var(--cs-space-050); }
+  .cs-protoswitch__label { font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-muted); padding-left: var(--cs-space-100); }
   .cs-protoswitch__seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 2px; border-radius: var(--cs-radius-250); background: var(--cs-color-bg-fill); }
   .cs-protoswitch__seg button { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: var(--cs-space-075); padding: 0 var(--cs-space-050); border-radius: calc(var(--cs-radius-250) - 2px); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); white-space: nowrap; min-width: 0; }
   .cs-protoswitch__seg button[aria-pressed="true"] { background: var(--cs-color-bg-surface); color: var(--cs-color-text-default); font-weight: var(--cs-font-weight-semibold); box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 0 0 .5px rgb(0 0 0 / .06); }
   .cs-protoswitch__seg b { font-weight: 700; }
+  /* Sechs Richtungen: zwei Reihen zu drei */
+  .cs-protoswitch__seg--grid { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cs-protoswitch--side .cs-protoswitch__seg--grid { grid-template-columns: minmax(0, 1fr); }
   .cs-protoswitch__note { font-size: var(--cs-font-size-subhead); color: var(--cs-color-text-muted); }
   .cs-logo--xs { width: 20px; height: 20px; border-radius: 6px; }
   .cs-logo--xs svg { width: 12px; height: 12px; }

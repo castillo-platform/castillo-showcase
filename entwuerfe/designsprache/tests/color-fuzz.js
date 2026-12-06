@@ -117,7 +117,7 @@ for (const g of grounds) {
 for (const app of APPS) {
   const css = fs.readFileSync(path.join(__dirname, '..', 'accents', `accent-${app.id}.css`), 'utf8');
   for (const g of grounds) {
-    const r = C.roles(app.seed, g);
+    const r = C.roles(app.seed, g, app.hand);
     const block = css.split(`[data-cs-theme="${g.id}"][data-cs-app="${app.id}"]`)[1] || '';
     if (!block.includes(`--cs-color-text-accent: ${r.textAccent};`)) fail(`accent-${app.id}.css veraltet für ${g.id} (node color.js build)`);
   }

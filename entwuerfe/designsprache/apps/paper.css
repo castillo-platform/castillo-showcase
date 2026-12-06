@@ -1,0 +1,311 @@
+/* cs · App-Ebene paper: nur Regeln, die allein Paper betreffen (Phase B).
+   Ebene cs.app.paper liegt nach cs.components und vor cs.mock (tokens/base.css): App-Regeln schlagen Komponenten,
+   Themes setzen weiter nur Tokens. Selektoren mit [data-cs-app="paper"] eingrenzen, wenn eine Klasse auch anderswo vorkommt.
+   App-eigene Bausteine (Runde 9, nah an der echten App „Atelier“, aber auf neutralem Grund):
+     cs-pp-sheet    Dokument-Blatt A4 (210:297), Briefkopf in Absenderfarbe; mehrseitig als versetzter Stapel
+     cs-pp-mono     Absender-Kennung 40, Radius 6, Initialen weiss auf der Absenderfarbe
+     cs-pp-stamp    Stempel: Rahmen 1.5 in der Statusfarbe, Radius 4, 32 hoch (Raster), Rand 12, Text 14
+     cs-pp-figures  Zahlenband: 22 tabellarisch über 14, Haarlinien statt Kästen
+     cs-pp-due      Frist-Zeile: Tag 22 über Monat 14 (tabellarisch), Textaktionen 44 hoch
+     cs-pp-view     Mappe (gespeicherte Ansicht): Fläche mit Reiter, Radius 10
+     cs-pp-walk     Eingang durchgehen: Fortschritt, Blatt 232, Ablageziel als Stempel
+     cs-pp-scan     Scannen-Taste in der Tab-Leiste: gefüllte Akzentfläche 56 × 32, Radius 10 */
+@layer cs.app.paper {
+  [data-cs-app="paper"] {
+    --cs-pp-paper: #fff;
+    --cs-pp-ink: rgb(0 0 0 / .13);
+    --cs-pp-ink-strong: rgb(0 0 0 / .42);
+  }
+
+  /* ================= Navigation: Scannen als Hauptaktion, Verträge im Mehr-Sheet ================= */
+  [data-cs-app="paper"] .cs-tabbar > .cs-tab[data-tab="due"] { display: none; }
+  [data-cs-app="paper"] .cs-tabbar:has(> .cs-tab[data-tab="due"][aria-current="page"]) > [data-action="more"] { color: var(--cs-color-text-default); }
+  [data-cs-app="paper"] .cs-tabbar:has(> .cs-tab[data-tab="due"][aria-current="page"]) > [data-action="more"] .cs-tab__icon { color: var(--cs-color-text-accent); }
+  [data-cs-app="paper"] .cs-tabbar > .cs-tab[data-tab="scan"] { color: var(--cs-color-text-default); }
+  [data-cs-app="paper"] .cs-tabbar > .cs-tab[data-tab="scan"] .cs-tab__icon { width: 56px; height: 32px; margin: -4px 0; place-items: center; border-radius: var(--cs-radius-surface); background: var(--cs-color-bg-accent); color: var(--cs-color-text-on-accent); }
+  [data-cs-app="paper"] .cs-tabbar > .cs-tab[data-tab="scan"] .cs-tab__label { font-weight: var(--cs-font-weight-semibold); }
+
+  /* ================= Blatt (A4) ================= */
+  .cs-pp-sheet { --cs-pp-w: 36px; position: relative; display: block; flex: none; width: var(--cs-pp-w); aspect-ratio: 210 / 297; background: var(--cs-pp-paper); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 0 1px 2px rgb(0 0 0 / .06); }
+  .cs-pp-sheet.is-multi { box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 3px 3px 0 -0.5px var(--cs-pp-paper), 3px 3px 0 0 var(--cs-color-border-separator); margin: 0 3px 3px 0; }
+  .cs-pp-sheet > svg { display: block; width: 100%; height: 100%; }
+  .cs-pp-sheet--xs { --cs-pp-w: 30px; }
+  .cs-pp-sheet--md { --cs-pp-w: 40px; }
+  .cs-pp-sheet--lg { --cs-pp-w: 132px; }
+  .cs-pp-sheet--xl { --cs-pp-w: min(232px, 58vw); }
+  .cs-pp-sheet--lg.is-multi, .cs-pp-sheet--xl.is-multi { box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 5px 5px 0 -0.5px var(--cs-pp-paper), 5px 5px 0 0 var(--cs-color-border-separator), 10px 10px 0 -0.5px var(--cs-pp-paper), 10px 10px 0 0 var(--cs-color-border-separator), 0 8px 24px -12px rgb(0 0 0 / .25); margin: 0 10px 10px 0; }
+  .cs-pp-paper { fill: var(--cs-pp-paper); }
+  .cs-pp-l { fill: var(--cs-pp-ink); }
+  .cs-pp-l2 { fill: var(--cs-pp-ink-strong); }
+  .cs-pp-rule { fill: var(--cs-pp-ink); }
+  .cs-pp-cut { stroke: rgb(0 0 0 / .3); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .cs-pp-qr { fill: rgb(0 0 0 / .72); }
+  .cs-pp-sign { fill: none; stroke: #2f4f8f; stroke-width: 2.5; stroke-linecap: round; }
+
+  /* ================= Absender-Kennung, Stempel, Beträge ================= */
+  .cs-pp-mono { --cs-pp-s: 2.5rem; flex: none; display: grid; place-items: center; width: var(--cs-pp-s); height: var(--cs-pp-s); border-radius: var(--cs-radius-control); background: var(--cs-pp-c); color: #fff; font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); letter-spacing: .02em; line-height: 1; }
+  .cs-pp-stamp { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--cs-space-150); border: 1.5px solid currentColor; border-radius: var(--cs-radius-tag); color: var(--cs-pp-tone, var(--cs-color-text-muted)); font-size: var(--cs-font-size-subhead); line-height: 1; font-weight: var(--cs-font-weight-semibold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cs-pp-amt, .cs-pp-date { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cs-pp-cur { color: var(--cs-color-text-muted); font-weight: var(--cs-font-weight-regular); }
+  .cs-pp-note { margin: var(--cs-space-100) var(--cs-section-inset) var(--cs-space-150); font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); text-wrap: pretty; }
+  .cs-pp-link { color: var(--cs-color-text-link); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); }
+
+  /* ================= Zahlenband ================= */
+  .cs-pp-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--cs-space-050) 0 0; padding: 0 var(--cs-section-inset); }
+  .cs-pp-figure { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--cs-space-025); padding: var(--cs-space-050) var(--cs-space-100) var(--cs-space-050) 0; min-width: 0; }
+  .cs-pp-figure + .cs-pp-figure { padding-left: var(--cs-space-150); border-left: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
+  .cs-pp-figure dd { font-size: var(--cs-type-22); line-height: var(--cs-line-height-title-1); font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; }
+  .cs-pp-figure dt { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); text-wrap: balance; hyphens: auto; }
+
+  /* ================= Start: Fristen, Hinweis, Eingang ================= */
+  .cs-pp-duegroup { --cs-row-lead-size: 44px; }
+  .cs-row.cs-pp-due { grid-template-columns: var(--cs-row-lead-size) minmax(0, 1fr) auto; align-items: start; min-height: 0; padding-top: var(--cs-space-150); padding-bottom: 0; }
+  .cs-pp-due__date { display: flex; flex-direction: column; align-items: center; font-variant-numeric: tabular-nums; }
+  .cs-pp-due__date b { font-size: var(--cs-type-22); line-height: var(--cs-line-height-title-1); font-weight: var(--cs-font-weight-semibold); }
+  .cs-pp-due__date span { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); }
+  .cs-pp-due .cs-row__title { font-weight: var(--cs-font-weight-semibold); }
+  .cs-pp-due .cs-row__end { gap: var(--cs-space-025); }
+  .cs-pp-due__acts { display: flex; gap: var(--cs-space-050); padding: 0 var(--cs-row-padding-x) var(--cs-space-050) calc(var(--cs-row-padding-x) + var(--cs-row-lead-size) + var(--cs-row-gap) - var(--cs-space-150)); }
+  .cs-btn.cs-pp-textbtn { min-height: 44px; padding: 0 var(--cs-space-150); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); }
+  .cs-pp-morerow .cs-row__title { color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-semibold); }
+  .cs-group > li:has(> .cs-pp-morerow)::before { left: var(--cs-row-padding-x); }
+  .cs-pp-notice { margin-top: var(--cs-space-300); }
+  .cs-pp-notice .cs-row__title { font-weight: var(--cs-font-weight-semibold); }
+  .cs-section.cs-pp-inhead { align-items: center; margin-bottom: var(--cs-space-150); }
+  .cs-pp-inhead h2 { align-self: flex-end; }
+  .cs-pp-inhead__acts { display: flex; align-items: center; gap: var(--cs-space-050); margin: calc(-1 * var(--cs-space-100)) calc(-1 * var(--cs-space-100)) calc(-1 * var(--cs-space-100)) 0; }
+  .cs-pp-ingroup { --cs-row-lead-size: 40px; }
+  .cs-group > li.cs-pp-inli { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-right: var(--cs-row-padding-x); }
+  .cs-row.cs-pp-in { grid-template-columns: var(--cs-row-lead-size) minmax(0, 1fr); min-height: 80px; padding-right: var(--cs-space-150); padding-top: var(--cs-space-150); padding-bottom: var(--cs-space-150); }
+  .cs-pp-in .cs-row__subtitle { margin: 0 0 var(--cs-space-025); }
+  .cs-pp-in .cs-row__title { font-weight: var(--cs-font-weight-semibold); }
+
+  /* ================= Ablage: Mappen, Facetten, Jahre, Zeilen ================= */
+  .cs-pp-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--cs-space-150); margin: var(--cs-space-200) 0 var(--cs-space-200); }
+  .cs-pp-views > li { display: flex; }
+  .cs-pp-view { position: relative; width: 100%; min-height: 64px; margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: var(--cs-space-100) var(--cs-space-150); text-align: left; background: var(--cs-color-bg-surface); border-radius: 0 var(--cs-radius-surface) var(--cs-radius-surface) var(--cs-radius-surface); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator); }
+  .cs-pp-view::before { content: ''; position: absolute; left: 0; bottom: 100%; width: 44%; height: 8px; background: inherit; border-radius: var(--cs-radius-tag) var(--cs-radius-tag) 0 0; box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator); clip-path: inset(-1px -1px 0 -1px); }
+  .cs-pp-view__title { font-size: var(--cs-font-size-body); line-height: var(--cs-line-height-body); font-weight: var(--cs-font-weight-semibold); max-width: 100%; text-wrap: balance; hyphens: auto; }
+  .cs-pp-view__meta { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; }
+  .cs-pp-view.is-pressed { background: var(--cs-color-bg-pressed); }
+  .cs-pp-facets { margin-top: var(--cs-space-200); }
+  .cs-pp-facets .cs-chip__pill { gap: var(--cs-space-050); }
+  .cs-pp-chev { width: 16px; height: 16px; opacity: .7; }
+  .cs-section.cs-pp-year { align-items: baseline; justify-content: flex-start; margin-top: var(--cs-space-300); }
+  .cs-pp-year h2 { font-size: var(--cs-type-22); line-height: var(--cs-line-height-title-1); font-weight: var(--cs-font-weight-bold); color: var(--cs-color-text-default); font-variant-numeric: tabular-nums; }
+  .cs-pp-docgroup { --cs-row-lead-size: 36px; }
+  .cs-row.cs-pp-docrow { min-height: 68px; }
+  .cs-pp-docrow .cs-row__lead { place-items: start center; }
+  .cs-pp-docrow .cs-row__end { gap: var(--cs-space-025); }
+  .cs-pp-docrow .cs-row__meta { max-width: 7.5em; overflow: visible; text-overflow: clip; white-space: normal; text-align: end; text-wrap: balance; }
+  .cs-pp-sndgroup { --cs-row-lead-size: 40px; }
+
+  /* ================= Verträge ================= */
+  .cs-pp-ctsearch { margin-top: var(--cs-space-200); }
+  .cs-pp-ctsearch + * { margin-top: 0; }
+  [data-cs-app="paper"] .cs-page .cs-results > .cs-chips-wrap:first-child { margin-top: var(--cs-space-150); }
+  .cs-pp-ctgroup { --cs-row-lead-size: 40px; }
+  .cs-row.cs-pp-ctrow { min-height: 80px; align-items: center; padding-top: var(--cs-space-150); padding-bottom: var(--cs-space-150); }
+  .cs-pp-ctrow .cs-row__title { font-weight: var(--cs-font-weight-semibold); }
+  .cs-pp-ctrow .cs-row__snippet .cs-pp-cur { color: inherit; }
+  .cs-pp-ctrow .cs-row__value { font-weight: var(--cs-font-weight-semibold); }
+  .cs-pp-proposal { margin: 0 var(--cs-row-padding-x) var(--cs-space-150) calc(var(--cs-row-padding-x) + var(--cs-row-lead-size) + var(--cs-row-gap)); padding: var(--cs-space-150); border-radius: var(--cs-radius-surface); background: var(--cs-color-bg-fill); font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); }
+  .cs-pp-proposal--note { padding: 0; background: none; }
+  .cs-pp-proposal__main { margin-top: var(--cs-space-050); font-size: var(--cs-font-size-body); line-height: var(--cs-line-height-body); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-default); }
+  .cs-pp-proposal__terms { margin-top: var(--cs-space-050); text-wrap: pretty; }
+  .cs-pp-proposal__acts { display: flex; flex-wrap: wrap; gap: var(--cs-space-100); margin-top: var(--cs-space-150); }
+
+  /* ================= Dokument ================= */
+  .cs-pp-dochead { display: flex; align-items: center; gap: var(--cs-space-150); padding: var(--cs-space-050) var(--cs-section-inset) 0; }
+  .cs-pp-dochead p { min-width: 0; font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); }
+  .cs-pp-dochead__from { display: block; font-size: var(--cs-font-size-body); line-height: var(--cs-line-height-body); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-default); }
+  .cs-pp-docview { display: flex; align-items: flex-end; gap: var(--cs-space-300); margin: var(--cs-space-300) 0 var(--cs-space-300); padding: 0 var(--cs-section-inset); }
+  .cs-pp-docview__main { display: block; flex: none; }
+  .cs-pp-docview__side { display: flex; flex-direction: column; align-items: flex-start; gap: var(--cs-space-150); min-width: 0; }
+  .cs-pp-docview__size { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; }
+  .cs-pp-strip { display: flex; gap: var(--cs-space-100); }
+  .cs-pp-strip__page { display: block; width: 32px; aspect-ratio: 210 / 297; background: var(--cs-pp-paper); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator); }
+  .cs-pp-strip__page svg { display: block; width: 100%; height: 100%; }
+  .cs-pp-strip__page.is-on { outline: 2px solid var(--cs-color-text-default); outline-offset: 2px; }
+  .cs-pp-file { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+  .cs-pp-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cs-space-100); }
+  .cs-pp-toolbar .cs-btn { padding: 0 var(--cs-space-100); }
+  @media (max-width: 359px) { .cs-pp-toolbar .cs-btn > .cs-i { display: none; } } /* 320: nur Wörter, sonst klebt der Text am Knopfrand */
+  .cs-pp-footer2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cs-space-150); }
+
+  /* ================= Eingang durchgehen ================= */
+  .cs-pp-walk { padding: 0 var(--cs-section-inset); }
+  .cs-pp-walk__progress { display: flex; align-items: center; gap: var(--cs-space-150); min-height: 24px; font-size: var(--cs-font-size-subhead); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cs-pp-walk__track { flex: 1; height: 2px; border-radius: 1px; background: var(--cs-color-border-separator); overflow: hidden; }
+  .cs-pp-walk__track i { display: block; height: 100%; background: var(--cs-color-indicator-accent); }
+  .cs-pp-walk__sheet { display: block; width: fit-content; margin: var(--cs-space-200) auto var(--cs-space-300); }
+  .cs-pp-walk__meta { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); }
+  .cs-pp-walk .cs-hero__title { display: block; margin-top: var(--cs-space-050); text-align: left; }
+  .cs-pp-walk .cs-hero__title:focus { outline: none; }
+  .cs-pp-walk__facts { display: flex; flex-wrap: wrap; gap: var(--cs-space-100) var(--cs-space-400); margin-top: var(--cs-space-150); }
+  .cs-pp-walk__facts dt { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); }
+  .cs-pp-walk__facts dd { font-size: var(--cs-font-size-headline); line-height: var(--cs-line-height-headline); font-weight: var(--cs-font-weight-semibold); }
+  .cs-pp-walk__to { display: flex; align-items: center; flex-wrap: wrap; gap: var(--cs-space-150); margin-top: var(--cs-space-200); font-size: var(--cs-font-size-subhead); color: var(--cs-color-text-muted); }
+  .cs-pp-walk__more { display: flex; flex-wrap: wrap; align-items: center; margin: var(--cs-space-150) calc(-1 * var(--cs-space-150)) 0; }
+  .cs-pp-walk__more .cs-btn { min-height: 44px; font-size: var(--cs-font-size-body); }
+  .cs-pp-walk__next { margin-left: auto; }
+  .cs-pp-walk__next .cs-i { width: 16px; height: 16px; }
+  .cs-pp-walk + .cs-danger-zone { margin-top: var(--cs-space-600); }
+
+  /* ================= Scannen, Fragen ================= */
+  .cs-pp-scan { display: grid; justify-items: center; padding: var(--cs-space-300) 0 var(--cs-space-300); }
+  .cs-pp-scan__frame { position: relative; width: min(220px, 56vw); aspect-ratio: 210 / 297; display: grid; place-items: center; }
+  .cs-pp-scan__frame > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--cs-color-indicator-accent); stroke-width: 4; stroke-linecap: round; overflow: visible; }
+  .cs-pp-scan__ghost { display: block; width: 76%; aspect-ratio: 210 / 297; opacity: .55; box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator); }
+  .cs-pp-scan__ghost svg { display: block; width: 100%; height: 100%; }
+  .cs-pp-scan__hint { max-width: 32ch; margin-top: var(--cs-space-300); text-align: center; font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); text-wrap: pretty; }
+  .cs-pp-askintro { margin: var(--cs-space-100) var(--cs-section-inset) 0; font-size: var(--cs-font-size-body); line-height: var(--cs-line-height-body); color: var(--cs-color-text-muted); text-wrap: pretty; }
+
+  /* ================= Ablegen-Moment: Stempel auf dem Blatt ================= */
+  .cs-stamp { position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; padding: 6px 12px; border: 2.5px solid var(--cs-color-text-accent); border-radius: var(--cs-radius-tag); color: var(--cs-color-text-accent); background: rgb(255 255 255 / .92); font-size: var(--cs-font-size-subhead); line-height: 1.15; transform: translate(-50%, -50%) rotate(-9deg) scale(1.7); opacity: 0; transition: transform var(--cs-motion-spring-effects), opacity 120ms linear; }
+  .cs-stamp b { font-weight: 800; font-size: 1.1em; }
+  .cs-stamp span { font-size: .78em; font-weight: var(--cs-font-weight-semibold); white-space: nowrap; }
+  .is-stamped .cs-stamp { transform: translate(-50%, -50%) rotate(-9deg) scale(1); opacity: 1; }
+  .cs-pp-sheet--xl .cs-stamp { padding: 8px 16px; border-width: 3.5px; font-size: var(--cs-font-size-body); }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-stamp { transform: translate(-50%, -50%) rotate(-9deg); transition: opacity 150ms linear; }
+  }
+  @container style(--cs-v-paper: stack) {
+    /* Richtung B: Blatt-Vorschau der bisherigen Detailseite (Finance, Omni) gestapelt, nie gedreht */
+    .cs-thumb { overflow: visible; box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 3px 3px 0 0 var(--cs-color-bg-surface), 3px 3px 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 6px 6px 0 0 var(--cs-color-bg-surface), 6px 6px 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 0 4px 10px -4px rgb(70 50 20 / .25); }
+    .cs-thumb > svg { border-radius: inherit; }
+    .cs-stamp { padding: 8px 16px; border-width: 3.5px; font-size: var(--cs-font-size-body); }
+  }
+
+  /* ================= Runde 9: Feinschliff Zeilen ================= */
+  .cs-pp-docrow > .cs-row__chev, .cs-pp-ctrow > .cs-row__chev { display: none; } /* die ganze Zeile ist der Treffer; Platz für den Titel */
+  .cs-row.cs-pp-docrow, .cs-row.cs-pp-ctrow { grid-template-columns: var(--cs-row-lead-size) minmax(0, 1fr) auto; }
+  .cs-pp-docrow .cs-row__title, .cs-pp-ctrow .cs-row__title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty; }
+  .cs-pp-ctrow .cs-row__subtitle, .cs-pp-ctrow .cs-row__snippet { white-space: normal; text-wrap: pretty; }
+  .cs-pp-ctrow .cs-row__end { max-width: 8.5em; }
+  .cs-pp-due .cs-row__end { max-width: 7em; }
+  .cs-pp-due .cs-row__meta, .cs-pp-ctrow .cs-row__meta { white-space: normal; text-wrap: balance; }
+  .cs-pp-docrow .cs-row__subtitle { gap: var(--cs-space-050); }
+  .cs-pp-docrow .cs-row__subtitle > .cs-pp-from { flex: 0 1 auto; min-width: 0; }
+  .cs-pp-docrow .cs-row__subtitle > .cs-pp-date { flex: none; overflow: visible; }
+  .cs-pp-fields .cs-pp-pen { width: 16px; height: 16px; color: var(--cs-color-text-muted); stroke-width: 1.8; margin-right: 0; }
+  .cs-pp-walk__more .cs-btn--quiet { color: var(--cs-color-text-default); }
+
+  /* ================= Runde 9b: Signatur und Dichte (Rückmeldung Koordinator) ================= */
+  /* Abschnittstitel als Typo-Hierarchie: 22/600 in Textfarbe, Zähler grau direkt daneben; Akzent nur für Aktionen und Status */
+  .cs-section.cs-pp-head { justify-content: flex-start; align-items: baseline; gap: var(--cs-space-100); margin-top: var(--cs-space-300); margin-bottom: var(--cs-space-100); }
+  .cs-section.cs-pp-head h2, [data-cs-app] .cs-section.cs-pp-head h2 { font-family: inherit; font-size: var(--cs-type-22); line-height: 28px; font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-default); letter-spacing: -0.01em; }
+  /* EI 6: ausgewogen und kräftig zeigen die App-Farbe an Abschnittstiteln (Token) und an der ersten Kennzahl */
+  @container style(--cs-v-accent: ausgewogen) or style(--cs-v-accent: kraeftig) {
+    .cs-pp-figure:first-child dd { color: var(--cs-color-text-accent-tint); }
+    .cs-section.cs-pp-head > .cs-section__side { color: var(--cs-color-text-accent-tint); }
+  }
+  .cs-section.cs-pp-inhead { align-items: center; justify-content: space-between; margin-bottom: var(--cs-space-100); }
+
+  /* Zahlenband: mittlere Spalte breiter, damit „Diese Woche fällig“ eine Zeile bleibt (sonst „Diese Woche / fällig“) */
+  .cs-pp-figures { grid-template-columns: repeat(3, auto); margin-top: 0; } /* Spalten nach Inhalt, Rest gleich verteilt: Labels bleiben einzeilig, wo Platz ist */
+  .cs-pp-figure { gap: 0; padding-top: 0; padding-bottom: 0; }
+  .cs-pp-figure dd { font-size: var(--cs-type-34, 34px); line-height: 40px; letter-spacing: -0.02em; }
+
+  /* Kalenderblatt: Papers Signatur. Weisse Fläche, Haarlinie, Radius 6, 52×48 (PR 16: 48 hoch; 52 statt 44 breit wegen 8 Rand um „NOV“), wächst mit der Textgrösse (Glyphen ≥ 8 px vom Rand), Monat 14 versal in Akzent, Tag 20 tabellarisch */
+  .cs-pp-duegroup { --cs-row-lead-size: max(52px, 1.96rem + 20px); } /* 52 breit (NOV braucht 8 Rand), wächst mit der Textgrösse, sonst klebt „NOV“ am Rand */
+  .cs-pp-cal { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 52px; min-height: 48px; padding: var(--cs-space-100); border: var(--cs-border-width-hairline, 1px) solid var(--cs-color-border-separator); border-radius: 6px; background: var(--cs-color-bg-surface); font-variant-numeric: tabular-nums; }
+  .cs-pp-cal__m { font-size: var(--cs-font-size-subhead); line-height: 1; font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-accent); letter-spacing: 0; }
+  .cs-pp-cal__d { font-size: 1.25rem; line-height: 1; font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-default); }
+  /* Dichte: Titel höchstens 2 Zeilen, Absender 1 Zeile, Status eine Zeile unter dem Betrag */
+  .cs-row.cs-pp-due { padding-top: var(--cs-space-150); gap: 0 var(--cs-row-gap); }
+  .cs-pp-due .cs-row__title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty; hyphens: auto; }
+  .cs-pp-due .cs-row__subtitle { white-space: nowrap; overflow: hidden; }
+  .cs-pp-due .cs-row__subtitle > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .cs-pp-due .cs-row__end { max-width: none; }
+  .cs-pp-due .cs-row__meta { white-space: nowrap; text-wrap: nowrap; }
+  /* Fertig / Nicht für mich: kompakte Textzeile, Treffer 44 hoch, sichtbar nur die Wörter */
+  .cs-pp-due__acts { padding-bottom: var(--cs-space-050); padding-left: calc(var(--cs-row-padding-x) + var(--cs-row-lead-size) + var(--cs-row-gap) - var(--cs-space-150)); } /* PR 17: näher an den Eintrag, Einzug ganzzahlig */
+  .cs-row.cs-pp-due { padding-bottom: 0; }
+
+  /* „Paper ist aufgefallen“: aufklappbar, Glyphen in Textfarbe */
+  .cs-pp-notice { margin-top: var(--cs-space-200); }
+  .cs-row.cs-pp-noticehead { grid-template-columns: var(--cs-row-lead-size) minmax(0, 1fr) auto; width: 100%; text-align: left; }
+  .cs-pp-noticehead .cs-row__title { font-weight: var(--cs-font-weight-semibold); }
+  .cs-pp-noticehead .cs-row__subtitle > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .cs-pp-glyphs { display: inline-flex; align-items: center; color: var(--cs-color-text-default); }
+  .cs-pp-glyphs .cs-i { width: 18px; height: 18px; }
+  .cs-pp-glyphs .cs-i + .cs-i { margin-left: -4px; }
+  .cs-pp-noticechev { transition: transform var(--cs-motion-duration-short, .2s); }
+  .cs-pp-noticehead[aria-expanded="true"] .cs-pp-noticechev { transform: rotate(180deg); }
+  .cs-pp-notice .cs-row__icon { color: var(--cs-color-text-default); background: none; }
+
+  /* (Runde 9 Korrektur: omni.css ist auf [data-cs-app="omni"] gescopt, der !important-Schutz entfällt) */
+  @media (max-width: 359px) { [data-cs-app="paper"] .cs-pp-due .cs-row__title { display: block; -webkit-line-clamp: unset; } } /* 320: Titel ganz zeigen statt versteckter dritter Zeile */
+  [data-cs-app="paper"] :is(.cs-pp-due, .cs-pp-noticehead, .cs-pp-docrow, .cs-pp-in) .cs-row__subtitle { flex-wrap: nowrap; white-space: nowrap; }
+  [data-cs-app="paper"] :is(.cs-pp-due, .cs-pp-noticehead, .cs-pp-docrow, .cs-pp-in) .cs-row__subtitle > span { white-space: nowrap; }
+
+  /* Richtung D (iOS 26) und F: Zahlenband als Textreihe wie A (AK 4, PR 8: keine Kacheln mit Farbkreisen, Farbe nur an
+     der Zahl). Text-Aktionen in der App-Farbe (iOS-Tint), Scannen in der Glas-Kapsel ohne Farbfläche: Farbe nur im Tint. */
+  @container style(--cs-v-chrome: glass) {
+    .cs-pp-figure dd.cs-tone-warning { color: var(--cs-color-text-warning); }
+    .cs-pp-figure dd.cs-tone-negative { color: var(--cs-color-text-negative); }
+    .cs-btn.cs-pp-textbtn { color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-regular); }
+    [data-cs-app="paper"] .cs-tabbar:has(> .cs-tab[data-tab="due"][aria-current="page"]) > [data-action="more"] .cs-tab__icon { color: var(--cs-glass-ink-tab); } /* App-Farbe auf Glas über Dunklem < 3 */
+    [data-cs-app="paper"] .cs-tabbar > .cs-tab[data-tab="scan"] .cs-tab__icon { width: auto; height: auto; margin: 0; background: none; color: inherit; }
+  }
+}
+
+/* Richtung F Kombi (Runde 9): Glas-Navigation von D, Inhalt wie A. Zahlenband wie A (drei Zahlen 34 über 14 mit
+   Haarlinien, ohne Kacheln und Farbkreise), Text-Aktionen leise in Grau (A), Scannen als ruhiger Tab in der Kapsel (D). */
+@layer cs.app.paper {
+  @container style(--cs-v-mix: kombi) {
+    .cs-btn.cs-pp-textbtn { color: var(--cs-color-text-muted); font-weight: var(--cs-font-weight-semibold); }
+  }
+
+  /* ================= Runde 9 Korrektur (KERN) ================= */
+  /* VN 19: Blatt-Weiss der Karten und Blätter auch in A, C und F, Grund bleibt neutral */
+  [data-cs-app="paper"]:is([data-cs-theme="ruhig"], [data-cs-theme="praezise"], [data-cs-theme="kombi"]) { --cs-pp-paper: #fdfbf6; --cs-color-bg-surface: #fdfbf6; }
+  /* VN 20: Monogramm im Briefkopf grosser Blätter */
+  .cs-pp-lhmono { fill: #fff; font-size: 10px; font-weight: 700; letter-spacing: .04em; font-family: var(--cs-font-family-text, inherit); }
+  /* VN 9: Betrag rechts neben dem Titel, Art rechts neben der Meta-Zeile; der Absender läuft bis zur Art statt bis zur breitesten Spalte */
+  .cs-row.cs-pp-docrow { grid-template-columns: var(--cs-row-lead-size) minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: start; row-gap: 2px; }
+  .cs-pp-docrow > .cs-row__body, .cs-pp-docrow > .cs-row__end { display: contents; }
+  .cs-pp-docrow > .cs-row__lead { grid-column: 1; grid-row: 1 / 3; }
+  .cs-pp-docrow .cs-row__title { grid-column: 2; grid-row: 1; }
+  .cs-pp-docrow .cs-row__subtitle { grid-column: 2 / 4; grid-row: 2; min-width: 0; }
+  .cs-pp-docrow .cs-row__value { grid-column: 3; grid-row: 1; justify-self: end; text-align: end; }
+  .cs-pp-docrow .cs-row__subtitle > .cs-pp-from { overflow: hidden; text-overflow: ellipsis; }
+  .cs-pp-docrow .cs-row__subtitle > .cs-pp-kind { flex: none; margin-left: auto; padding-left: var(--cs-space-150); overflow: visible; }
+  .cs-pp-docrow .cs-pp-kind > .cs-pp-date { overflow: visible; }
+  /* VN 10: Mappe oder Suche als Linien-Glyphe vor dem Namen; „…“ als letzter Filter */
+  .cs-pp-view__glyph { flex: none; width: 18px; height: 18px; margin-bottom: var(--cs-space-050); color: var(--cs-color-text-muted); stroke-width: 2; }
+  .cs-pp-facetmore, .cs-pp-facetmore .cs-chip__pill { min-width: 44px; justify-content: center; }
+  .cs-pp-facetmore .cs-chip__pill { padding-inline: var(--cs-space-100); }
+  .cs-pp-facetmore .cs-i { width: 18px; height: 18px; }
+  /* VN 11 / EI 16: Löschen ruhig und grau ganz unten, Rot erst in der Rückfrage */
+  .cs-danger-zone.cs-pp-delete { display: flex; margin: var(--cs-space-400) calc(-1 * var(--cs-space-150)) 0; }
+  .cs-pp-walk + .cs-danger-zone.cs-pp-delete { margin-top: var(--cs-space-300); }
+  .cs-pp-delete .cs-btn { min-height: 44px; color: var(--cs-color-text-muted); font-weight: var(--cs-font-weight-medium); }
+  .cs-pp-delete .cs-i { width: 18px; height: 18px; }
+  /* AK 16: Zahl statt Icon-Bündel */
+  .cs-pp-noticecount { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--cs-radius-full, 999px); background: var(--cs-color-bg-fill); color: var(--cs-color-text-default); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; }
+  /* DE 1: KI-Ort „Fragen“ als Eingabepille auf dem Start */
+  .cs-pp-askwrap { position: relative; margin-top: var(--cs-space-300); border-radius: var(--cs-search-radius); }
+  .cs-pp-ask { display: flex; align-items: center; gap: var(--cs-space-150); min-height: 48px; padding: 0 var(--cs-space-200); border-radius: var(--cs-search-radius); background: var(--cs-color-bg-surface); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-prose); }
+  .cs-pp-ask .cs-i { width: 20px; height: 20px; color: var(--cs-color-text-accent); flex: none; }
+  .cs-pp-ask__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-pp-askwrap.is-thinking .cs-pp-ask__text { color: var(--cs-color-text-default); }
+  /* Mehr-Sheet: Personen rund, Darstellung als Segment */
+  .cs-pp-mono--round { --cs-pp-s: 2rem; border-radius: var(--cs-radius-full, 999px); }
+  .cs-pp-display { margin-top: var(--cs-space-100); }
+  /* Kalenderblatt wächst mit der Schrift (niiku-Schrift läuft breiter) */
+  .cs-pp-cal { width: max-content; min-height: 0; gap: 0; padding-top: var(--cs-space-150); } /* Höhe aus Inhalt: 12 + Monat 14 + Tag 20 + 8 ≈ 54 (Glyphen ≥ 8 vom Rand, auch mit hoher Oberlänge) */
+  /* D (HIG-Typo, Subhead 15): Kennung und Stempel brauchen den Rand 8 */
+  @container style(--cs-v-ios: on) {
+    .cs-pp-mono { font-size: .875rem; }
+    .cs-pp-stamp { padding-inline: var(--cs-space-200); min-height: 36px; }
+    .cs-pp-cal { gap: 2px; } /* Monat 15 über dem Tag: hohe Schriften (niiku Manrope) berühren sonst die Ziffer */
+  }
+  /* D mit Body 17 (und grösserer Systemschrift): Werkzeugleiste nur mit Wörtern, sonst klebt „In Drive“ am Kapselrand */
+  @container cs-app (max-width: 25em) {
+    @container style(--cs-v-ios: on) { .cs-pp-toolbar .cs-btn > .cs-i { display: none; } }
+  }
+  /* Mehr-Sheet: Abschnittsköpfe und Segment in Textfarbe (Kontrast auf Glas) */
+  .cs-sheet__extra .cs-section h2, .cs-sheet__extra .cs-segment button[aria-pressed="true"] { color: var(--cs-color-text-default); }
+}

@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
 });
 let SHEET_HTML = '';
 const wait = (p, ms) => p.waitForTimeout(ms);
-const DIRS = { a: 'A Ruhig', b: 'B Warm', c: 'C Präzise' };
+const DIRS = { a: 'A Ruhig', b: 'B Warm', c: 'C Präzise', d: 'D Glas', e: 'E Energy', f: 'F Kombi' };
 const APPS = { paper: 'Paper', finance: 'Finance', omni: 'Omni' };
 /* Sichten für die Vergleichsbögen (wie die Matrix der Vergleichsseite) */
 const SHEETS = {
@@ -97,7 +97,7 @@ const CORNERS = `:root{--cs-frame-top:62px;--cs-frame-bottom:34px}
   }
   await shot('a-omni-kontextmenue', proto('a', 'omni', 'tasks'), async (q) => { const r = await pos(q, 'task:t3'); await q.mouse.move(r.x, r.y); await q.mouse.down(); await wait(q, 650); await q.mouse.up(); await wait(q, 450); });
   await shot('a-omni-toast-geloescht', proto('a', 'omni', 'tasks'), async (q) => { const r = await pos(q, 'task:t6'); await q.mouse.move(r.x, r.y); await q.mouse.down(); for (let i = 1; i <= 10; i++) { await q.mouse.move(r.x - i * 30, r.y); await wait(q, 16); } await q.mouse.up(); await wait(q, 600); });
-  await shot('a-paper-suche-leer', proto('a', 'paper', 'list'), async (q) => { await q.click('.cs-page.is-top [data-search]'); await q.fill('.cs-page.is-top [data-search]', 'Zahnarzt'); await wait(q, 300); });
+  await shot('a-paper-suche-leer', proto('a', 'paper', 'list'), async (q) => { await q.click('.cs-page.is-top [data-search]'); await q.fill('.cs-page.is-top [data-search]', 'Gartenbau'); await wait(q, 300); });
   await shot('a-paper-filter', proto('a', 'paper', 'list'), async (q) => { await q.click('.cs-page.is-top [data-fk="chip:Versicherung"]'); await wait(q, 300); });
   await shot('a-finance-laden', proto('a', 'finance', 'home'), async (q) => { await q.click('.cs-page.is-top [data-action="refresh"]'); await wait(q, 250); });
   await shot('a-paper-sheet-ganz', proto('a', 'paper', 'home', '?open=more'), async (q) => { await q.evaluate(() => { const L = document.querySelector('.cs-sheet-layer[data-kind="more"]'); L.scrollTo({ top: L.scrollHeight }); }); await wait(q, 700); });

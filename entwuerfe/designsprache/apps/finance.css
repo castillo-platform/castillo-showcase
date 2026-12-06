@@ -1,0 +1,242 @@
+/* cs · App-Ebene finance: nur Regeln, die allein Finance betreffen (Phase B).
+   Ebene cs.app.finance liegt nach cs.components und vor cs.mock (tokens/base.css): App-Regeln schlagen Komponenten,
+   Themes setzen weiter nur Tokens. Selektoren mit [data-cs-app="finance"] eingrenzen, wenn eine Klasse auch anderswo vorkommt.
+   App-eigene Bausteine (Runde 9, Vorbild Finanzguru):
+     cs-fin-kpi    Kennzahl mit Verlauf: eine grosse Zahl, Sparkline mit Monatsachse, zwei nachrangige Werte als Text
+     cs-fin-mono   Händler-Kennung: Initialen auf neutraler Fläche, gleiche Form wie die Konten-Logos (cs-mark)
+     cs-fin-bars   Ausgaben nach Kategorie: Name und Betrag direkt über dem Balken, eine Farbe, keine Legende
+     cs-fin-cols   Monatsdiagramm: Legende oben, Achse 0 und zwei Marken, drei Töne, Ablesen per Antippen oder ‹ ›
+     cs-fin-list   Buchungen 56 hoch, Konten 60 hoch, Kennung 40, Beträge tabellarisch auf der Dezimalstelle */
+@layer cs.app.finance {
+  /* ---------- Kennzahl mit Verlauf ---------- */
+  .cs-fin-kpi { padding: var(--cs-space-100) var(--cs-section-inset) 0; }
+  .cs-fin-kpi__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cs-space-150); }
+  .cs-fin-kpi__label { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); letter-spacing: 0; }
+  .cs-fin-kpi__change { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cs-fin-kpi__change .cs-tone-positive { font-weight: var(--cs-font-weight-medium); }
+  .cs-fin-kpi__value { font-family: var(--cs-stat-font, var(--cs-font-family-text)); font-size: var(--cs-type-34); line-height: var(--cs-line-height-large-title); font-weight: var(--cs-font-weight-semibold); letter-spacing: -0.025em; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: var(--cs-space-025); }
+  .cs-fin-kpi__value .cs-unit { font-size: var(--cs-type-22); margin-left: 1px; }
+  .cs-fin-kpi__sub { display: flex; flex-wrap: wrap; gap: var(--cs-space-050) var(--cs-space-300); margin-top: var(--cs-space-150); font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; }
+  .cs-fin-kpi__sub b { margin-left: var(--cs-space-050); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-default); white-space: nowrap; }
+
+  .cs-fin-spark { margin-top: var(--cs-space-150); }
+  .cs-fin-spark__plot { position: relative; height: 48px; border-bottom: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
+  .cs-fin-spark__plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .cs-fin-spark__line { fill: none; stroke: var(--cs-color-indicator-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .cs-fin-spark__area { fill: var(--cs-color-indicator-accent); opacity: .08; stroke: none; }
+  .cs-fin-spark__dot { position: absolute; right: -4px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--cs-color-indicator-accent); box-shadow: 0 0 0 2px var(--cs-color-bg-page); }
+  .cs-fin-spark__axis { position: relative; height: var(--cs-line-height-subhead); margin-top: var(--cs-space-050); font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); }
+
+  /* ---------- Kennung: Initialen-Monogramm (Händler ohne Logo) ---------- */
+  .cs-fin-mono { --cs-mark-size: 2.5rem; flex: none; display: grid; place-items: center; width: var(--cs-mark-size); height: var(--cs-mark-size); border-radius: var(--cs-mark-radius, min(22%, var(--cs-radius-max))); background: var(--cs-color-bg-fill); color: var(--cs-color-text-default); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); letter-spacing: .02em; line-height: 1; }
+  .cs-fin-mono--lg { --cs-mark-size: 56px; font-size: var(--cs-type-22); }
+  .cs-fin-spark__axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  .cs-fin-spark__axis span:first-child { transform: none; }
+  .cs-fin-spark__axis span:last-child { transform: translateX(-100%); }
+  .cs-fin-hint--block { display: block; font-size: var(--cs-font-size-subhead); }
+  .cs-fin-hint { color: var(--cs-color-text-muted); font-style: italic; }
+
+  /* ---------- Listen: Buchungen 56, Konten 60, Kennung 40 ---------- */
+  .cs-fin-list { --cs-row-lead-size: 2.5rem; } /* 40 bei 16 px, wächst mit der Textgrösse, damit Initialen ≥ 8 px Rand halten */
+  .cs-fin-list .cs-mark { --cs-mark-size: 2.5rem; }
+  .cs-row.cs-fin-booking { min-height: 56px; padding-top: var(--cs-space-075); padding-bottom: var(--cs-space-075); grid-template-columns: var(--cs-row-lead-size) minmax(0, 1fr) auto; }
+  .cs-row.cs-fin-booking > .cs-row__chev { display: none; } /* Finanzguru: Händler, Kategorie, Betrag; die ganze Zeile ist der Treffer */
+  .cs-row.cs-fin-account { min-height: 60px; padding-top: var(--cs-space-100); padding-bottom: var(--cs-space-100); }
+  .cs-fin-list .cs-row__value { font-variant-numeric: tabular-nums; min-width: 6ch; text-align: right; }
+  .cs-fin-list .cs-row__title .cs-dot { margin-right: var(--cs-space-075); }
+  /* Zähler steht schon im Titel („Buchungen 15“): Treffermeldung nur für Screenreader, gibt eine Zeile mehr frei */
+  [data-cs-app="finance"] .cs-listmeta.cs-sr { min-height: 0; padding: 0; } /* Klasse cs-sr kommt aus finance.js */
+  .cs-group > li:has(> .cs-fin-goal) ~ li::before { left: var(--cs-row-padding-x); }
+
+  /* ---------- Ausgaben nach Kategorie: Balken mit direkter Beschriftung ---------- */
+  .cs-fin-bars__list { padding: var(--cs-space-150) var(--cs-row-padding-x) var(--cs-space-200); }
+  .cs-fin-bars__item { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--cs-space-150); row-gap: var(--cs-space-050); align-items: baseline; }
+  .cs-fin-bars__item + .cs-fin-bars__item { margin-top: var(--cs-space-150); }
+  .cs-fin-bars__name { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-fin-bars__value { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); font-weight: var(--cs-font-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cs-fin-bars__track { grid-column: 1 / -1; display: block; height: 6px; }
+  .cs-fin-bars__track > span { display: block; height: 100%; border-radius: 0 var(--cs-radius-tag) var(--cs-radius-tag) 0; background: var(--cs-color-indicator-accent); }
+  .cs-fin-bars__item.is-quiet .cs-fin-bars__name { color: var(--cs-color-text-muted); }
+  .cs-fin-bars__item.is-quiet .cs-fin-bars__track > span { background: var(--cs-color-text-subtle); }
+
+  /* Ziele: Fortschritt in der App-Farbe statt je Ziel eine Datenfarbe */
+  .cs-fin-goal .cs-progressbar > span { background: var(--cs-color-indicator-accent); }
+
+  /* ---------- Leiste wie die echte App: Übersicht, Monat, Vermögen, Ausgaben, Mehr – auf jeder Seite (VN 2) ----------
+     list und goals sind Tabs nur für die alten URLs (#finance/list, #finance/goals) und stehen nie in der Leiste.
+     Auf diesen Seiten trägt „Mehr“ die Markierung, wie die echte App (Buchungen und Planung liegen dort unter Mehr).
+     Auf dem Desktop stehen sie in der Seitenleiste. */
+  [data-cs-app="finance"] .cs-tabbar > .cs-tab:is([data-tab="list"], [data-tab="goals"]) { display: none; }
+  [data-cs-app="finance"] .cs-tabbar:has(> .cs-tab:is([data-tab="list"], [data-tab="goals"])[aria-current="page"]) > [data-action="more"] { color: var(--cs-color-text-accent-strong, var(--cs-color-text-accent)); } /* wie der aktive Tab: auf Glas die dunklere Stufe (Kontrast ≥4.5) */
+  [data-cs-app="finance"] .cs-tabbar:has(> .cs-tab:is([data-tab="list"], [data-tab="goals"])[aria-current="page"]) > [data-action="more"] .cs-tab__label { font-weight: var(--cs-font-weight-label-emphasized); }
+  [data-cs-app="finance"] .cs-minitabs .cs-tab:is(:nth-child(5), :nth-child(6)) { display: none; }
+  /* Je Richtung nur eine Suche (Owner 3): wo neben der Leiste eine Suche oder ein FAB steht (D, E), fällt die Lupe im Kopf weg */
+  [data-cs-app="finance"]:has(.cs-tabbar__acc) .cs-topbar__actions .cs-fin-headsearch,
+  [data-cs-app="finance"]:has(.cs-tabbar__acc) .cs-largetitle .cs-fin-headsearch { display: none; }
+
+  /* Seitenleiste (Desktop): Finance hat 6 Tabs und 14 Mehr-Einträge; Einträge nicht stauchen, die Leiste scrollt */
+  [data-cs-app="finance"] .cs-sidenav > * { flex-shrink: 0; }
+  [data-cs-app="finance"] .cs-sidenav > [data-fk="side:Buchungen"], [data-cs-app="finance"] .cs-sidenav > [data-fk="side:Planung"] { display: none; } /* stehen oben als Tabs */
+
+  /* Abschnittstitel neutral: Hierarchie über Typo, die App-Farbe bleibt Aktionen vorbehalten */
+  [data-cs-app="finance"] :is(.cs-section h2, .cs-dayhead) { color: var(--cs-color-text-default); font-weight: var(--cs-font-weight-semibold); }
+
+  /* Kopf: Zeitraum-Wähler wie die App, aber ruhig */
+  .cs-fin-picker { gap: var(--cs-space-075); padding: 0 var(--cs-space-150); min-height: 44px; font-size: var(--cs-font-size-subhead); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cs-fin-picker .cs-i { width: 16px; height: 16px; }
+
+  /* Gruppenkopf: Titel links, rechts „Alle gelesen“ und die Summe */
+  .cs-fin-sechead { display: inline-flex; align-items: center; gap: var(--cs-space-150); }
+  .cs-fin-textbtn { display: inline-flex; align-items: center; gap: var(--cs-space-050); min-height: 44px; margin: -12px 0 -8px; padding: 0 var(--cs-space-050); color: var(--cs-color-text-link); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); white-space: nowrap; border-radius: var(--cs-radius-control); }
+  .cs-fin-textbtn .cs-i { width: 16px; height: 16px; stroke-width: 2.4; }
+  .cs-fin-sechead .cs-section__side.cs-tone-negative { color: var(--cs-color-text-negative); }
+
+  /* Kennung als Glyphe (Alle Buchungen, Vorgemerkt, Sachwerte): neutrale Fläche, Strich in Textfarbe */
+  .cs-fin-mono--icon .cs-i { width: 20px; height: 20px; color: var(--cs-color-text-muted); }
+  .cs-fin-mono--lg.cs-fin-mono--icon .cs-i { width: 28px; height: 28px; }
+  .cs-fin-mono--pending { background: transparent; box-shadow: inset 0 0 0 1px var(--cs-color-border-input); }
+  .cs-fin-mono--xs { --cs-mark-size: 22px; }
+  .cs-fin-mono--xs.cs-fin-mono--icon .cs-i { width: 14px; height: 14px; }
+
+  /* Umschalter (Zeitraum, Reiter) mit eigenem Zustand */
+  .cs-fin-seg { margin: var(--cs-space-100) 0 var(--cs-space-200); }
+  .cs-fin-seg + .cs-fin-seg { margin-top: 0; }
+  /* Sieben Zeiträume: unter 360 px reicht die Seitenbreite nicht für 7 × 44 px; das Segment läuft dann fast bis an den Rand (Text bleibt mittig) */
+  @media (max-width: 359px) { .cs-fin-seg--wide { margin-inline: calc(2px - var(--cs-page-margin, 20px)); } .cs-fin-seg--wide .cs-segment button { padding: 0; } }
+  /* Fünf Reiter wie die App: unter 360 px etwas kleinere Reiter-Beschriftung, sonst werden „Vermögen“ und „Ausgaben“ gekürzt */
+  @media (max-width: 359px) { .cs-tabbar .cs-tab__label { font-size: var(--cs-type-11); letter-spacing: -0.01em; } }
+  .cs-fin-kpi + .cs-fin-seg, .cs-fin-cols + .cs-fin-seg { margin-top: var(--cs-space-300); }
+  .cs-fin-kpi--small .cs-fin-kpi__value { font-size: var(--cs-type-22); line-height: var(--cs-line-height-title-1); } /* Detailseiten: Leiste 17 + Abschnitt 22 lassen keine fünfte Grösse zu */
+  @media (max-width: 359px) { .cs-fin-textbtn .cs-i { display: none; } .cs-fin-sechead { gap: var(--cs-space-100); } }
+  .cs-fin-kpi--aside .cs-fin-kpi__head { align-items: center; }
+  .cs-fin-kpi--aside .cs-fin-kpi__change { margin-top: var(--cs-space-025); }
+  .cs-fin-bars--budget .cs-fin-bars__track { background: var(--cs-color-bg-fill); border-radius: var(--cs-radius-tag); }
+  .cs-row.cs-fin-account { grid-template-columns: var(--cs-row-lead-size) minmax(0, 1fr) auto; }
+  .cs-row.cs-fin-account > .cs-row__chev { display: none; } /* wie Finanzguru: Konto, Stand, Betrag; die Zeile ist der Treffer */
+
+  /* Monatsdiagramm (VN 17): Legende oben, Achse 0 / 6K / −4K, Einnahmen über der Null, Konsum und Steuern & Kredite darunter */
+  .cs-fin-cols__in { padding: var(--cs-space-150) var(--cs-row-padding-x) var(--cs-space-100); }
+  .cs-fin-legend { display: flex; flex-wrap: wrap; gap: var(--cs-space-050) var(--cs-space-200); margin-bottom: var(--cs-space-150); font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); }
+  .cs-fin-legend__item { display: inline-flex; align-items: center; gap: var(--cs-space-075); white-space: nowrap; }
+  .cs-fin-legend__sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .cs-fin-legend__sw--up, .cs-fin-cols__up { background: color-mix(in srgb, var(--cs-color-text-subtle) 55%, var(--cs-color-bg-surface)); }
+  .cs-fin-legend__sw--kon, .cs-fin-cols__kon { background: var(--cs-color-indicator-accent); }
+  .cs-fin-legend__sw--tc, .cs-fin-cols__tc { background: var(--cs-color-text-default); }
+  .cs-fin-cols__wrap { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); column-gap: var(--cs-space-100); }
+  .cs-fin-cols__ticks { position: relative; height: 160px; font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; }
+  .cs-fin-cols__ticks span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+  .cs-fin-cols__plot { position: relative; height: 160px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; column-gap: 3px;
+    border-top: 1px solid var(--cs-color-border-separator); border-bottom: 1px solid var(--cs-color-border-separator); }
+  .cs-fin-cols__plot::before { content: ''; position: absolute; left: 0; right: 0; top: var(--z); border-top: var(--cs-border-width-hairline) solid var(--cs-color-text-subtle); z-index: 1; }
+  .cs-fin-cols__col { position: relative; cursor: pointer; }
+  .cs-fin-cols__col i { position: absolute; left: 0; right: 0; }
+  .cs-fin-cols__up { bottom: calc(100% - var(--z)); border-radius: 2px 2px 0 0; }
+  .cs-fin-cols__kon { top: var(--z); }
+  .cs-fin-cols__tc { border-radius: 0 0 2px 2px; }
+  .cs-fin-cols__plot:has(.is-sel) .cs-fin-cols__col:not(.is-sel) { opacity: .45; }
+  .cs-fin-cols__axis { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; column-gap: 3px; margin: var(--cs-space-050) 0 0 calc(2.25rem + var(--cs-space-100)); font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); text-align: center; }
+  .cs-fin-cols__axis .is-sel { color: var(--cs-color-text-default); font-weight: var(--cs-font-weight-semibold); }
+  /* Ablesen: gewählter Monat mit allen Werten, ‹ › wechselt (Tastatur), Antippen eines Balkens auch */
+  .cs-fin-read { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: var(--cs-space-100) calc(-1 * var(--cs-space-100)) 0; border-top: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); padding-top: var(--cs-space-050); }
+  .cs-fin-read .cs-icon-button[disabled] { opacity: .3; }
+  .cs-fin-read__text { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--cs-space-150); text-align: center; font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; }
+  .cs-fin-read__text > b { flex-basis: 100%; color: var(--cs-color-text-default); font-weight: var(--cs-font-weight-semibold); }
+  .cs-fin-read__text span { white-space: nowrap; }
+  .cs-fin-read__text span b { color: var(--cs-color-text-default); font-weight: var(--cs-font-weight-semibold); }
+
+  /* Budget überschritten: Balken und Zahl in Warnfarbe, sonst wie alle Balken */
+  .cs-fin-bars__item.is-over .cs-fin-bars__track > span { background: var(--cs-color-indicator-negative); }
+  .cs-fin-bars__item.is-over .cs-fin-bars__value { color: var(--cs-color-text-negative); }
+
+  /* Richtung (Phase C): die Kennzahl folgt der Kennzahl-Ausprägung der Richtung.
+     E (tiles): neutrale Fläche (Owner 2, DE 2). F (ruled): gezeichnete Tafel, 1-px-Kontur. */
+  @container style(--cs-v-stats: tiles) {
+    .cs-fin-kpi:not(.cs-fin-kpi--small) { margin-top: var(--cs-space-050); padding: var(--cs-space-150) var(--cs-section-inset) var(--cs-space-100); border-radius: var(--cs-radius-max);
+      background: var(--cs-color-bg-surface); } /* Owner 2 / DE 2: Flächen neutral, nicht aus dem Partner getönt */
+    .cs-fin-kpi:not(.cs-fin-kpi--small) .cs-fin-spark__dot { box-shadow: none; }
+  }
+  /* D (iOS 26, Wallet/Aktien): Kennzahl fett ohne Fläche, Verlauf kräftiger gefüllt wie in Aktien,
+     Jahr als runder Glas-Knopf in Linkfarbe, Konto- und Händler-Logos rund wie in Wallet. */
+  @container style(--cs-v-chrome: glass) {
+    .cs-fin-kpi__value { font-weight: var(--cs-font-weight-bold); letter-spacing: -0.03em; }
+    .cs-fin-spark__line { stroke-width: 2.5; }
+    .cs-fin-spark__area { opacity: .16; }
+    .cs-fin-spark__plot { border-bottom-style: dashed; }
+    .cs-fin-picker { background: var(--cs-glass-bg-btn); box-shadow: var(--cs-glass-btn-edge); color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-semibold); }
+    .cs-fin-picker .cs-i { color: inherit; }
+    .cs-fin-mono, .cs-mark, .cs-fin-list .cs-mark { border-radius: 50%; }
+    .cs-fin-mono:not(.cs-fin-mono--lg) { font-size: 13px; letter-spacing: 0; } /* Footnote 13 wie iOS: zwei Initialen („HW“) bleiben ≥ 8 vom Rand der 40er-Kennung */
+  }
+}
+
+
+/* Runde 9c (Korrekturrunde): Übersicht kompakt, Buchungen wie die App, Buchungsdetail, Mehr-Bereich */
+@layer cs.app.finance {
+  /* Kennzahl als eine Zeile (VN 5): Label, Zahl 22 und Veränderung links, kleine Linie, Jahr rechts */
+  .cs-fin-kpi--line { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; column-gap: var(--cs-space-150); padding-top: var(--cs-space-050); padding-bottom: var(--cs-space-050); }
+  .cs-fin-kpi--line .cs-fin-kpi__value { font-size: var(--cs-type-22); line-height: var(--cs-line-height-title-1); margin-top: 0; }
+  .cs-fin-kpi--line .cs-fin-kpi__value .cs-unit { font-size: inherit; margin-left: .2em; letter-spacing: 0; }
+  .cs-fin-kpi--line .cs-fin-kpi__change { margin-top: 0; white-space: normal; }
+  .cs-fin-kpi__main { min-width: 0; }
+  .cs-fin-kpi__mini { position: relative; height: 32px; }
+  .cs-fin-kpi__mini svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .cs-fin-kpi__mini .cs-fin-spark__dot { width: 6px; height: 6px; margin-top: -3px; right: -3px; }
+  .cs-fin-kpi--line + .cs-start-grid { margin-top: var(--cs-space-100); }
+  @container cs-app (max-width: 359px) { .cs-fin-kpi--line { grid-template-columns: minmax(0, 1fr) auto; } .cs-fin-kpi__mini { display: none; } }
+  .cs-fin-kpi__sub i { font-style: normal; font-weight: var(--cs-font-weight-regular, 400); color: var(--cs-color-text-muted); margin-left: var(--cs-space-050); }
+  .cs-start-grid .cs-suggest-entry { margin-top: var(--cs-space-300); }
+
+  /* Buchungszeile (VN 8): Kategorie, dann Verwendungszweck (kürzt) in der Unterzeile */
+  .cs-fin-booking .cs-row__subtitle { gap: var(--cs-space-100); }
+  .cs-fin-booking .cs-row__subtitle > .cs-fin-cat, .cs-fin-booking .cs-row__subtitle > .cs-fin-hint { flex: none; }
+  .cs-fin-booking .cs-row__subtitle > .cs-fin-purpose { flex: 0 1 auto; min-width: 0; color: var(--cs-color-text-muted); }
+  .cs-fin-cat { color: var(--cs-color-text-default); }
+  .cs-fin-pending .cs-row__title { color: var(--cs-color-text-muted); }
+  .cs-row__value.cs-fin-muted { color: var(--cs-color-text-muted); font-weight: var(--cs-font-weight-regular, 400); }
+
+  /* Monatskopf (VN 8): Monat und Anzahl links, Ein und Aus rechts über der Betragskante */
+  .cs-fin-month + .cs-fin-month { margin-top: var(--cs-space-300); }
+  .cs-fin-monthhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; row-gap: var(--cs-space-025); gap: var(--cs-space-150); margin: var(--cs-space-200) 0 var(--cs-space-050); padding: 0 var(--cs-row-padding-x) 0 var(--cs-section-inset); font-size: var(--cs-font-size-headline); line-height: var(--cs-line-height-headline); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-default); }
+  .cs-fin-monthhead > span:first-child { display: inline-flex; align-items: center; gap: var(--cs-space-075); white-space: nowrap; }
+  .cs-fin-monthhead .cs-i { width: 18px; height: 18px; color: var(--cs-color-text-muted); }
+  .cs-fin-monthhead__n { color: var(--cs-color-text-muted); font-weight: var(--cs-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .cs-fin-monthhead__side { margin-left: auto; font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cs-fin-monthhead__side b { font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-default); }
+  .cs-fin-monthhead__side b.cs-tone-positive { color: var(--cs-color-text-positive); }
+  .cs-fin-month > .cs-dayhead:first-of-type { margin-top: var(--cs-space-100); }
+  .cs-fin-results { padding-bottom: var(--cs-space-200); }
+
+  /* Buchungsdetail (VN 4): Zustand, Art und Quellen unter dem Betrag; zwei Sprünge; gestapelte lange Werte */
+  .cs-fin-tags { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--cs-space-100); margin-top: var(--cs-space-150); }
+  .cs-hero .cs-fin-tags .cs-status { margin-top: 0; }
+  .cs-fin-tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: var(--cs-radius-tag); background: var(--cs-color-bg-fill); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-default); }
+  .cs-fin-tag--accent { color: var(--cs-color-text-link); }
+  .cs-fin-jumps { display: flex; flex-wrap: wrap; gap: var(--cs-space-100); margin: 0 0 var(--cs-space-200); }
+  .cs-fin-jumps .cs-btn { flex: 1 1 auto; min-width: 0; }
+  .cs-fin-jumps .cs-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs-fin-kv--stack { flex-direction: column; align-items: stretch; gap: var(--cs-space-050); }
+  .cs-fin-kv--stack dt { max-width: none; }
+  .cs-fin-kv--stack dd { justify-content: flex-start; text-align: left; font-weight: var(--cs-font-weight-regular, 400); }
+  .cs-fin-kv--stack .cs-kv__value { display: block; -webkit-line-clamp: none; overflow: visible; }
+  .cs-fin-file { overflow-wrap: anywhere; }
+
+  /* Mehr-Sheet, App-Bereich (VN 7): Kacheln im 3er-Raster wie die App (14 Wörter ohne Trennung), Währung, Bankdateien, Profil */
+  [data-cs-app="finance"] .cs-sheet .cs-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cs-fin-moreextra { display: grid; gap: var(--cs-space-150); margin-top: var(--cs-space-200); }
+  .cs-fin-cur { display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-200); padding-left: var(--cs-section-inset); }
+  .cs-fin-cur__label { font-weight: var(--cs-font-weight-medium); }
+  .cs-fin-cur .cs-fin-seg { margin: 0; width: 160px; flex: none; }
+  .cs-fin-profile .cs-avatar { background: var(--cs-color-indicator-accent); color: var(--cs-color-text-on-accent, #fff); }
+  /* Profil der Shell (Sara Lindner) ersetzt die App durch „Local · Besitzer“ */
+  [data-cs-app="finance"] .cs-sheet .cs-group > li:has(> [data-fk="more:profil"]) { display: none; }
+  [data-cs-app="finance"] .cs-sheet .cs-group > li:has(> [data-fk="more:profil"]) + li::before { display: none; }
+}
+
+/* Richtung F Kombi (Runde 9): Kennzahl und Verlauf wie D (fett, kräftiger Verlauf), Jahr als ruhiger Knopf ohne Glas
+   (Glas nur in der Navigation), Konten- und Händler-Kennungen in der Form von A (abgerundetes Quadrat statt Kreis). */
+@layer cs.app.finance {
+  @container style(--cs-v-mix: kombi) {
+    .cs-fin-picker { background: var(--cs-color-bg-fill); box-shadow: none; color: var(--cs-color-text-default); font-weight: var(--cs-font-weight-semibold); }
+    .cs-fin-mono, .cs-mark, .cs-fin-list .cs-mark { border-radius: var(--cs-mark-radius, min(22%, var(--cs-radius-max))); }
+  }
+}

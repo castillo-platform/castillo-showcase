@@ -20,7 +20,7 @@
     --cs-neutral-border-input: #7a7a7a;
 
     /* Schriften */
-    --cs-font-family-text: 'Geist', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --cs-font-family-text: var(--cs-font-family-system);
     --cs-font-family-title: var(--cs-font-family-text);
     --cs-font-family-hero: var(--cs-font-family-text);
     --cs-font-feature-text: normal;
@@ -42,27 +42,31 @@
     --cs-section-inset: 0px;
 
     /* Dichte */
-    --cs-page-margin: var(--cs-space-200);
+    --cs-page-margin: var(--cs-space-250);   /* mindestens 20 (iOS-Proportion, Runde 9) */
     --cs-row-height-single: 44px;
     --cs-row-height-double: 52px;
     --cs-row-height-media: 60px;
     --cs-row-height-tall: 64px;
+    /* C bleibt bewusst dicht: Zeilen 44–52, Vorschaubilder klein */
+    --cs-row-lead-size: 40px;
+    --cs-thumb-width: 40px;
+    --cs-thumb-height: 52px;
     --cs-row-padding-x: 0px;
     --cs-row-gap: var(--cs-space-150);
 
     /* Flächen und Radien */
-    --cs-group-radius: 0px;
+    --cs-group-radius: var(--cs-radius-control);
     --cs-group-border: transparent;
     --cs-group-shadow: none;
     --cs-icon-chip-size: 22px;
-    --cs-icon-chip-radius: 0px;
-    --cs-thumb-radius: 4px;
-    --cs-cover-radius: 8px;
-    --cs-button-radius: 8px;
-    --cs-search-radius: 8px;
+    --cs-icon-chip-radius: 6px;
+    --cs-thumb-radius: var(--cs-radius-tag);
+    --cs-cover-radius: var(--cs-radius-control);
+    --cs-button-radius: var(--cs-radius-control);
+    --cs-search-radius: var(--cs-radius-control);
     --cs-segment-radius: 8px;
-    --cs-sheet-radius: var(--cs-radius-400);
-    --cs-toast-radius: 24px; /* Kapsel bei einer Zeile (Display-Ecken-Regel) */
+    --cs-sheet-radius: var(--cs-radius-sheet-top);
+    --cs-toast-radius: var(--cs-radius-surface); /* Kapsel bei einer Zeile (Display-Ecken-Regel) */
 
     /* Kennzahlen und Hero */
     --cs-stat-bg: transparent;
@@ -70,15 +74,17 @@
     --cs-stat-padding-y: var(--cs-space-100);
     --cs-stat-line: var(--cs-color-border-separator);
     --cs-stat-value-size: var(--cs-font-size-body);
-    --cs-hero-size: 2.5rem;
+    --cs-hero-size: var(--cs-font-size-hero);
     --cs-hero-weight: var(--cs-font-weight-semibold);
 
     /* Chips */
-    --cs-chip-radius: 8px;
+    --cs-chip-radius: var(--cs-radius-control);
     --cs-chip-bg: var(--cs-color-bg-surface);
     --cs-chip-border: var(--cs-color-border-separator);
     --cs-chip-text: var(--cs-color-text-default);
     --cs-chip-bg-selected: var(--cs-color-text-default);
     --cs-chip-text-selected: var(--cs-color-bg-surface);
+    /* Radien straff (Rückmeldung Nik, Runde 9): Flächen ≤ 12, Knöpfe statt Pillen; rund nur Avatar, Badge, Schalter */
+    --cs-capsule-radius: var(--cs-radius-control);
   }
 }

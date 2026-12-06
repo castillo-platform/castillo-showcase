@@ -7,41 +7,41 @@
     --cs-v-stats: columns;
     --cs-v-paper: stack;     /* Blatt-Vorschauen gestapelt (versetzt, nie gedreht) */
 
-    /* Neutrals (Papier) */
-    --cs-neutral-page: #ece5d8;
-    --cs-neutral-surface: #fffcf7;
-    --cs-neutral-chrome: #fffcf7;
-    --cs-neutral-fill: rgb(90 70 40 / .08);
-    --cs-neutral-text-1: #211e19;
-    --cs-neutral-text-2: #625c52;
-    --cs-neutral-text-3: #8c857a;
-    --cs-neutral-separator: #e6dfd2;
-    --cs-neutral-border-input: #827b70;
+    /* Neutrals: fast neutral (Runde 9: kein Creme-Grund) */
+    --cs-neutral-page: #f4f3f0;
+    --cs-neutral-surface: #ffffff;
+    --cs-neutral-chrome: #ffffff;
+    --cs-neutral-fill: rgb(0 0 0 / .06);
+    --cs-neutral-text-1: #1c1b19;
+    --cs-neutral-text-2: #5d5a55;
+    --cs-neutral-text-3: #87847e;
+    --cs-neutral-separator: #e6e4df;
+    --cs-neutral-border-input: #7e7b75;
 
-    /* Schriften: Bricolage für Titel, Kennzahlen und Sektionsköpfe */
-    --cs-font-family-text: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    --cs-font-family-title: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-    --cs-font-family-hero: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-    --cs-stat-font: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-    --cs-font-feature-text: 'cv11' 1, 'ss03' 1;
+    /* Schriften: Systemschrift; Bricolage nur im Seitentitel (--cs-font-family-display) */
+    --cs-font-family-text: var(--cs-font-family-system);
+    --cs-font-family-title: var(--cs-font-family-text);
+    --cs-font-family-hero: var(--cs-font-family-text);
+    --cs-stat-font: var(--cs-font-family-text);
+    --cs-font-feature-text: normal;
 
     /* Kopf */
     --cs-topbar-bg: var(--cs-color-bg-page);
     --cs-topbar-line: transparent;
-    --cs-title-size: 1.75rem;
+    --cs-title-size: var(--cs-type-22);
     --cs-title-weight: var(--cs-font-weight-bold);
     --cs-title-tracking: -0.025em;
 
-    /* Sektionsköpfe: Bricolage 17/650 */
-    --cs-section-font: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+    /* Sektionsköpfe: 16/600 in Textfarbe */
+    --cs-section-font: var(--cs-font-family-text);
     --cs-section-size: var(--cs-font-size-body);
     --cs-section-weight: var(--cs-font-weight-semibold);
     --cs-section-color: var(--cs-color-text-default);
-    --cs-section-inset: var(--cs-space-050);
+    --cs-section-inset: 0px;  /* PR 13: Abschnittsköpfe auf dem Seitenrand 20 (zwei Kanten: Rand 20, Karteninhalt 36) */
 
     /* Dichte */
     --cs-page-margin: var(--cs-space-250);
-    --cs-row-height-single: 56px;
+    --cs-row-height-single: 60px;   /* iOS-Proportion (Runde 9): 60–64 */
     --cs-row-height-double: 68px;
     --cs-row-height-media: 76px;
     --cs-row-height-tall: 84px;
@@ -49,30 +49,30 @@
     --cs-row-gap: var(--cs-space-150);
 
     /* Flächen und Radien */
-    --cs-group-radius: var(--cs-radius-400);
+    --cs-group-radius: var(--cs-radius-surface);
     --cs-group-border: transparent;
-    --cs-group-shadow: 0 1px 2px rgb(70 50 20 / .07), 0 6px 18px -6px rgb(70 50 20 / .14); /* Papier-Schatten statt Haarlinie */
+    --cs-group-shadow: none;
     --cs-icon-chip-size: 36px;
-    --cs-icon-chip-radius: var(--cs-radius-full);
-    --cs-thumb-radius: var(--cs-radius-150);
-    --cs-cover-radius: var(--cs-radius-250);
-    --cs-button-radius: var(--cs-radius-full);
-    --cs-search-radius: var(--cs-radius-full);
-    --cs-segment-radius: var(--cs-radius-full);
-    --cs-sheet-radius: var(--cs-radius-500);
-    --cs-toast-radius: var(--cs-radius-full);
+    --cs-icon-chip-radius: 6px;
+    --cs-thumb-radius: var(--cs-radius-tag);
+    --cs-cover-radius: var(--cs-radius-surface);
+    --cs-button-radius: var(--cs-radius-control);
+    --cs-search-radius: var(--cs-radius-control);
+    --cs-segment-radius: 8px;
+    --cs-sheet-radius: var(--cs-radius-sheet-top);
+    --cs-toast-radius: var(--cs-radius-surface);
 
     /* Kennzahlen und Hero */
     --cs-stat-bg: transparent;
     --cs-stat-radius: 0;
     --cs-stat-padding-y: var(--cs-space-050);
     --cs-stat-line: var(--cs-color-border-separator);
-    --cs-stat-value-size: clamp(1.25rem, 6.2cqi, 1.75rem);
-    --cs-hero-size: 2.875rem;
+    --cs-stat-value-size: var(--cs-font-size-stat);
+    --cs-hero-size: var(--cs-font-size-hero);
     --cs-hero-weight: var(--cs-font-weight-bold);
 
     /* Chips */
-    --cs-chip-radius: var(--cs-radius-full);
+    --cs-chip-radius: var(--cs-radius-control);
     --cs-chip-bg: var(--cs-color-bg-surface);
     --cs-chip-border: var(--cs-color-border-separator);
     --cs-chip-text: var(--cs-color-text-default);
@@ -81,5 +81,8 @@
     /* Farbstufe ausgewogen und kräftig: Auswahl bleibt gefüllt (B ist schon farbig) */
     --cs-chip-bg-selected-color: var(--cs-color-bg-accent);
     --cs-chip-text-selected-color: var(--cs-color-text-on-accent);
+    /* Radien straff (Rückmeldung Nik, Runde 9): Flächen ≤ 12, Knöpfe statt Pillen; rund nur Avatar, Badge, Schalter */
+    --cs-capsule-radius: var(--cs-radius-control);
+    --cs-font-family-display: 'Bricolage Grotesque', var(--cs-font-family-system);
   }
 }

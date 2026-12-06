@@ -21,6 +21,17 @@
   let FARBE = FARBEN.some(f => f.id === PARAMS.get('farbe')) ? PARAMS.get('farbe') : 'ausgewogen';
   const applyFarbe = () => { document.documentElement.setAttribute('data-cs-farbe', FARBE); document.querySelectorAll('[data-farbe]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.farbe === FARBE))); };
   applyFarbe();
+  /* Glas-Stufe (?glas=klar|standard|deckend), wirkt nur in Richtungen mit Glas (D); Standard ohne Parameter */
+  const GLAS = [{ id: 'klar', label: 'klar' }, { id: 'standard', label: 'Standard' }, { id: 'deckend', label: 'deckend' }];
+  let GLASS = GLAS.some(g => g.id === PARAMS.get('glas')) ? PARAMS.get('glas') : 'standard';
+  const applyGlas = () => { document.documentElement.setAttribute('data-cs-glas', GLASS); document.querySelectorAll('[data-glas]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.glas === GLASS))); };
+  applyGlas();
+  function setGlas(id) {
+    if (!GLAS.some(g => g.id === id)) return;
+    GLASS = id; applyGlas();
+    const q = new URLSearchParams(location.search); id === 'standard' ? q.delete('glas') : q.set('glas', id); q.delete('open');
+    const t = q.toString(); history.replaceState(history.state, '', `${location.pathname}${t ? `?${t}` : ''}${location.hash}`);
+  }
   function setFarbe(id) {
     if (!FARBEN.some(f => f.id === id)) return;
     FARBE = id; applyFarbe();
@@ -50,14 +61,16 @@
   }
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* =================== Format (de-CH, echtes Minus, € mit festem Leerzeichen) =================== */
+  /* =================== Format (de-CH, echtes Minus, € mit schmalem festem Leerzeichen) =================== */
   const nf2 = new Intl.NumberFormat('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nf0 = new Intl.NumberFormat('de-CH', { maximumFractionDigits: 0 });
   const NB = ' ', MINUS = '−';
+  const NNB = ' '; /* schmales festes Leerzeichen vor €: einheitlicher Abstand Wert–Einheit */
   const q = s => s.replace(/'/g, '’');
   const n2 = (v, sign) => (v < 0 ? MINUS : sign && v > 0 ? '+' : '') + q(nf2.format(Math.abs(v)));
-  const n0 = v => (v < 0 ? MINUS : '') + q(nf0.format(Math.abs(Math.round(v))));
-  const EUR = '<span class="cs-unit">&nbsp;€</span>';
+  const n0 = v => { const r = Math.round(Math.abs(v)); return (v < 0 && r ? MINUS : '') + q(nf0.format(r)); }; /* kaufmännisch: −38.5 → −39 */
+  /* Einheit mit festem Abstand (PR 21: .cs-unit--gap 0.2 em per CSS statt Leerzeichen in der Einheitengrösse) */
+  const EUR = '<span class="cs-unit cs-unit--gap">€</span>';
   const MON = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
   const MONL = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const WD = ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'];
@@ -67,7 +80,7 @@
   const short = s => { const d = dt(s); return `${d.getUTCDate()}.${NB}${MON[d.getUTCMonth()]}`; };
   const dayLabel = s => { const n = days(s); if (n === 0) return 'Heute'; if (n === -1) return 'Gestern'; const d = dt(s); return `${WD[d.getUTCDay()]}, ${d.getUTCDate()}.${NB}${MON[d.getUTCMonth()]}`; };
   /* Weiche Trennstellen für lange Komposita in schmalen Kacheln: nicht jede Engine trennt Deutsch (WebKit unter Linux nicht). */
-  const shy = (s) => s.replace(/(kosten|beitrags|lohn|steuer)((?:ab)?rechnung)/gi, '$1\u00AD$2').replace(/(neben)(kosten)/gi, '$1\u00AD$2').replace(/(zahn)(reinigung)/gi, '$1\u00AD$2');
+  const shy = (s) => s.replace(/(kosten|beitrags|lohn|steuer)((?:ab)?rechnung)/gi, '$1\u00AD$2').replace(/(neben)(kosten)/gi, '$1\u00AD$2').replace(/(honorar)(rechnung)/gi, '$1\u00AD$2');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
   const pct = v => `${String(v).replace('-', MINUS)}${NB}%`;
@@ -141,21 +154,15 @@
       const val = r.push || r.action
         ? `<${r.push ? 'a' : 'button'} class="cs-kv__btn" ${r.push ? `href="${hrefFor(r.push)}" data-push="${r.push}"` : `type="button" data-action="${r.action}" data-id="${r.id || ''}"`} data-fk="kv:${r.k}">${r.lead || ''}<span class="cs-kv__value">${r.v}</span>${I('chevR', 'cs-i cs-row__chev')}</${r.push ? 'a' : 'button'}>`
         : `${r.lead || ''}<span class="cs-kv__value${r.num ? ' cs-kv__value--num' : ''}">${r.v}</span>`;
-      return `<div class="cs-kv__row"><dt>${r.k}</dt><dd>${val}</dd></div>`;
+      return `<div class="cs-kv__row${r.stack ? ' cs-kv__row--stack' : ''}"><dt>${r.k}</dt><dd>${val}</dd></div>`;
     }).join('')}</dl>`;
   }
   const status = (label, tone, ic) => `<span class="cs-status" style="--c:var(--cs-color-text-${tone})">${ic ? I(ic) : ''}${label}</span>`;
   const empty = (ic, text, action = '') => `<div class="cs-empty">${I(ic)}<p>${text}</p>${action}</div>`;
 
   /* =================== Zustand =================== */
-  const TABS = {
-    finance: [{ id: 'home', label: 'Übersicht', icon: 'house' }, { id: 'list', label: 'Buchungen', icon: 'arrows', badge: () => bookings().filter(b => b.isNew && !S.checked.has(b.id)).length }, { id: 'goals', label: 'Ziele', icon: 'target' }],
-    paper: [{ id: 'home', label: 'Eingang', icon: 'inbox', badge: () => docs().filter(d => isNewDoc(d)).length }, { id: 'list', label: 'Dokumente', icon: 'file' }, { id: 'due', label: 'Fristen', icon: 'calendar' }],
-    omni: [{ id: 'home', label: 'Heute', icon: 'sun' }, { id: 'tasks', label: 'Aufgaben', icon: 'listChecks' }, { id: 'mail', label: 'Mail', icon: 'mail', badge: () => mails().filter(m => m.unread && !S.read.has(m.id)).length }],
-    cook: [{ id: 'home', label: 'Woche', icon: 'calendar' }, { id: 'list', label: 'Rezepte', icon: 'chefHat' }, { id: 'shop', label: 'Einkauf', icon: 'cart', badge: () => D.cook.shopping.filter(s => !S.shop.has(s.id)).length }],
-    read: [{ id: 'home', label: 'Neu', icon: 'newspaper', badge: () => D.read.articles.filter(a => a.unread && !S.read.has(a.id)).length }, { id: 'list', label: 'Artikel', icon: 'book' }, { id: 'sources', label: 'Quellen', icon: 'rss' }],
-  };
-  const MORE = { finance: D.finance.more, paper: D.paperMore, omni: D.omni.more, cook: D.cook.more, read: D.read.more };
+  /* Tabs und „Mehr“-Einträge kommen aus den App-Dateien (apps/*.js), siehe „App-Schnittstelle“ unten */
+  const TABS = {}, MORE = {}, NOMORE = {}, BAR = {}, EXTRA = {}, TOP = {};
 
   const S = {
     theme: 'a', app: 'finance', view: 'app', device: 'phone', tab: 'home',
@@ -175,7 +182,9 @@
   const filt = key => (S.filter[`${S.app}/${key}`] ||= { q: '', chip: 'all', seg: null, searching: false });
 
   /* =================== Hash =================== */
-  const ROUTE_RE = /^(booking|account|doc|receipt|cat|goal|mail|recipe|article|source|kind|suggest|folder|day):[\w%.-]+$|^profil$/;
+  /* Routen-Arten: Kern (suggest, profil) plus was die App-Dateien unter routes melden */
+  const ROUTES = {};
+  const ROUTE_RE = /^([a-z]+):[\w%.-]+$|^profil$/;
   function parseHash(h) {
     const p = decodeURIComponent(h.replace(/^#/, '')).split('/').filter(Boolean);
     if (PROTO) { if (!APPS.some(a => a.id === p[0])) p.unshift('paper'); p.unshift(PROTO); p.splice(2, 0, 'app', 'phone'); }
@@ -197,158 +206,79 @@
     return hashOf({ routes: [...stack().map(e => e.route), route] });
   }
   function routeModelExists(r, app) {
-    const [k, id] = r.split(':');
     if (r === 'profil') return true;
-    const has = {
-      booking: () => app === 'finance' && D.finance.bookings.some(b => String(b.id) === id),
-      cat: () => app === 'finance' && D.finance.bookings.some(b => String(b.id) === id),
-      receipt: () => app === 'finance' && D.finance.bookings.some(b => String(b.id) === id && b.receipt),
-      account: () => app === 'finance' && D.finance.accounts.some(a => a.id === id),
-      goal: () => app === 'finance' && D.finance.goals.some(g => g.id === id),
-      doc: () => (app === 'paper' || app === 'finance' || app === 'omni') && D.docs.some(d => d.id === id),
-      kind: () => app === 'paper' && !!D.docKinds[id],
-      mail: () => app === 'omni' && D.omni.mails.some(m => m.id === id),
-      recipe: () => app === 'cook' && D.cook.recipes.some(x => x.id === id),
-      article: () => app === 'read' && D.read.articles.some(x => x.id === id),
-      source: () => app === 'read' && !!D.read.sources[id],
-      suggest: () => id === app && ['finance', 'paper', 'omni'].includes(app),
-      folder: () => app === 'paper' && D.docs.some(d => d.id === id),
-      day: () => app === 'omni' && id === 'heute',
-    }[k];
-    return !!has && has();
-  }
-
-  /* =================== Daten-Helfer =================== */
-  const bookings = () => D.finance.bookings.filter(b => !S.hidden.has(b.id));
-  const docs = () => D.docs.filter(d => !S.gone.has(d.id));
-  const isNewDoc = d => d.isNew && !S.filed.has(d.id);
-  const mails = () => D.omni.mails.filter(m => !S.gone.has(m.id));
-  const tasks = () => D.omni.tasks.concat(S.extraTasks).filter(t => !S.taskGone.has(t.id)).map(t => (S.later.has(t.id) ? { ...t, when: 'Diese Woche', due: 'morgen', tone: null } : t));
-  const catOf = b => D.finance.cats[S.cats[b.id] || b.cat];
-  const acc = id => D.finance.accounts.find(a => a.id === id);
-  const docById = id => D.docs.find(d => d.id === id);
-  const markName = id => (Art.MARKS[id] || {}).name || '';
-  const kindIcon = k => D.docKinds[k] || 'file';
-
-  function bookingRow(b, key = `booking:${b.id}`) {
-    const c = catOf(b);
-    return row({ key, push: `booking:${b.id}`, menu: `booking:${b.id}`, lead: ichip(c.icon, c.data), title: esc(b.who), dot: b.isNew && !S.checked.has(b.id),
-      sub: `<span>${c.name}</span>`, value: n2(b.amount, true), tone: b.amount > 0 ? 'cs-tone-positive' : '', cls: 'cs-row--double' });
-  }
-  function dueInfo(d) {
-    if (!d.due || S.paid.has(d.id)) return null;
-    const n = days(d.due);
-    if (n < 0) return { text: `überfällig seit ${short(d.due)}`, short: 'überfällig', tone: 'cs-tone-negative', st: 'negative', icon: 'alert' };
-    if (n === 0) return { text: 'heute fällig', short: 'heute', tone: 'cs-tone-warning', st: 'warning', icon: 'clock' };
-    return { text: `fällig ${short(d.due)}`, short: `bis ${short(d.due)}`, tone: n <= 7 ? 'cs-tone-warning' : '', st: n <= 7 ? 'warning' : 'muted', icon: 'clock' };
-  }
-  function thumb(d, cls = '') {
-    return `<span class="cs-thumb ${cls}">${Art.doc(d.from, { amount: d.amount, lines: cls ? 9 : 4 })}<span class="cs-thumb__pages" aria-hidden="true">${d.pages}</span></span>`;
-  }
-  function docRow(d, { showDue = true } = {}) {
-    const due = showDue ? dueInfo(d) : null;
-    /* Titel einzeilig, Status in der Metazeile, rechts nur der Betrag */
-    const from = esc(markName(d.from).replace(/^Hausverwaltung |^Stadtwerke /, ''));
-    /* Status zuerst, damit er bei schmaler Breite nicht abgeschnitten wird */
-    const st = due ? `<b class="cs-row__status ${due.tone}">${due.icon === 'alert' ? I('alert', 'cs-i cs-i--inline') : ''}${due.short}</b> · ` : `${short(d.date)} · `;
-    return row({ key: `doc:${d.id}`, push: `doc:${d.id}`, menu: `doc:${d.id}`, lead: thumb(d), title: esc(d.title), dot: isNewDoc(d),
-      sub: `${I(kindIcon(d.kind))}<span>${st}${from}</span>${sr(`, ${d.pages} ${d.pages === 1 ? 'Seite' : 'Seiten'}`)}`,
-      value: d.amount != null ? n2(d.amount, true) : '', tone: d.amount > 0 ? 'cs-tone-positive' : '', cls: 'cs-row--thumb' });
-  }
-  function mailRow(m) {
-    const unread = m.unread && !S.read.has(m.id);
-    return row({ key: `mail:${m.id}`, push: `mail:${m.id}`, menu: `mail:${m.id}`, lead: m.mark ? mark(m.mark) : initials(m.initials), title: esc(m.from), dot: unread, unread,
-      sub: `${m.attachment ? I('clip') + sr('Mit Anhang, ') : ''}<span>${esc(m.subject)}</span>`, meta: m.time, cls: 'cs-row--double' });
-  }
-  function taskRow(t) {
-    const on = S.done.has(t.id);
-    const tone = t.tone === 'negative' ? 'cs-tone-negative' : t.due === 'heute' ? 'cs-tone-warning' : '';
-    /* Wischen: rechts erledigt, links Morgen und Löschen. Zweiter Weg: Kontextmenü (Gedrückt halten, Shift+F10) */
-    const acts = `<span class="cs-swipe__done" aria-hidden="true">${I('check')}<span>${on ? 'Offen' : 'Erledigt'}</span></span><span class="cs-swipe__acts" aria-hidden="true"><button type="button" tabindex="-1" class="cs-swipe__btn cs-swipe__btn--later" data-action="task-later" data-id="${t.id}">${I('sunrise')}<span>Morgen</span></button><button type="button" tabindex="-1" class="cs-swipe__btn cs-swipe__btn--delete" data-action="task-delete" data-id="${t.id}">${I('trash')}<span>Löschen</span></button></span>`;
-    return row({ key: `task:${t.id}`, action: 'task', id: t.id, menu: `task:${t.id}`, liCls: 'cs-li--swipe', after: acts, attrs: `role="checkbox" aria-checked="${on}"`, lead: `<span class="cs-check">${I('check')}</span>`,
-      title: esc(t.title), wrap: true, sub: `<span>${esc(t.list)} · <b class="cs-row__status ${on ? '' : tone}">${t.tone === 'negative' ? I('alert', 'cs-i cs-i--inline') : ''}${esc(t.due)}</b></span>`, cls: 'cs-row--double cs-row--check' });
-  }
-  function eventRow(e) {
-    return row({ key: `event:${e.id}`, push: 'day:heute', lead: `<span class="cs-evtime"><b>${e.from}</b><span>${e.to}</span></span>`, title: esc(e.title), sub: `${I('mapPin')}<span>${esc(e.place)}</span>`, cls: 'cs-row--double cs-row--event', liCls: 'cs-li--event', attrs: `style="--c:var(--cs-color-data-${e.data})"` });
-  }
-  function articleRow(a) {
-    const unread = a.unread && !S.read.has(a.id);
-    return row({ key: `article:${a.id}`, push: `article:${a.id}`, lead: `<span class="cs-cover cs-cover--sq">${Art.article(a.scene, a.id)}</span>`, title: esc(a.title), wrap: true, dot: unread,
-      sub: `<span>${esc(D.read.sources[a.src].name)} · ${a.min}${NB}Min.</span>`, cls: 'cs-row--media' });
-  }
-  function recipeCard(r) {
-    return `<li><a class="cs-card" href="${hrefFor(`recipe:${r.id}`)}" data-push="recipe:${r.id}" data-fk="recipe:${r.id}"><span class="cs-cover cs-cover--43">${Art.food(r.art, r.id)}</span><span class="cs-card__title">${esc(r.title)}</span><span class="cs-card__meta">${I('timer')}${r.min}${NB}Min. · ${r.kcal}${NB}kcal</span></a></li>`;
+    const [k, id] = r.split(':');
+    if (k === 'suggest') return id === app && !!SUGGEST[app];
+    const def = ROUTES[k];
+    return !!def && def.apps.includes(app) && def.exists(id);
   }
 
   /* =================== Vorschläge (Agent) =================== */
   /* Ein Vorschlag ist eine normale Listenzeile: Vorher → Nachher, eine Zeile Begründung, Quelle antippbar.
      Übernehmen ist rückgängig machbar (Toast mit Widerrufen). Geld und Versand nur nach Bestätigungs-Sheet.
-     Unsicherheit nur als Label „Bitte prüfen“, nie als Prozentwert. */
-  const FOLDERS = ['Versicherungen › Auto', 'Versicherungen › Hausrat', 'Lohn 2026', 'Wohnung', 'Steuern 2025', 'Verträge'];
-  const folderOf = d => S.folders[d.id] || (d.kind === 'Versicherung' ? 'Versicherungen' : d.kind === 'Steuer' ? 'Steuern 2025' : d.kind === 'Lohn' ? 'Eingang' : isNewDoc(d) ? 'Eingang' : 'Wohnung');
-  const SUGGEST = {
-    finance: {
-      sub: 'Kategorien für neue Buchungen', intro: 'Erkannt aus deinen Buchungen. Nichts ändert sich, bevor du übernimmst.',
-      list: () => D.finance.bookings.filter(b => b.cat === 'offen' && !S.cats[b.id] && !S.hidden.has(b.id) && !S.dismissed.has(`fin${b.id}`)).map(b => {
-        const g = D.finance.cats[b.guess];
-        return { id: `fin${b.id}`, ref: b.id, lead: ichip('tag', 0), title: esc(b.who), value: n2(b.amount, true), from: 'Ohne Kategorie',
-          to: `<i class="cs-kv__swatch" style="--c:var(--cs-color-data-${g.data})" aria-hidden="true"></i>${g.name}`, why: b.why, unsure: b.unsure,
-          src: { push: `booking:${b.id}`, icon: 'receipt', label: `Buchung vom ${short(b.day)} · ${esc(b.purpose)}` },
-          apply: () => { S.cats[b.id] = b.guess; }, undo: () => { delete S.cats[b.id]; }, done: `Kategorie: ${g.name}`,
-          edit: () => go(`cat:${b.id}`, `btn:sg-edit:fin${b.id}`) };
-      }),
-    },
-    paper: {
-      sub: 'Ablage und Zahlung', intro: 'Erkannt aus deinen Dokumenten. Nichts ändert sich, bevor du übernimmst.',
-      list: () => D.paperSuggest.filter(x => !S.applied.has(x.id) && !S.dismissed.has(x.id) && !S.gone.has(x.doc)).map(x => {
-        const d = docById(x.doc);
-        const pay = x.kind === 'pay';
-        return { id: x.id, lead: thumb(d), title: esc(d.title), value: pay ? n2(d.amount, true) : '', from: pay ? 'Offen' : esc(folderOf(d)),
-          to: pay ? `${I('euro', 'cs-i cs-i--inline')}Zahlung vormerken` : `${I('folder', 'cs-i cs-i--inline')}${esc(x.to)}`, why: x.why, unsure: x.unsure,
-          src: { push: `doc:${d.id}`, icon: 'file', label: `${esc(markName(d.from))} · ${d.pages}${NB}${d.pages === 1 ? 'Seite' : 'Seiten'}` },
-          consequential: pay,
-          apply: () => { S.applied.add(x.id); if (pay) S.planned.add(d.id); else S.folders[d.id] = x.to; },
-          undo: () => { S.applied.delete(x.id); if (pay) S.planned.delete(d.id); else delete S.folders[d.id]; },
-          done: pay ? 'Zahlung vorgemerkt' : `Abgelegt in ${x.to}`,
-          sheet: pay ? () => ({ title: 'Zahlung vormerken?', ok: 'Vormerken', busy: 'Wird vorgemerkt …', icon: 'check', money: true,
-            rows: [{ k: 'Empfänger', v: esc(markName(d.from)) }, { k: 'Fällig', v: short(d.due) }, { k: 'Konto', v: 'Girokonto', lead: mark('linden', 'cs-mark--xs') }],
-            fields: [{ id: 'amount', label: 'Betrag in €', value: n2(-d.amount), inputmode: 'decimal' }],
-            note: 'Die Zahlung geht erst raus, wenn du sie in der Bank freigibst.' }) : null,
-          edit: pay ? null : () => go(`folder:${d.id}`, `btn:sg-edit:${x.id}`) };
-      }),
-    },
-    omni: {
-      sub: 'Aus deinen Mails', intro: 'Erkannt aus deinen Mails. Nichts wird angelegt oder gesendet, bevor du übernimmst.',
-      list: () => D.omni.suggest.filter(x => !S.applied.has(x.id) && !S.dismissed.has(x.id) && !S.gone.has(x.mail)).map(x => {
-        const m = D.omni.mails.find(y => y.id === x.mail);
-        const ic = { task: 'listChecks', event: 'calendarPlus', reply: 'send' }[x.kind];
-        return { id: x.id, lead: m.mark ? mark(m.mark) : initials(m.initials), title: esc(x.title), from: esc(x.from), to: `${I(ic, 'cs-i cs-i--inline')}${esc(x.to)}`, why: x.why, unsure: x.unsure,
-          src: { push: `mail:${m.id}`, icon: 'mail', label: `Mail von ${esc(m.from)} · ${m.time}` },
-          consequential: x.kind === 'reply',
-          apply: () => { S.applied.add(x.id); if (x.kind === 'task') S.extraTasks.push({ id: `x${x.id}`, title: x.title, when: 'Diese Woche', due: x.due, list: x.list, data: 6 }); if (x.kind === 'reply') { S.sent.add(m.id); S.read.add(m.id); } },
-          undo: () => { S.applied.delete(x.id); S.extraTasks = S.extraTasks.filter(t => t.id !== `x${x.id}`); if (x.kind === 'reply') { S.sent.delete(m.id); S.read.delete(m.id); } },
-          done: { task: 'Aufgabe angelegt', event: 'Termin eingetragen', reply: 'Mail gesendet' }[x.kind],
-          sheet: () => x.kind === 'reply'
-            ? { title: 'Mail senden?', ok: 'Senden', busy: 'Wird gesendet …', icon: 'send', rows: [{ k: 'An', v: esc(m.from) }, { k: 'Betreff', v: `Re: ${esc(m.subject)}` }],
-                fields: [{ id: 'text', label: 'Text', value: x.text, area: true }], note: 'Gesendet wird erst, wenn du auf Senden tippst.' }
-            : x.kind === 'task'
-              ? { title: 'Aufgabe anlegen', ok: 'Fertig', busy: 'Wird gespeichert …', icon: 'check', rows: [{ k: 'Liste', v: esc(x.list) }, { k: 'Fällig', v: 'Mi., 9. Dez.' }], fields: [{ id: 'title', label: 'Titel', value: x.title }] }
-              : { title: 'Termin eintragen', ok: 'Fertig', busy: 'Wird gespeichert …', icon: 'check', rows: [{ k: 'Kalender', v: 'Familie' }], fields: [{ id: 'title', label: 'Titel', value: x.title }, { id: 'when', label: 'Wann', value: 'Di., 8. Dez., 19:30' }] } };
-      }),
-    },
-  };
+     Herkunft und Unsicherheit nur als Text („Vorschlag“, „unsicher, bitte prüfen“), nie als Symbol oder Prozentwert.
+     Die Listen liefern die App-Dateien (suggest: { sub, intro, list }). */
+  const SUGGEST = {};
   const suggestList = app => (SUGGEST[app] ? SUGGEST[app].list() : []);
+  /* KI-Zustand (Runde 9 Phase C, „Energy“): Beim ersten Öffnen je App und Sitzung prüft die KI kurz („Vorschläge werden
+     erstellt …“), dann steht die Zahl da. Überall als Text; E zeigt zusätzlich eine Lichtkante, nur solange sie arbeitet.
+     ?ki=denkt hält den Zustand (Vorführung, Bögen). Gleiche Zeilenhöhe in beiden Zuständen, kein Layoutsprung. */
+  const KI_HOLD = PARAMS.get('ki') === 'denkt';
+  const KI_MS = 1800;
+  /* KI-Ort (Runde 9, DE 1): je App ein Ort, an dem man sieht, dass die KI arbeitet (Paper „Fragen“, Omni Agent-Karte,
+     Finance Vorschläge). cs.kiPlace(app, html) legt den Rahmen an, cs.kiRun(app, ms) startet die Arbeit (z. B. nach dem
+     Absenden einer Frage), cs.kiThinking(app) fragt den Zustand ab. Text überall: Elemente mit [data-ki-busy] stehen
+     nur während der Arbeit, [data-ki-done] nur danach. E zeigt dazu die Lichtkante, F eine leise, A bis D nur Text. */
+  S.kiUntil = new Map(); S.kiTimer = {};
+  function kiThinking(app) {
+    if (KI_HOLD) return true;
+    if (!S.kiUntil.has(app)) kiSchedule(app, KI_MS);
+    return performance.now() < S.kiUntil.get(app);
+  }
+  function kiSchedule(app, ms) {
+    S.kiUntil.set(app, performance.now() + ms);
+    clearTimeout(S.kiTimer[app]);
+    S.kiTimer[app] = setTimeout(() => kiReady(app), ms);
+  }
+  function kiRun(app, ms = KI_MS) {
+    kiSchedule(app, ms);
+    appEl.querySelectorAll(`.cs-ki[data-ki="${app}"]`).forEach(el => { el.classList.add('is-thinking'); el.classList.remove('is-ready'); el.setAttribute('aria-busy', 'true'); });
+  }
+  function kiPlace(app, html, o = {}) {
+    const t = kiThinking(app);
+    const style = o.radius ? ` style="--cs-ki-radius: ${o.radius}"` : '';
+    return `<div class="cs-ki${o.cls ? ` ${o.cls}` : ''}${t ? ' is-thinking' : ''}" data-ki="${app}"${o.key ? ` data-ki-key="${o.key}"` : ''}${style}${t ? ' aria-busy="true"' : ''}><span class="cs-ki-edge" aria-hidden="true"></span>${html}</div>`;
+  }
   function suggestEntry(app) {
     const n = suggestList(app).length;
     if (!n) return '';
-    return `<div class="cs-suggest-entry">${group([row({ key: `suggest:${app}`, push: `suggest:${app}`, lead: I('sparkles', 'cs-i cs-row__icon'), title: `${n} ${n === 1 ? 'Vorschlag' : 'Vorschläge'}`, sub: `<span>${SUGGEST[app].sub}</span>`, cls: 'cs-row--double', liCls: 'cs-li--icon' })])}</div>`;
+    const thinking = kiThinking(app);
+    const title = thinking ? 'Vorschläge werden erstellt …' : `${n} ${n === 1 ? 'Vorschlag' : 'Vorschläge'}`;
+    const sub = thinking ? `${SUGGEST[app].thinking || 'Neue Einträge werden geprüft'}` : SUGGEST[app].sub;
+    return `<div class="cs-ki cs-suggest-entry${thinking ? ' is-thinking' : ''}" data-ki="${app}"${thinking ? ' aria-busy="true"' : ''}><span class="cs-ki-edge" aria-hidden="true"></span>${group([row({ key: `suggest:${app}`, push: `suggest:${app}`, title, sub: `<span>${sub}</span>`, cls: 'cs-row--double' })])}</div>`;
+  }
+  function kiReady(app) {
+    if (KI_HOLD || performance.now() < (S.kiUntil.get(app) || 0) - 30) return;
+    let any = false;
+    appEl.querySelectorAll(`.cs-ki.is-thinking[data-ki="${app}"]`).forEach(el => {
+      any = true;
+      if (el.classList.contains('cs-suggest-entry')) {
+        const n = suggestList(app).length;
+        const t = el.querySelector('.cs-row__title'), st = el.querySelector('.cs-row__subtitle');
+        if (t) t.textContent = `${n} ${n === 1 ? 'Vorschlag' : 'Vorschläge'}`;
+        if (st) st.innerHTML = `<span>${SUGGEST[app].sub}</span>`;
+      }
+      el.classList.remove('is-thinking'); el.classList.add('is-ready'); el.removeAttribute('aria-busy');
+    });
+    if (appEl.querySelector(`.cs-suggest-entry[data-ki="${app}"]`)) live(`${suggestList(app).length} Vorschläge bereit`);
+    else if (any) live('Fertig');
   }
   function suggestCard(o) {
     const okLabel = o.consequential ? 'Prüfen' : 'Übernehmen';
     return `<li data-id="sg:${o.id}"><div class="cs-suggest">
       <div class="cs-suggest__head"><span class="cs-suggest__lead">${o.lead}</span><span class="cs-suggest__title">${o.title}</span>${o.value ? `<span class="cs-suggest__value">${o.value}</span>` : ''}</div>
       <p class="cs-suggest__change"><span class="cs-suggest__from">${o.from}</span>${I('arrowRight', 'cs-i cs-suggest__arrow')}<span class="cs-sr"> wird zu </span><span class="cs-suggest__to">${o.to}</span></p>
-      <p class="cs-suggest__why">${o.unsure ? `<span class="cs-suggest__check">${I('alert', 'cs-i')}Bitte prüfen.</span> ` : ''}${o.why}</p>
+      <p class="cs-suggest__why"><span class="cs-suggest__origin${o.unsure ? ' cs-suggest__check' : ''}">${o.unsure ? 'Vorschlag, unsicher, bitte prüfen.' : 'Vorschlag.'}</span> ${o.why}</p>
       <a class="cs-suggest__src" href="${hrefFor(o.src.push)}" data-push="${o.src.push}" data-fk="src:${o.id}">${I(o.src.icon)}<span>${o.src.label}</span>${chev()}</a>
       <div class="cs-suggest__actions">${btn(okLabel, { kind: 'secondary cs-btn--accept', action: 'sg-ok', id: o.id, compact: true, fk: `btn:sg-ok:${o.id}` })}${o.edit || o.sheet ? btn('Ändern', { kind: 'quiet', action: 'sg-edit', id: o.id, compact: true, fk: `btn:sg-edit:${o.id}` }) : ''}${btn('Verwerfen', { kind: 'quiet cs-btn--muted', action: 'sg-no', id: o.id, compact: true, fk: `btn:sg-no:${o.id}` })}</div>
     </div></li>`;
@@ -356,7 +286,10 @@
 
   /* =================== Seiten-Modelle =================== */
   /* Modell: { title, count, h1: 'bar'|'hero', html, sticky, results, footer, actions, wide } */
-  const profileBtn = () => `<button class="cs-icon-button" type="button" data-push-btn="profil" aria-label="Profil, ${D.person.name}" data-fk="btn:profil"><span class="cs-avatar" data-initials="${D.person.initials}" aria-hidden="true"></span></button>`;
+  /* Apps ohne Mehr-Tab (moreTab: false) öffnen das Mehr-Sheet über den Profilknopf */
+  const profileBtn = () => NOMORE[S.app]
+    ? `<button class="cs-icon-button" type="button" data-action="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="cs-sheet" aria-label="Profil und mehr, ${D.person.name}" data-fk="btn:profil"><span class="cs-avatar" data-initials="${D.person.initials}" aria-hidden="true"></span></button>`
+    : `<button class="cs-icon-button" type="button" data-push-btn="profil" aria-label="Profil, ${D.person.name}" data-fk="btn:profil"><span class="cs-avatar" data-initials="${D.person.initials}" aria-hidden="true"></span></button>`;
 
   function rootModel(app, tab) {
     const f = ROOTS[app][tab];
@@ -366,250 +299,8 @@
     return m;
   }
 
-  const ROOTS = {
-    finance: {
-      home() {
-        const F = D.finance;
-        const total = sum(F.accounts, a => a.balance);
-        const dec = bookings().filter(b => b.day >= '2026-12-01' && b.amount < 0);
-        const spent = -sum(dec, b => b.amount);
-        const due = docs().filter(d => d.due && d.amount < 0 && !S.paid.has(d.id));
-        const byCat = {};
-        dec.forEach(b => { const k = S.cats[b.id] || b.cat; byCat[k] = (byCat[k] || 0) - b.amount; });
-        const parts = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
-        const label = parts.map(([k, v]) => `${F.cats[k].name} ${n2(v)}`).join(', ');
-        const chart = `<div class="cs-group"><div class="cs-chart"><div class="cs-chart__bar" role="img" aria-label="Ausgaben nach Kategorie: ${label}">${parts.map(([k, v]) => `<span style="--c:var(--cs-color-data-${F.cats[k].data});flex:${v}"></span>`).join('')}</div><ul class="cs-legend" role="list">${parts.map(([k, v]) => `<li style="--c:var(--cs-color-data-${F.cats[k].data})"><i aria-hidden="true"></i><span class="cs-legend__name">${F.cats[k].name}</span><span class="cs-legend__value">${n2(v)}</span></li>`).join('')}</ul></div></div>`;
-        const accRows = F.accounts.map(a => row({ key: `account:${a.id}`, push: `account:${a.id}`, lead: mark(a.mark), title: `${a.name}${sr(', ' + a.bank)}`,
-          sub: a.sub ? `<span>${esc(a.sub).replace(/^(\+[\d.]+) %/, '<span class="cs-tone-positive">$1&nbsp;%</span>').replace(' %', '&nbsp;%').replace(/(\d+\.) /, '$1&nbsp;')}</span>` : '',
-          value: n2(a.balance), cls: 'cs-row--double' }));
-        return {
-          title: 'Übersicht', wide: true,
-          actions: `<button class="cs-icon-button" type="button" data-action="refresh" aria-label="Aktualisieren" data-fk="btn:refresh">${I('refresh')}</button>`,
-          html: `${stats([
-            { label: 'Kontostand', value: `${n0(total)}${EUR}`, delta: `${F.accounts.length} Konten`, deltaTone: 'cs-muted' },
-            { label: 'Ausgaben Dez.', value: `${n0(spent)}${EUR}`, delta: `<span aria-hidden="true">−12${NB}%${NB}zu${NB}Nov.</span>${sr('12 Prozent weniger als im November')}`, deltaTone: 'cs-tone-positive' },
-            { label: 'Fällig', value: `${due.length}`, delta: `${n2(sum(due, d => -d.amount))}${NB}€`, deltaTone: 'cs-muted' },
-          ])}
-          ${suggestEntry('finance')}
-          <div class="cs-start-grid"><div>
-            ${section('Konten', sideText(`${F.accounts.length} Konten`))}${group(accRows)}
-            ${section('Fällig', sideText(n2(sum(due, d => d.amount))))}${group(due.map(d => docRow(d)))}
-          </div><div>
-            ${section('Ausgaben Dezember', sideText(n2(spent)))}${chart}
-            ${section('Neueste Buchungen', sideLink('Alle', 'list', 'Buchungen'))}${group(bookings().slice(0, 4).map(b => bookingRow(b, `booking:${b.id}:home`)))}
-          </div></div>`,
-        };
-      },
-      list() {
-        const st = filt('list');
-        const cs = [{ id: 'all', label: 'Alle' }, { id: 'new', label: 'Neu' }, { id: 'in', label: 'Eingänge' }, { id: 'essen', label: 'Lebensmittel' }, { id: 'mobil', label: 'Mobilität' }, { id: 'frei', label: 'Freizeit' }, { id: 'abo', label: 'Abos' }];
-        const match = b => {
-          const c = st.chip;
-          if (c === 'new' && !(b.isNew && !S.checked.has(b.id))) return false;
-          if (c === 'in' && b.amount <= 0) return false;
-          if (!['all', 'new', 'in'].includes(c) && (S.cats[b.id] || b.cat) !== c) return false;
-          const t = st.q.trim().toLowerCase();
-          return !t || `${b.who} ${b.purpose} ${catOf(b).name}`.toLowerCase().includes(t);
-        };
-        cs.forEach(c => { const keep = st.chip; st.chip = c.id; const q0 = st.q; st.q = ''; c.count = bookings().filter(match).length; st.chip = keep; st.q = q0; });
-        return {
-          title: 'Buchungen', count: bookings().length,
-          sticky: search('Buchungen durchsuchen', st.q, st.searching) + chips(cs, st.chip),
-          results: () => {
-            const list = bookings().filter(match);
-            if (!list.length) return noHits(st, 'Keine Buchung');
-            const daysMap = new Map();
-            list.forEach(b => { if (!daysMap.has(b.day)) daysMap.set(b.day, []); daysMap.get(b.day).push(b); });
-            return `<div class="cs-listmeta" role="status">${list.length} ${list.length === 1 ? 'Buchung' : 'Buchungen'}</div>` + [...daysMap].map(([d, bs]) =>
-              `<h2 class="cs-dayhead"><span>${dayLabel(d)}</span><span class="cs-dayhead__sum">${n2(sum(bs, b => b.amount), true)}</span></h2>${group(bs.map(b => bookingRow(b)))}`).join('');
-          },
-        };
-      },
-      goals() {
-        const st = filt('goals');
-        const seg = st.seg || 'active';
-        const G = D.finance.goals;
-        const saved = sum(G, g => g.have), rate = sum(G, g => g.rate);
-        return {
-          title: 'Ziele',
-          html: `${stats([{ label: 'Gespart', value: `${n0(saved)}${EUR}` }, { label: 'Monatlich', value: `${n0(rate)}${EUR}` }, { label: 'Aktive Ziele', value: `${G.length}` }])}
-            <div class="cs-seg-wrap">${segment([{ id: 'active', label: 'Aktiv' }, { id: 'done', label: 'Erreicht' }], seg, 'Ziele filtern')}</div>
-            <div data-seg-panel>${seg === 'active'
-              ? group(G.map(g => { const p = Math.round(g.have / g.want * 100); return row({ key: `goal:${g.id}`, push: `goal:${g.id}`, lead: ownChip(g.icon, g.data), title: g.name,
-                  sub: `<span>${n2(g.rate).replace('.00', '')} pro Monat</span>`, value: n2(g.have).replace('.00', ''), meta: `von ${n0(g.want)}`, cls: 'cs-row--goal',
-                  extra: `<span class="cs-progressbar" role="progressbar" aria-label="${g.name}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="--c:var(--cs-color-data-${g.data})"><span style="width:${p}%"></span></span>` }); }))
-              : empty('target', 'Noch kein Ziel erreicht. Das nächste ist Geschenke, 78 % geschafft.', btn('Ziel anlegen', { kind: 'secondary', action: 'toast', id: 'Neues Ziel: im Entwurf nicht ausgebaut', icon: 'plus', compact: true }))}</div>`,
-        };
-      },
-    },
-    paper: {
-      home() {
-        const neu = docs().filter(d => isNewDoc(d));
-        const recent = neu.concat(docs().filter(d => !isNewDoc(d)).slice(0, 2)); /* Kopfzahl = sichtbare Karten */
-        const due = docs().filter(d => dueInfo(d)).sort((a, b) => a.due.localeCompare(b.due));
-        const kinds = Object.keys(D.docKinds);
-        return {
-          title: 'Eingang', count: neu.length,
-          actions: capsule('Scannen', { action: 'toast', id: 'Kamera zum Scannen: im Entwurf nicht ausgebaut', icon: 'scan' }),
-          html: `${stats([{ label: 'Neu', value: `${neu.length}` }, { label: 'Fällig', value: `${due.length}`, delta: `${n2(-sum(due, d => d.amount || 0))}${NB}€`, deltaTone: 'cs-muted' }, { label: 'Überfällig', value: `${due.filter(d => days(d.due) < 0).length}` }])}
-            ${suggestEntry('paper')}
-            <div class="cs-start-grid"><div>
-            ${section('Zuletzt eingegangen', sideText(`${recent.length}${NB}Dokumente${neu.length ? `, ${neu.length}${NB}neu` : ''}`))}
-            <ul class="cs-previews" role="list">${recent.map(d => `<li><a class="cs-preview" href="${hrefFor(`doc:${d.id}`)}" data-push="doc:${d.id}" data-fk="preview:${d.id}">${thumb(d, 'cs-thumb--md')}<span class="cs-preview__title">${shy(esc(d.title))}</span><span class="cs-preview__meta">${isNewDoc(d) ? dot() : ''}<span class="cs-preview__metatext">${short(d.date)} · ${d.pages}${NB}S.</span></span></a></li>`).join('')}</ul>
-            ${section('Fällig', sideLink('Alle', 'due', 'Fristen'))}${group(due.map(d => docRow(d)))}
-            </div><div>
-            ${section('Nach Art')}${group(kinds.map((k, i) => row({ key: `kind:${k}`, push: `kind:${k}`, lead: ownChip(D.docKinds[k], [1, 3, 6, 7, 5][i]), title: k, value: `${docs().filter(d => d.kind === k).length}`, tone: 'cs-muted' })))}
-            </div></div>`,
-        };
-      },
-      list() {
-        const st = filt('list');
-        const cs = [{ id: 'all', label: 'Alle' }, { id: 'new', label: 'Neu' }, ...Object.keys(D.docKinds).map(k => ({ id: k, label: k }))];
-        const match = (d, c = st.chip, t = st.q) => (c === 'all' || (c === 'new' ? isNewDoc(d) : d.kind === c)) && (!t.trim() || `${d.title} ${markName(d.from)} ${d.kind}`.toLowerCase().includes(t.trim().toLowerCase()));
-        cs.forEach(c => { c.count = docs().filter(d => match(d, c.id, '')).length; });
-        return {
-          title: 'Dokumente', count: docs().length,
-          sticky: search('Dokumente durchsuchen', st.q, st.searching) + chips(cs, st.chip),
-          results: () => {
-            /* Suchansicht: leeres Feld im Suchmodus zeigt „Zuletzt gesucht“ statt der Liste */
-            if (st.searching && !st.q.trim()) {
-              const rec = S.recent.paper;
-              if (!rec.length) return `<div class="cs-empty">${I('search')}<p>Suche nach Titel, Absender oder Art, zum Beispiel „Versicherung“.</p></div>`;
-              return section('Zuletzt gesucht', `<button class="cs-section__link" type="button" data-action="recent-clear" data-fk="btn:recent-clear">Alle löschen</button>`)
-                + group(rec.map(t => row({ key: `recent:${t}`, action: 'recent-pick', id: t, lead: I('clock', 'cs-i cs-row__icon'), title: esc(t), trail: I('arrowUpRight', 'cs-i cs-row__chev'), liCls: 'cs-li--icon' })));
-            }
-            const list = docs().filter(d => match(d)).sort((a, b) => b.date.localeCompare(a.date));
-            if (!list.length) return noHits(st, 'Kein Dokument');
-            return `<div class="cs-listmeta" role="status">${list.length} ${list.length === 1 ? 'Dokument' : 'Dokumente'}</div>${group(list.map(d => docRow(d)))}`;
-          },
-        };
-      },
-      due() {
-        const open = docs().filter(d => dueInfo(d));
-        const over = open.filter(d => days(d.due) < 0), week = open.filter(d => days(d.due) >= 0 && days(d.due) <= 7), later = open.filter(d => days(d.due) > 7);
-        const block = (t, l) => l.length ? section(t, sideText(n2(sum(l, d => d.amount || 0)))) + group(l.map(d => docRow(d))) : '';
-        return { title: 'Fristen', count: open.length, html: (block('Überfällig', over) + block('Diese Woche', week) + block('Später', later)) || empty('checkCircle', 'Keine offenen Fristen.') };
-      },
-    },
-    omni: {
-      home() {
-        const today = tasks().filter(t => t.when === 'Heute');
-        const unread = mails().filter(m => m.unread && !S.read.has(m.id));
-        return {
-          title: 'Heute', wide: true,
-          html: `${stats([{ label: 'Heute offen', value: `${today.filter(t => !S.done.has(t.id)).length}` }, { label: 'Ungelesen', value: `${unread.length}` }, { label: 'Überfällig', value: `${today.filter(t => t.tone === 'negative' && !S.done.has(t.id)).length}` }])}
-            ${suggestEntry('omni')}
-            <div class="cs-start-grid"><div>
-            ${section('Kalender', `<a class="cs-section__link" href="${hrefFor('day:heute')}" data-push="day:heute" data-fk="link:day">Tag${sr(' anzeigen')}</a>`)}${group(D.omni.events.filter(e => !e.allDay && e.from >= '10:12').slice(0, 3).map(eventRow))}
-            ${section('Aufgaben', sideLink('Alle', 'tasks', 'Aufgaben'))}${group(today.map(taskRow))}
-            </div><div>
-            ${section('Posteingang', sideLink('Alle', 'mail', 'Mails'))}${group(mails().slice(0, 4).map(mailRow))}
-            </div></div>`,
-        };
-      },
-      tasks() {
-        const st = filt('tasks');
-        const lists = [...new Set(tasks().map(t => t.list))];
-        const cs = [{ id: 'all', label: 'Alle', count: tasks().length }, ...lists.map(l => ({ id: l, label: l, count: tasks().filter(t => t.list === l).length }))];
-        return {
-          title: 'Aufgaben', count: tasks().filter(t => !S.done.has(t.id)).length,
-          sticky: chips(cs, st.chip),
-          results: () => {
-            const l = tasks().filter(t => st.chip === 'all' || t.list === st.chip);
-            return ['Heute', 'Diese Woche', 'Später'].map(w => { const g = l.filter(t => t.when === w); return g.length ? section(w, sideText(`${g.filter(t => !S.done.has(t.id)).length} offen`)) + group(g.map(taskRow)) : ''; }).join('');
-          },
-          actions: capsule('Neu', { action: 'toast', id: 'Neue Aufgabe: im Entwurf nicht ausgebaut', icon: 'plus' }),
-        };
-      },
-      mail() {
-        const st = filt('mail');
-        const M = mails();
-        const cs = [{ id: 'all', label: 'Alle', count: M.length }, { id: 'unread', label: 'Ungelesen', count: M.filter(m => m.unread && !S.read.has(m.id)).length }, { id: 'familie', label: 'Familie', count: M.filter(m => m.tags.includes('familie')).length }, { id: 'att', label: 'Mit Anhang', count: M.filter(m => m.attachment).length }];
-        const match = m => (st.chip === 'all' || (st.chip === 'unread' ? m.unread && !S.read.has(m.id) : st.chip === 'att' ? m.attachment : m.tags.includes(st.chip))) && (!st.q.trim() || `${m.from} ${m.subject} ${m.snippet}`.toLowerCase().includes(st.q.trim().toLowerCase()));
-        return {
-          title: 'Mail', count: cs[1].count,
-          sticky: search('Mail durchsuchen', st.q, st.searching) + chips(cs, st.chip),
-          results: () => {
-            const l = M.filter(match);
-            if (!l.length) return noHits(st, 'Keine Mail');
-            const g = new Map(); l.forEach(m => { const k = days(m.day) >= -1 ? dayLabel(m.day) : 'Früher'; if (!g.has(k)) g.set(k, []); g.get(k).push(m); });
-            return `<div class="cs-listmeta" role="status">${l.length} ${l.length === 1 ? 'Mail' : 'Mails'}</div>` + [...g].map(([k, ms_]) => `<h2 class="cs-dayhead"><span>${k}</span></h2>${group(ms_.map(mailRow))}`).join('');
-          },
-        };
-      },
-    },
-    cook: {
-      home() {
-        const week = D.cook.recipes.filter(r => r.week);
-        const open = D.cook.shopping.filter(s => !S.shop.has(s.id)).length;
-        const plan = ['Mo.', 'Di.', 'Mi.', 'Do.'];
-        return {
-          title: 'Woche', wide: true,
-          html: `${section('Diese Woche', sideText(`${week.length} Gerichte`))}
-            <ul class="cs-cards" role="list">${week.map((r, i) => recipeCard(r).replace('<span class="cs-card__title">', `<span class="cs-card__day">${plan[i]}</span><span class="cs-card__title">`)).join('')}</ul>
-            ${section('Einkauf')}${group([row({ key: 'shop', tab: 'shop', lead: ownChip('cart', 2), title: `${open} Dinge offen`, sub: '<span>Für 4 Gerichte, 3 Gänge im Laden</span>', cls: 'cs-row--double' })])}
-            ${section('Vorschläge')}<ul class="cs-cards" role="list">${D.cook.recipes.filter(r => !r.week).slice(0, 2).map(recipeCard).join('')}</ul>`,
-        };
-      },
-      list() {
-        const st = filt('list');
-        const tags = [['schnell', 'Schnell'], ['veggie', 'Veggie'], ['suppe', 'Suppe'], ['pasta', 'Pasta'], ['backen', 'Backen']];
-        const R = D.cook.recipes;
-        const cs = [{ id: 'all', label: 'Alle', count: R.length }, ...tags.map(([id, label]) => ({ id, label, count: R.filter(r => r.tags.includes(id)).length }))];
-        const match = r => (st.chip === 'all' || r.tags.includes(st.chip)) && (!st.q.trim() || r.title.toLowerCase().includes(st.q.trim().toLowerCase()));
-        return {
-          title: 'Rezepte', count: R.length, wide: true,
-          sticky: search('Rezepte durchsuchen', st.q, st.searching) + chips(cs, st.chip),
-          results: () => { const l = R.filter(match); return l.length ? `<div class="cs-listmeta" role="status">${l.length} Rezepte</div><ul class="cs-cards" role="list">${l.map(recipeCard).join('')}</ul>` : noHits(st, 'Kein Rezept'); },
-        };
-      },
-      shop() {
-        const L = D.cook.shopping;
-        const aisles = [...new Set(L.map(s => s.aisle))];
-        const open = L.filter(s => !S.shop.has(s.id)).length;
-        return {
-          title: 'Einkauf', count: open,
-          html: `<div class="cs-listmeta" role="status">${open} von ${L.length} offen</div>` + aisles.map(a => section(a) + group(L.filter(s => s.aisle === a).map(s => row({ key: `shop:${s.id}`, action: 'shop', id: s.id, attrs: `role="checkbox" aria-checked="${S.shop.has(s.id)}"`, lead: `<span class="cs-check">${I('check')}</span>`, title: esc(s.name), meta: s.qty, cls: 'cs-row--check' })))).join('')
-            + `<div class="cs-after">${btn('Erledigte entfernen', { kind: 'quiet', action: 'toast', id: 'Erledigte entfernt', compact: true })}</div>`,
-        };
-      },
-    },
-    read: {
-      home() {
-        const A = D.read.articles;
-        const lead = A[0];
-        const rest = A.slice(1, 6);
-        const g = new Map(); rest.forEach(a => { const k = dayLabel(a.day); if (!g.has(k)) g.set(k, []); g.get(k).push(a); });
-        return {
-          title: 'Neu', count: A.filter(a => a.unread && !S.read.has(a.id)).length,
-          html: `<a class="cs-card cs-card--lead" href="${hrefFor(`article:${lead.id}`)}" data-push="article:${lead.id}" data-fk="article:${lead.id}:lead"><span class="cs-cover cs-cover--169">${Art.article(lead.scene, lead.id)}</span><span class="cs-card__meta">${mark(lead.src, 'cs-mark--xs')}${esc(D.read.sources[lead.src].name)} · ${lead.min}${NB}Min.</span><span class="cs-card__title">${dot()}${esc(lead.title)}</span></a>`
-            + [...g].map(([k, l]) => section(k) + group(l.map(articleRow), 'cs-group--media')).join(''),
-        };
-      },
-      list() {
-        const st = filt('list');
-        const A = D.read.articles;
-        const tags = [['stadt', 'Stadt'], ['wissenschaft', 'Wissenschaft'], ['technik', 'Technik'], ['reisen', 'Reisen'], ['lang', 'Lang']];
-        const cs = [{ id: 'all', label: 'Alle', count: A.length }, { id: 'unread', label: 'Ungelesen', count: A.filter(a => a.unread && !S.read.has(a.id)).length }, ...tags.map(([id, label]) => ({ id, label, count: A.filter(a => a.tags.includes(id)).length }))];
-        const match = a => (st.chip === 'all' || (st.chip === 'unread' ? a.unread && !S.read.has(a.id) : a.tags.includes(st.chip))) && (!st.q.trim() || a.title.toLowerCase().includes(st.q.trim().toLowerCase()));
-        return {
-          title: 'Artikel', count: A.length,
-          sticky: search('Artikel durchsuchen', st.q, st.searching) + chips(cs, st.chip),
-          results: () => { const l = A.filter(match); return l.length ? `<div class="cs-listmeta" role="status">${l.length} Artikel</div>${group(l.map(articleRow), 'cs-group--media')}` : noHits(st, 'Kein Artikel'); },
-        };
-      },
-      sources() {
-        const src = Object.entries(D.read.sources);
-        return {
-          title: 'Quellen', count: src.length,
-          html: section('Abonniert', sideText(`${src.length} Quellen`)) + group(src.map(([id, s]) => {
-            const n = D.read.articles.filter(a => a.src === id && a.unread && !S.read.has(a.id)).length;
-            return row({ key: `source:${id}`, push: `source:${id}`, lead: mark(id), title: s.name, value: n ? `${n}` : '', meta: n ? 'ungelesen' : '', sub: `<span>${D.read.articles.filter(a => a.src === id).length} Artikel</span>`, cls: 'cs-row--double' });
-          })),
-        };
-      },
-    },
-  };
+  /* Startseiten je App und Tab: aus den App-Dateien (roots) */
+  const ROOTS = {};
 
   /* --------- Detailseiten --------- */
   function routeModel(route) {
@@ -617,131 +308,8 @@
     return DETAILS[k](id);
   }
   const prose = paras => `<div class="cs-prose">${paras.map(p => `<p>${p}</p>`).join('')}</div>`;
+  /* Detailseiten: Kern (suggest, profil) plus details der App-Dateien */
   const DETAILS = {
-    booking(id) {
-      const b = D.finance.bookings.find(x => String(x.id) === id);
-      const c = catOf(b);
-      const checked = S.checked.has(b.id);
-      const st = checked ? status('Geprüft', 'positive', 'checkCircle') : b.isNew ? status('Neu', 'accent') : status('Ungeprüft', 'muted');
-      return {
-        title: b.who, bar: 'Buchung', h1: 'hero',
-        html: `<div class="cs-hero">${ichip(c.icon, c.data, 'cs-ichip--lg')}<h1 class="cs-hero__title" tabindex="-1">${esc(b.who)}</h1><p class="cs-hero__amount ${b.amount > 0 ? 'cs-tone-positive' : ''}">${n2(b.amount, true)}${EUR}</p><p class="cs-hero__sub">${dayLabel(b.day)} · ${acc(b.acc).name}</p>${st}</div>
-          ${kv([
-            { k: 'Kategorie', action: 'cat-sheet', id: String(b.id), lead: `<i class="cs-kv__swatch" style="--c:var(--cs-color-data-${c.data})" aria-hidden="true"></i>`, v: c.name },
-            { k: 'Konto', v: `${acc(b.acc).name}`, lead: mark(acc(b.acc).mark, 'cs-mark--xs') },
-            { k: 'Zweck', v: esc(b.purpose) },
-            b.receipt ? { k: 'Beleg', push: `receipt:${b.id}`, v: 'Kassenbon, 1 Seite' } : { k: 'Beleg', action: 'toast', id: 'Beleg hinzufügen: im Entwurf nicht ausgebaut', v: '<span class="cs-muted">Hinzufügen</span>' },
-          ])}
-          <div class="cs-after">${btn('Ausblenden', { kind: 'quiet cs-btn--muted', action: 'hide', id: String(b.id), icon: 'eyeOff' })}</div>`,
-        footer: checked ? btn('Prüfung zurücknehmen', { kind: 'secondary', action: 'check', id: String(b.id), block: true }) : btn('Als geprüft markieren', { kind: 'ink', action: 'check', id: String(b.id), block: true, icon: 'check' }),
-      };
-    },
-    cat(id) {
-      const b = D.finance.bookings.find(x => String(x.id) === id);
-      const cur = S.cats[b.id] || b.cat;
-      return {
-        title: 'Kategorie', h1: 'bar',
-        html: section(`Für ${esc(b.who)}`) + group(Object.entries(D.finance.cats).map(([k, c]) => row({ key: `pick:${k}`, action: 'pick-cat', id: `${b.id}:${k}`, attrs: `aria-pressed="${k === cur}"`, lead: ichip(c.icon, c.data), title: c.name, trail: k === cur ? I('check', 'cs-i cs-tone-accent cs-i--check') : '<span></span>' }))),
-      };
-    },
-    receipt(id) {
-      const b = D.finance.bookings.find(x => String(x.id) === id);
-      const d = { from: 'brandt', amount: b.amount, pages: 1 };
-      return {
-        title: 'Kassenbon', bar: 'Kassenbon', h1: 'hero',
-        html: `<div class="cs-hero cs-hero--doc">${thumb(d, 'cs-thumb--lg')}<h1 class="cs-hero__title" tabindex="-1">Kassenbon ${esc(b.who)}</h1><p class="cs-hero__sub">${dayLabel(b.day)} · 1 Seite</p></div>
-          ${kv([{ k: 'Betrag', v: `${n2(b.amount, true)}${NB}€`, num: true }, { k: 'Erkannt', v: 'Datum, Betrag, Händler' }, { k: 'Ablage', push: null, action: 'toast', id: 'Paper öffnet den Beleg', v: 'In Paper öffnen' }])}`,
-      };
-    },
-    account(id) {
-      const a = acc(id);
-      const list = bookings().filter(b => b.acc === id);
-      const g = new Map(); list.forEach(b => { if (!g.has(b.day)) g.set(b.day, []); g.get(b.day).push(b); });
-      return {
-        title: a.name, bar: a.name, h1: 'hero',
-        html: `<div class="cs-hero">${mark(a.mark, 'cs-mark--lg')}<h1 class="cs-hero__title" tabindex="-1">${a.name}</h1><p class="cs-hero__amount">${n2(a.balance)}${EUR}</p><p class="cs-hero__sub">${esc(a.bank)}${a.sub ? ' · ' + esc(a.sub).replace(' %', NB + '%') : ''}</p></div>`
-          + (list.length ? [...g].map(([d, bs]) => `<h2 class="cs-dayhead"><span>${dayLabel(d)}</span><span class="cs-dayhead__sum">${n2(sum(bs, b => b.amount), true)}</span></h2>${group(bs.map(b => bookingRow(b, `booking:${b.id}:acc`)))}`).join('') : empty('inbox', 'Noch keine Buchungen auf diesem Konto.')),
-      };
-    },
-    goal(id) {
-      const g = D.finance.goals.find(x => x.id === id);
-      const p = Math.round(g.have / g.want * 100);
-      const months = Math.ceil((g.want - g.have) / g.rate);
-      const end = new Date(Date.UTC(2026, 11 + months, 1));
-      return {
-        title: g.name, bar: 'Ziel', h1: 'hero',
-        html: `<div class="cs-hero">${ownChip(g.icon, g.data, 'cs-ichip--lg')}<h1 class="cs-hero__title" tabindex="-1">${g.name}</h1><p class="cs-hero__amount">${n0(g.have)}${EUR}</p><p class="cs-hero__sub">von ${n0(g.want)}${NB}€ · ${p}${NB}%</p>
-            <span class="cs-progressbar cs-progressbar--hero" role="progressbar" aria-label="Fortschritt ${g.name}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" style="--c:var(--cs-color-data-${g.data})"><span style="width:${p}%"></span></span></div>
-          ${kv([{ k: 'Monatlich', v: `${n2(g.rate)}${NB}€`, num: true }, { k: 'Noch offen', v: `${n2(g.want - g.have)}${NB}€`, num: true }, { k: 'Erreicht', v: `${MONL[end.getUTCMonth()]} ${end.getUTCFullYear()}` }, { k: 'Konto', v: 'Tagesgeld', lead: mark('kranich', 'cs-mark--xs') }])}`,
-        footer: btn('Einzahlung erfassen', { kind: 'ink', action: 'toast', id: 'Einzahlung: im Entwurf nicht ausgebaut', block: true, icon: 'plus' }),
-      };
-    },
-    doc(id) {
-      const d = docById(id);
-      const due = dueInfo(d);
-      const paid = S.paid.has(d.id);
-      const st = paid ? status('Bezahlt', 'positive', 'checkCircle') : S.planned.has(d.id) ? status('Zahlung vorgemerkt', 'accent', 'clock') : due ? status(due.text.replace(/^./, c => c.toUpperCase()), due.st === 'muted' ? 'muted' : due.st, due.icon) : isNewDoc(d) ? status('Neu', 'accent') : '';
-      const canPay = d.amount < 0 && d.due;
-      return {
-        title: d.title, bar: 'Dokument', h1: 'hero',
-        html: `<div class="cs-hero cs-hero--doc">${thumb(d, 'cs-thumb--lg')}<h1 class="cs-hero__title" tabindex="-1">${esc(d.title)}</h1><p class="cs-hero__sub">${esc(markName(d.from))} · ${d.pages}${NB}${d.pages === 1 ? 'Seite' : 'Seiten'}</p>${st}</div>
-          ${kv([
-            { k: 'Absender', v: esc(markName(d.from)), lead: mark(d.from, 'cs-mark--xs') },
-            { k: 'Art', v: d.kind, lead: I(kindIcon(d.kind)) },
-            { k: 'Eingang', v: short(d.date) },
-            d.amount != null ? { k: 'Betrag', v: `${n2(d.amount, true)}${NB}€`, num: true } : null,
-            d.due ? { k: 'Fällig', v: short(d.due) } : null,
-            { k: 'Ordner', push: `folder:${d.id}`, v: esc(folderOf(d)) },
-          ])}
-          <ul class="cs-group cs-danger-zone" role="list"><li><button class="cs-row cs-row--nolead cs-row--danger" type="button" data-action="doc-delete" data-id="${d.id}" data-fk="btn:doc-delete">${I('trash')}<span>Dokument löschen</span></button></li></ul>`,
-        footer: isNewDoc(d) ? btn(`Ablegen in ${esc(fileTarget(d).split(' › ').pop())}`, { kind: 'primary', action: 'file-doc', id: d.id, block: true, icon: 'folder', fk: 'btn:file-doc' }) : canPay ? (paid ? btn('Zahlung zurücknehmen', { kind: 'secondary', action: 'paid', id: d.id, block: true }) : btn('Als bezahlt markieren', { kind: 'ink', action: 'paid', id: d.id, block: true, icon: 'check' }))
-          : btn('Teilen', { kind: 'primary', action: 'toast', id: 'Teilen: im Entwurf nicht ausgebaut', block: true, icon: 'share' }),
-      };
-    },
-    kind(id) {
-      const l = docs().filter(d => d.kind === id);
-      return { title: id, count: l.length, h1: 'bar', html: `<div class="cs-listmeta">${l.length} Dokumente</div>${group(l.map(d => docRow(d)))}` };
-    },
-    mail(id) {
-      const m = D.omni.mails.find(x => x.id === id);
-      const docFor = { m2: 'p1', m5: 'p2' }[m.id];
-      return {
-        title: m.subject, bar: 'Mail', h1: 'hero',
-        html: `<div class="cs-msghead"><h1 class="cs-hero__title" tabindex="-1">${esc(m.subject)}</h1>
-            <div class="cs-msghead__from">${m.mark ? mark(m.mark) : initials(m.initials)}<span class="cs-msghead__who"><b>${esc(m.from)}</b><span>an ${D.person.name.split(' ')[0]} · ${m.time}</span></span></div></div>
-          ${prose([esc(m.snippet.replace(' …', '.')), 'Wir freuen uns über eine kurze Rückmeldung bis Mittwoch. Bei Fragen erreichen Sie uns wie gewohnt per Mail oder telefonisch zu den Bürozeiten.', 'Freundliche Grüße'])}
-          ${m.attachment ? section('Anhang') + group([docFor ? row({ key: `att:${docFor}`, push: `doc:${docFor}`, lead: thumb(docById(docFor)), title: `${esc(docById(docFor).title)}.pdf`, wrap: true, sub: `<span>PDF · ${docById(docFor).pages} Seiten</span>`, cls: 'cs-row--thumb' }) : row({ key: 'att:fotos', action: 'toast', id: '12 Fotos: im Entwurf nicht ausgebaut', lead: ichip('file', 6), title: '12 Fotos', sub: '<span>JPG · 18 MB</span>', cls: 'cs-row--double', trail: chev() })]) : ''}
-          ${S.sent.has(m.id) ? `<p class="cs-sentnote">${I('send', 'cs-i')}Antwort gesendet</p>` : ''}
-          <div class="cs-after">${btn('Als Aufgabe übernehmen', { kind: 'quiet', action: 'mail-task', id: m.id, icon: 'listChecks', compact: true })}</div>`,
-        footer: btn('Antworten', { kind: 'primary', action: 'toast', id: 'Antwort: im Entwurf nicht ausgebaut', block: true, icon: 'reply' }),
-      };
-    },
-    recipe(id) {
-      const r = D.cook.recipes.find(x => x.id === id);
-      const ing = D.cook.ingredients[r.id] || D.cook.ingredients.default;
-      return {
-        title: r.title, bar: 'Rezept', h1: 'hero',
-        html: `<div class="cs-hero cs-hero--media"><span class="cs-cover cs-cover--43">${Art.food(r.art, r.id)}</span><h1 class="cs-hero__title" tabindex="-1">${esc(r.title)}</h1><p class="cs-hero__sub">${I('timer')}<span>${r.min}${NB}Min. · ${r.kcal}${NB}kcal · ${r.portions} Portionen</span></p></div>
-          ${section('Zutaten', sideText(`${ing.length}`))}${group(ing.map((x, i) => { const [qty, ...rest] = x.match(/^([\d\s]+(?:g|EL|Zehen|Bund)?)\s(.*)$/)?.slice(1) || ['', x]; return row({ key: `ing:${i}`, title: esc(rest.join(' ') || x), value: esc(qty.trim()), tone: 'cs-muted', liCls: 'cs-li--flush' }); }))}
-          ${section('Zubereitung')}<ol class="cs-steps">${['Ofen auf 200 Grad vorheizen. Gemüse waschen und vorbereiten.', 'Alles mit Öl, Salz und Pfeffer mischen und 15 Minuten garen.', 'Mit den übrigen Zutaten vermengen, abschmecken und sofort servieren.'].map(s => `<li>${s}</li>`).join('')}</ol>`,
-        footer: btn('Zutaten auf die Einkaufsliste', { kind: 'primary', action: 'busy-toast', id: `${ing.length} Zutaten auf der Einkaufsliste`, block: true, icon: 'cart' }),
-      };
-    },
-    article(id) {
-      const a = D.read.articles.find(x => x.id === id);
-      const read = S.read.has(a.id) || !a.unread;
-      return {
-        title: a.title, bar: 'Artikel', h1: 'hero',
-        html: `<div class="cs-hero cs-hero--media"><span class="cs-cover cs-cover--169">${Art.article(a.scene, a.id)}</span><h1 class="cs-hero__title" tabindex="-1">${esc(a.title)}</h1><p class="cs-hero__sub">${mark(a.src, 'cs-mark--xs')}<span>${esc(D.read.sources[a.src].name)} · ${dayLabel(a.day)} · ${a.min}${NB}Min.</span></p></div>
-          ${prose(['Seit dem Frühjahr wird geplant, gemessen und verhandelt. Was zunächst nach einer kleinen Änderung aussah, betrifft am Ende mehr Menschen als gedacht.', 'Die Beteiligten sind sich in einem Punkt einig: Es braucht Zeit, und es braucht eine Lösung, die auch in zehn Jahren noch trägt. Über den Weg dahin wird weiter gestritten.', 'Bis zum Sommer soll ein Entwurf vorliegen. Dann haben alle Interessierten vier Wochen Zeit, Einwände und Vorschläge einzureichen.'])}
-          <div class="cs-after">${btn('Quelle öffnen', { kind: 'quiet', action: 'toast', id: 'Quelle: im Entwurf nicht ausgebaut', icon: 'arrowUpRight', compact: true })}</div>`,
-        footer: read ? btn('Als ungelesen markieren', { kind: 'secondary', action: 'read', id: a.id, block: true }) : btn('Als gelesen markieren', { kind: 'primary', action: 'read', id: a.id, block: true, icon: 'check' }),
-      };
-    },
-    source(id) {
-      const l = D.read.articles.filter(a => a.src === id);
-      return { title: D.read.sources[id].name, bar: 'Quelle', h1: 'bar', html: `<div class="cs-listmeta">${l.length} Artikel</div>${group(l.map(articleRow), 'cs-group--media')}` };
-    },
     suggest(app) {
       const cfg = SUGGEST[app];
       const items = suggestList(app);
@@ -750,34 +318,10 @@
       return {
         title: 'Vorschläge', h1: 'bar',
         /* Eine einzige Hauptaktion pro Ansicht: unten über der Tab-Leiste */
-        footer: easy.length > 1 ? `${easy.length < items.length ? `<p class="cs-footer__hint">${I('alert', 'cs-i')}${items.length - easy.length === 1 ? '1 Vorschlag braucht' : `${items.length - easy.length} Vorschläge brauchen`} deine Prüfung</p>` : ''}${btn(`${easy.length} sichere übernehmen`, { kind: 'ink', action: 'sg-all', block: true, fk: 'btn:sg-all' })}` : '',
+        footer: easy.length > 1 ? `${easy.length < items.length ? `<p class="cs-footer__hint">${items.length - easy.length === 1 ? '1 Vorschlag braucht' : `${items.length - easy.length} Vorschläge brauchen`} deine Prüfung</p>` : ''}${btn(`${easy.length} sichere übernehmen`, { kind: 'ink', action: 'sg-all', block: true, fk: 'btn:sg-all' })}` : '',
         html: items.length
-          ? `<p class="cs-intro">${I('sparkles', 'cs-i')}<span>${cfg.intro}</span></p>${head}<ul class="cs-group cs-group--suggest" role="list">${items.map(suggestCard).join('')}</ul>${easy.length < items.length ? `<p class="cs-footnote">Zahlungen und Mails bestätigst du einzeln.</p>` : ''}`
+          ? `<p class="cs-intro"><span>${cfg.intro}</span></p>${head}<ul class="cs-group cs-group--suggest" role="list">${items.map(suggestCard).join('')}</ul>${easy.length < items.length ? `<p class="cs-footnote">Zahlungen und Mails bestätigst du einzeln.</p>` : ''}`
           : `<div class="cs-empty" role="status">${I('checkCircle')}<p class="cs-empty__title">Alles erledigt</p><p>Neue Vorschläge erscheinen hier, sobald etwas Neues eintrifft.</p></div>`,
-      };
-    },
-    day() {
-      const H0 = 7, H1 = 22, now = '10:12';
-      const t = x => { const [h, m] = x.split(':').map(Number); return h + m / 60 - H0; };
-      const ev = D.omni.events;
-      /* Stundenmarke neben der Jetzt-Linie ausblenden, sonst überdecken sich 10:00 und 10:12 */
-      const hours = Array.from({ length: H1 - H0 + 1 }, (_, i) => `<span class="cs-agenda__hour" style="--s:${i}">${Math.abs(i - t(now)) < 0.4 ? '' : `<span>${String(H0 + i).padStart(2, '0')}:00</span>`}</span>`).join('');
-      return {
-        title: 'Samstag, 5. Dez.', bar: 'Kalender', h1: 'bar',
-        html: `${section('Ganztägig')}${group(ev.filter(e => e.allDay).map(e => row({ key: `event:${e.id}`, lead: ichip('calendar', e.data), title: esc(e.title), sub: `<span>${e.cal}</span>`, cls: 'cs-row--double' })))}
-          ${section('Tagesablauf', sideText(`${ev.filter(e => !e.allDay).length} Termine`))}
-          <div class="cs-agenda" style="--hours:${H1 - H0}">
-            <div class="cs-agenda__grid" aria-hidden="true">${hours}<span class="cs-agenda__now" style="--s:${t(now)}"><span>${now}</span></span></div>
-            <ol class="cs-agenda__events" role="list">${ev.filter(e => !e.allDay).map(e => `<li class="cs-agenda__ev" style="--s:${t(e.from)};--d:${t(e.to) - t(e.from)};--c:var(--cs-color-data-${e.data})"><span class="cs-agenda__title">${esc(e.title)}</span><span class="cs-agenda__meta"><span class="cs-num">${e.from}–${e.to}</span>${sr(' Uhr')} · ${esc(e.place)}</span></li>`).join('')}</ol>
-          </div>`,
-      };
-    },
-    folder(id) {
-      const d = docById(id);
-      const cur = folderOf(d);
-      return {
-        title: 'Ordner', h1: 'bar',
-        html: section(`Für ${esc(d.title)}`) + group(FOLDERS.map(f => row({ key: `pickf:${f}`, action: 'pick-folder', id: `${d.id}|${f}`, attrs: `aria-pressed="${f === cur}"`, lead: ownChip('folder', f.startsWith('Vers') ? 1 : f.startsWith('Lohn') ? 8 : f.startsWith('Steu') ? 7 : 6), title: esc(f), trail: f === cur ? I('check', 'cs-i cs-tone-accent cs-i--check') : '<span></span>' }))),
       };
     },
     profil() {
@@ -808,7 +352,8 @@
     else bar = `<div class="cs-topbar__title cs-topbar__title--center cs-topbar__title--mirror" aria-hidden="true">${titleText}</div>`;
     const backLabel = prevTitle && prevTitle.length <= 14 ? prevTitle : 'Zurück';
     const back = depth > 0 ? `<button class="cs-back" type="button" data-action="back" aria-label="Zurück zu ${esc(prevTitle || 'vorher')}" data-fk="btn:back">${I('chevL')}<span>${esc(backLabel)}</span></button>` : '';
-    const actions = depth === 0 && !large ? model.actions || '' : '';
+    /* Unterseiten: Knöpfe im Kopf nur über barActions (Paper: Suche wie in der echten App) */
+    const actions = depth === 0 && !large ? model.actions || '' : depth > 0 ? model.barActions || '' : '';
     const largeRow = large ? `<div class="cs-largetitle">${logo}<h1 id="${pid}-h" tabindex="-1">${esc(model.title)}${count}</h1><div class="cs-topbar__actions">${model.actions || ''}</div></div>` : '';
     let html = model.html || '';
     if (model.h1 === 'hero') html = html.replace('class="cs-hero__title" tabindex="-1"', `class="cs-hero__title" id="${pid}-h" tabindex="-1"`);
@@ -816,8 +361,17 @@
     sec.innerHTML = `<header class="cs-topbar"${large ? ' inert' : ''}><div class="cs-topbar__inner">${back}${bar}<div class="cs-topbar__actions">${actions}</div></div><div class="cs-progress" hidden><i></i></div></header>
       <div class="cs-scroll" data-scroll>${largeRow}${model.sticky ? `<div class="cs-sticky">${model.sticky}</div>` : ''}<div class="cs-content${model.wide ? ' cs-content--wide' : ''}">${html}</div></div>
       ${model.footer ? `<div class="cs-footer">${model.footer}</div>` : ''}`;
+    markAccDup(sec);
     models.set(sec, model);
     return sec;
+  }
+  /* Nur eine Suche (Owner, Runde 9): tut ein Kopfknopf dasselbe wie der Knopf neben der Leiste (D: Glas-Suche, E: FAB),
+     trägt er data-acc-dup; die Richtung blendet ihn aus, solange der Knopf unten sichtbar ist */
+  function markAccDup(sec) {
+    const kind = accessoryKind(), b = BAR[S.app] && BAR[S.app][kind];
+    if (!b || (kind !== 'search' && kind !== 'fab')) return;
+    const sel = b.tab ? `[data-tab="${b.tab}"]` : `[data-action="${b.action}"]`;
+    sec.querySelectorAll(`.cs-topbar__actions ${sel}`).forEach(el => el.setAttribute('data-acc-dup', ''));
   }
 
   function mountPage(sec, key) {
@@ -854,14 +408,18 @@
     const H = inFlow(sec) ? window.innerHeight - sec.querySelector('.cs-topbar').offsetHeight - (appEl.querySelector('.cs-tabbar')?.offsetHeight || 0) : sc.clientHeight;
     r.style.minHeight = `${Math.max(0, H - st.offsetHeight - parseFloat(getComputedStyle(sc).paddingBottom || 0))}px`;
   }
-  function fadeChips(c) {
-    const set = () => {
-      c.style.setProperty('--cs-fade-start', c.scrollLeft > 2 ? '24px' : '0px');
-      c.style.setProperty('--cs-fade-end', c.scrollLeft + c.clientWidth >= c.scrollWidth - 2 ? '0px' : '24px');
-    };
-    c.addEventListener('scroll', set, { passive: true });
-    set();
-  }
+  /* VN 16: Chip-Reihen laufen rechts sichtbar aus (64 px), solange etwas abgeschnitten ist; links erst nach dem Scrollen.
+     Gilt für alle .cs-chips der Shell und der Apps: beim Scrollen und nach jedem Neuaufbau (ein Frame später). */
+  const fadeSet = c => {
+    c.style.setProperty('--cs-fade-start', c.scrollLeft > 2 ? '24px' : '0px');
+    c.style.setProperty('--cs-fade-end', c.scrollLeft + c.clientWidth >= c.scrollWidth - 2 ? '0px' : '64px');
+  };
+  const fadeChips = c => { fadeSet(c); };
+  let fadeRaf = 0;
+  const fadeAll = () => { if (fadeRaf) return; fadeRaf = requestAnimationFrame(() => { fadeRaf = 0; appEl.querySelectorAll('.cs-chips').forEach(fadeSet); }); };
+  document.addEventListener('scroll', e => { if (e.target instanceof Element && e.target.classList.contains('cs-chips')) fadeSet(e.target); }, { capture: true, passive: true });
+  new MutationObserver(fadeAll).observe(appEl, { childList: true, subtree: true });
+  window.addEventListener('resize', fadeAll);
 
   const pageKey = (route, tab = S.tab) => `${S.app}/${tab}/${route || 'root'}`;
   const viewport = () => appEl.querySelector('.cs-viewport');
@@ -948,6 +506,13 @@
     S.lastHash = hashOf();
     animatePop(entry, gesture);
   }
+  /* Zurück ohne eigene Animation des Aufrufers; after(below) läuft, sobald die Seite darunter oben ist */
+  function backThen(after) {
+    const entry = stack().pop();
+    if (S.navDepth > 0) { S.navDepth--; ignorePop = true; history.back(); } else history.replaceState(null, '', hashOf());
+    S.lastHash = hashOf();
+    animatePop(entry, false, after);
+  }
   function animatePop(entry, gesture, after, instant) {
     const ps = pages();
     const top = ps.at(-1), below = ps.at(-2);
@@ -1021,8 +586,13 @@
     S.navDepth = 0;
     history.replaceState(null, '', hashOf());
     S.lastHash = location.hash;
+    const was = appEl.querySelector('.cs-main > .cs-tabbar .cs-tab[aria-current="page"]')?.getBoundingClientRect();
     buildTab({ fade: true });
     updateTabbar();
+    /* Nur beim Tab-Wechsel per Tipp: kurze Auswahl-Bewegung, die das Theme wählen kann (D: Linse gleitet vom alten
+       Tab herüber, --cs-lens-from = Versatz in px) */
+    const at = appEl.querySelector('.cs-tabbar .cs-tab[aria-current="page"]');
+    if (at) { if (was) at.style.setProperty('--cs-lens-from', `${Math.round(was.left - at.getBoundingClientRect().left)}px`); at.classList.add('is-selecting'); setTimeout(() => at.classList.remove('is-selecting'), 520); }
   }
 
   addEventListener('popstate', ev => {
@@ -1058,19 +628,42 @@
   }
 
   /* =================== Shell =================== */
+  /* Zahl oder Funktion (Badges an Tabs, Kacheln, Mehr-Tab) */
+  const val = x => (typeof x === 'function' ? x() : x) || 0;
+  /* Badge am Mehr-Tab: bar.moreBadge der App, sonst Summe der Kachel-Badges */
+  function moreBadge() {
+    const b = BAR[S.app] && BAR[S.app].moreBadge;
+    if (b != null) return val(b);
+    return (MORE[S.app] || []).reduce((s, m) => s + (Number(val(m.badge)) || 0), 0);
+  }
   function tabbarHtml() {
     const tabs = TABS[S.app];
-    return `<nav class="cs-tabbar" aria-label="Hauptnavigation">${tabs.map(t => {
+    const dup = accessoryKind() === 'fab' && BAR[S.app] && BAR[S.app].fab && BAR[S.app].fab.tab;
+    return `<nav class="cs-tabbar${accessoryHtml() ? ' cs-tabbar--acc' : ''}" aria-label="Hauptnavigation">${tabs.map(t => {
       const b = t.badge ? t.badge() : 0;
-      return `<a class="cs-tab" href="${hrefFor(null, t.id)}" data-tab="${t.id}" data-fk="tab:${t.id}"${t.id === S.tab ? ' aria-current="page"' : ''}><span class="cs-tab__icon">${I(t.icon)}${b ? `<span class="cs-badge" aria-hidden="true">${b}</span>` : ''}</span><span class="cs-tab__label">${t.label}${b ? sr(`, ${b} neu`) : ''}</span></a>`;
-    }).join('')}<button class="cs-tab" type="button" data-action="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="cs-sheet" data-fk="tab:more"><span class="cs-tab__icon">${I('ellipsis')}</span><span class="cs-tab__label">Mehr</span></button></nav>`;
+      return `<a class="cs-tab" href="${hrefFor(null, t.id)}" data-tab="${t.id}" data-fk="tab:${t.id}"${t.id === S.tab ? ' aria-current="page"' : ''}${t.id === dup && t.id !== S.tab ? ' data-dup' : ''}><span class="cs-tab__icon">${I(t.icon)}${b ? `<span class="cs-badge" aria-hidden="true">${b}</span>` : ''}</span><span class="cs-tab__label">${t.label}${b ? sr(`, ${b} neu`) : ''}</span></a>`;
+    }).join('')}${NOMORE[S.app] ? '' : (() => { const b = moreBadge(); return `<button class="cs-tab" type="button" data-action="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="cs-sheet" data-fk="tab:more"><span class="cs-tab__icon">${I('ellipsis')}${b ? `<span class="cs-badge" aria-hidden="true">${b}</span>` : ''}</span><span class="cs-tab__label">Mehr${b ? sr(`, ${b} neu`) : ''}</span></button>`; })()}${accOutside() ? '' : accessoryHtml()}</nav>${accOutside() ? accessoryHtml() : ''}`;
+  }
+  /* Runde 9 Phase C: Knopf neben der schwebenden Leiste. Die Richtung wählt per Token --cs-v-accessory, was er ist:
+     search (D: runde Glas-Suche wie iOS 26), fab (E: FAB 56/r16 wie M3 Expressive), sonst keiner. Was er tut, meldet
+     die App (bar.search, bar.fab). Ein Tab, den der FAB schon abdeckt, blendet E aus (data-dup). */
+  function accessoryKind() { return getComputedStyle(appEl).getPropertyValue('--cs-v-accessory').trim(); }
+  /* D: die Glas-Suche steht neben der Leiste statt in ihr. Ein backdrop-filter in einem Element mit backdrop-filter
+     sieht nur dessen Inhalt (Backdrop Root), die Suche wäre sonst nicht unscharf. Lage: directions/glas.css. */
+  function accOutside() { return accessoryKind() === 'search'; }
+  function accessoryHtml() {
+    const kind = accessoryKind(), b = BAR[S.app] && BAR[S.app][kind];
+    if (!b || (kind !== 'search' && kind !== 'fab')) return '';
+    const attrs = b.tab ? `href="${hrefFor(null, b.tab)}" data-tab="${b.tab}"` : `type="button" data-action="${b.action}"`;
+    const tag = b.tab ? 'a' : 'button';
+    return `<${tag} class="cs-tabbar__acc cs-tabbar__acc--${kind}" ${attrs} aria-label="${esc(b.label)}" data-fk="acc:${kind}">${I(b.icon)}<span class="cs-tabbar__acc-label" aria-hidden="true">${esc(b.short || b.label)}</span></${tag}>`;
   }
   function sidenavHtml() {
     const a = appObj();
     return `<nav class="cs-sidenav" aria-label="Hauptnavigation"><div class="cs-sidenav__brand"><span class="cs-logo" aria-hidden="true"><svg viewBox="0 0 24 24">${a.glyph}</svg></span>${a.name}</div>
       ${TABS[S.app].map(t => { const b = t.badge ? t.badge() : 0; return `<a class="cs-sidenav__item" href="${hrefFor(null, t.id)}" data-tab="${t.id}" data-fk="side:${t.id}"${t.id === S.tab ? ' aria-current="page"' : ''}>${I(t.icon)}<span>${t.label}</span>${b ? `<span class="cs-sidenav__count">${b}${sr(' neu')}</span>` : ''}</a>`; }).join('')}
       <div class="cs-sidenav__head" aria-hidden="true">Mehr</div>
-      ${MORE[S.app].map(m => `<button class="cs-sidenav__item" type="button" data-action="toast" data-id="${m.label}: im Entwurf nicht ausgebaut" data-fk="side:${m.label}"><span class="cs-ichip cs-ichip--sm" style="${dataVars(m.data)}">${I(m.icon)}</span><span>${m.label}</span></button>`).join('')}
+      ${MORE[S.app].map(m => { const b = val(m.badge); return `<button class="cs-sidenav__item" type="button" data-action="toast" data-id="${m.label}: im Entwurf nicht ausgebaut" data-fk="side:${m.label}">${I(m.icon)}<span>${m.label}</span>${b ? `<span class="cs-sidenav__count">${b}${sr(' neu')}</span>` : ''}</button>`; }).join('')}
       ${PROTO ? `<div class="cs-sidenav__head" aria-hidden="true">Entwurf</div>${protoSwitchHtml(true)}` : ''}
       <button class="cs-sidenav__me" type="button" data-push-btn="profil" data-fk="side:me"><span class="cs-avatar" data-initials="${D.person.initials}" aria-hidden="true"></span><span>${D.person.name}</span>${sr(', Profil')}</button></nav>`;
   }
@@ -1084,27 +677,36 @@
     /* Installiert (Standalone) liegen andere Richtungen und der Vergleich außerhalb des Scopes: dort nur ein Hinweis */
     const out = STANDALONE
       ? `<p class="cs-protoswitch__note">Andere Richtungen und den Vergleich öffnest du im Browser.</p>`
-      : `${seg('Richtung', dirs)}<div class="cs-protoswitch__links"><a class="cs-protoswitch__link" href="../index.html" data-fk="proto:back">${I('chevL')}<span>Zurück zum Vergleich</span></a>${fs}</div>`;
+      : `${seg('Richtung', dirs).replace('cs-protoswitch__seg"', `cs-protoswitch__seg${THEMES.length > 3 ? ' cs-protoswitch__seg--grid' : ''}"`)}<div class="cs-protoswitch__links"><a class="cs-protoswitch__link" href="../index.html" data-fk="proto:back">${I('chevL')}<span>Zurück zum Vergleich</span></a>${fs}</div>`;
     const farben = FARBEN.map(f => `<button type="button" data-action="proto-farbe" data-id="${f.id}" data-farbe="${f.id}" aria-pressed="${f.id === FARBE}" data-fk="proto:farbe:${f.id}">${f.label}</button>`).join('');
-    return `<div class="cs-protoswitch${side ? ' cs-protoswitch--side' : ''}">${seg('App', apps)}${seg('Farbe', farben)}${seg('Marke', brands)}${out}</div>`;
+    /* Glas-Schalter nur, wenn die Richtung Glas zeigt (Safari kennt „Transparenz reduzieren“ nicht) */
+    const hasGlass = getComputedStyle(appEl).getPropertyValue('--cs-v-chrome').trim() === 'glass';
+    const glas = hasGlass ? seg('Glas', GLAS.map(g => `<button type="button" data-action="proto-glas" data-id="${g.id}" data-glas="${g.id}" aria-pressed="${g.id === GLASS}" data-fk="proto:glas:${g.id}">${g.label}</button>`).join('')) : '';
+    return `<div class="cs-protoswitch${side ? ' cs-protoswitch--side' : ''}">${seg('App', apps)}${seg('Farbe', farben)}${glas}${seg('Marke', brands)}${out}</div>`;
   }
   function protoChrome() {
     /* Statusleiste in Leistenfarbe; meta, Manifest und html-Hintergrund tragen denselben Wert */
-    const bg = getComputedStyle(appEl).getPropertyValue('--cs-topbar-bg').trim() || getComputedStyle(appEl).getPropertyValue('--cs-neutral-page').trim();
+    let bg = getComputedStyle(appEl).getPropertyValue('--cs-topbar-bg').trim() || getComputedStyle(appEl).getPropertyValue('--cs-neutral-page').trim();
+    /* berechnete Farben (color-mix, Richtung E) für meta theme-color in rgb auflösen */
+    if (!/^(#|rgb)/.test(bg)) { const pr = document.createElement('i'); pr.style.cssText = `position:absolute;visibility:hidden;background-color:${bg}`; appEl.append(pr); bg = getComputedStyle(pr).backgroundColor; pr.remove(); }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
     document.documentElement.style.background = bg;
   }
+  /* Lange Kachelwörter mit weichem Trennzeichen: WebKit trennt Deutsch nicht überall selbst (Notumbruch bei 79 px) */
+  const tileWord = w => w.replace(/^(Aufbe)(wahrung)$/, '$1\u00AD$2').replace(/^(Einstel)(lungen)$/, '$1\u00AD$2').replace(/^(Benach)(richtigungen)$/, '$1\u00AD$2');
   function sheetHtml() {
     return `<div class="cs-sheet-layer" data-kind="more" hidden><div class="cs-scrim" data-action="sheet-close"></div><div class="cs-sheet__snap" aria-hidden="true"></div>
       <div class="cs-sheet" id="cs-sheet" role="dialog" aria-modal="true" aria-labelledby="cs-sheet-title" tabindex="-1">
         <div class="cs-sheet__grab" aria-hidden="true"><span></span></div>
         <div class="cs-sheet__head"><h2 id="cs-sheet-title" tabindex="-1">Mehr</h2>${platformMark()}<button class="cs-icon-button" type="button" data-action="sheet-close" aria-label="Schließen" data-fk="btn:sheetclose">${I('x')}</button></div>
         <div class="cs-sheet__body">
-          <ul class="cs-tiles" role="list">${MORE[S.app].map(m => `<li><button class="cs-tile" type="button" data-action="tile" data-id="${m.label}" data-fk="tile:${m.label}"><span class="cs-ichip cs-ichip--tile" style="${dataVars(m.data)}">${I(m.icon)}</span><span class="cs-tile__label">${m.label}</span></button></li>`).join('')}</ul>
+          ${TOP[S.app] ? `<div class="cs-sheet__top">${TOP[S.app]()}</div>` : ''}
+          <ul class="cs-tiles" role="list">${MORE[S.app].map(m => { const b = val(m.badge); return `<li><button class="cs-tile" type="button" data-action="${m.action || 'tile'}" data-id="${m.id || m.label}" data-fk="tile:${m.label}"><span class="cs-tile__glyph">${I(m.icon, 'cs-i cs-tile__icon')}${b ? `<span class="cs-badge" aria-hidden="true">${b}</span>` : ''}</span><span class="cs-tile__label">${tileWord(m.label)}${b ? sr(`, ${b}`) : ''}</span></button></li>`; }).join('')}</ul>
+          ${EXTRA[S.app] ? `<div class="cs-sheet__extra">${EXTRA[S.app]()}</div>` : ''}
           ${group([
-            row({ key: 'more:profil', action: 'sheet-profile', lead: `<span class="cs-avatar" aria-hidden="true">${D.person.initials}</span>`, title: D.person.name, sub: `<span>${D.person.mail}</span>`, cls: 'cs-row--double', trail: chev() }),
-            row({ key: 'more:settings', action: 'tile', id: 'Einstellungen', lead: ichip('sliders', 8), title: 'Einstellungen', trail: chev() }),
-            row({ key: 'more:help', action: 'tile', id: 'Hilfe', lead: ichip('help', 8), title: 'Hilfe und Feedback', trail: chev() }),
+            TOP[S.app] ? '' : row({ key: 'more:profil', action: 'sheet-profile', lead: `<span class="cs-avatar" aria-hidden="true">${D.person.initials}</span>`, title: D.person.name, sub: `<span>${D.person.mail}</span>`, cls: 'cs-row--double', trail: chev() }),
+            row({ key: 'more:settings', action: 'tile', id: 'Einstellungen', lead: I('sliders', 'cs-i cs-row__icon'), liCls: 'cs-li--icon', title: 'Einstellungen', trail: chev() }),
+            row({ key: 'more:help', action: 'tile', id: 'Hilfe', lead: I('help', 'cs-i cs-row__icon'), liCls: 'cs-li--icon', title: 'Hilfe und Feedback', trail: chev() }),
           ])}
           ${PROTO ? protoSwitchHtml() : ''}
         </div>
@@ -1135,8 +737,8 @@
     if (fkBefore) { const el = appEl.querySelector(`[data-fk="${CSS.escape(fkBefore)}"]`); if (el && !el.closest('[inert]')) el.focus({ preventScroll: true }); }
   }
   function updateTabbar() {
-    const tb = appEl.querySelector('.cs-tabbar');
-    if (tb) { const n = document.createElement('div'); n.innerHTML = tabbarHtml(); const nt = n.firstElementChild; const f = document.activeElement?.getAttribute('data-fk'); tb.replaceWith(nt); if (f && f.startsWith('tab:')) appEl.querySelector(`[data-fk="${f}"]`)?.focus({ preventScroll: true }); }
+    const tb = appEl.querySelector('.cs-main > .cs-tabbar');
+    if (tb) { const n = document.createElement('div'); n.innerHTML = tabbarHtml(); const [nt, na] = [...n.children]; const f = document.activeElement?.getAttribute('data-fk'); appEl.querySelector('.cs-main > .cs-tabbar__acc')?.remove(); tb.replaceWith(nt); if (na) nt.after(na); if (f && (f.startsWith('tab:') || f.startsWith('acc:'))) appEl.querySelector(`[data-fk="${f}"]`)?.focus({ preventScroll: true }); }
     const sn = appEl.querySelector('.cs-sidenav');
     if (sn) sn.querySelectorAll('[data-tab]').forEach(x => { if (x.dataset.tab === S.tab) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); x.href = hrefFor(null, x.dataset.tab); });
   }
@@ -1190,6 +792,9 @@
     SH.L = L; SH.kind = kind; SH.trigger = trigger;
     L.hidden = false;
     const sh = L.querySelector('.cs-sheet');
+    /* Jedes Öffnen beginnt oben: ein beim letzten Mal (per Tab-Taste oder Wisch) gescrollter Inhalt würde sonst die
+       mittlere Raste verfälschen (erste Kachelreihe oberhalb der Sheet-Kante) */
+    const body = sh.querySelector('.cs-sheet__body'); if (body) body.scrollTop = 0;
     appEl.querySelector('.cs-shell').inert = true;
     mkInert(true);
     S.sheetOpen = true;
@@ -1203,7 +808,9 @@
       SH.snap = kind === 'more' ? Math.min(max, Math.max(0, sh.offsetTop - L.clientHeight + moreVisible(sh))) : max;
       const mk = L.querySelector('.cs-sheet__snap'); if (mk && kind === 'more') mk.style.top = `${SH.snap}px`;
       L.querySelector('.cs-scrim').style.opacity = '0';
-      requestAnimationFrame(() => { L.classList.add('is-open'); L.scrollTo({ top: SH.snap, behavior: RM.matches ? 'auto' : 'smooth' }); });
+      /* Runde 9 (VN 3): „Mehr“ öffnet in der grossen Stufe (alles auf einen Blick wie heute); die mittlere Raste bleibt
+         zum Herunterziehen */
+      requestAnimationFrame(() => { L.classList.add('is-open'); L.scrollTo({ top: max, behavior: RM.matches ? 'auto' : 'smooth' }); });
       (sh.querySelector('#cs-sheet-title') || sh).focus({ preventScroll: true });
       return;
     }
@@ -1217,13 +824,14 @@
       setSheetY(SH.H);
       sh.getBoundingClientRect();
       sh.classList.remove('is-dragging'); L.classList.remove('is-dragging');
+      /* Bausteine-Kit (Mock im Rahmen): mittlere Raste wie bisher; die Prototypen öffnen „Mehr“ gross (oben) */
       requestAnimationFrame(() => { L.classList.add('is-open'); setSheetY(SH.med); });
     }
     (sh.querySelector('#cs-sheet-title') || sh).focus({ preventScroll: true });
   }
   function moreVisible(sh) {
     const t = sh.querySelector('.cs-tiles > li');
-    return t ? Math.round(t.getBoundingClientRect().bottom - sh.getBoundingClientRect().top + 16) : Math.round(innerHeight * 0.5);
+    return t ? Math.max(120, Math.round(t.getBoundingClientRect().bottom - sh.getBoundingClientRect().top + 16)) : Math.round(innerHeight * 0.5);
   }
   function closeSheet({ restore = true } = {}) {
     if (!S.sheetOpen) return;
@@ -1236,7 +844,7 @@
     appEl.querySelector('.cs-shell').inert = false;
     mkInert(false);
     if (SH.kind === 'more') {
-      const t = appEl.querySelector('[data-action="more"]');
+      const t = appEl.querySelector('.cs-tabbar [data-action="more"]') || (SH.trigger && appEl.contains(SH.trigger) ? SH.trigger : null);
       t?.setAttribute('aria-expanded', 'false');
       if (restore) (t || SH.trigger)?.focus({ preventScroll: true });
     } else if (restore) {
@@ -1249,6 +857,7 @@
   function settleSheet(v) {
     let target;
     if (SH.kind !== 'more') target = v > 0.5 || SH.y > SH.H * 0.4 ? SH.H : 0;
+    else if (v > 1.5) target = SH.H; /* kräftiger Wisch nach unten schliesst auch aus der grossen Stufe */
     else if (v > 0.5) target = SH.y < SH.med - 10 ? SH.med : SH.H;
     else if (v < -0.5) target = 0;
     else target = [0, SH.med, SH.H].reduce((a, b) => Math.abs(b - SH.y) < Math.abs(a - SH.y) ? b : a);
@@ -1257,7 +866,7 @@
   }
   function sheetDrag(startY) {
     const sh = sheetEl(), L = layer();
-    const y0 = SH.y; const samples = [];
+    const y0 = SH.y; const samples = [{ t: performance.now(), y: startY }]; /* Startpunkt zählt mit: auch ein einzelner Zug hat eine Geschwindigkeit */
     sh.classList.add('is-dragging'); L.classList.add('is-dragging');
     return {
       move(cy) {
@@ -1280,6 +889,8 @@
     if (!S.sheetOpen || isWide() || PROTO) return;
     const h = e.target.closest('.cs-sheet__grab, .cs-sheet__head');
     if (!h || e.target.closest('button')) return;
+    /* Kein Markieren beim Ziehen: eine Textauswahl unter dem Griff startet in WebKit sonst Drag-and-drop (pointercancel) */
+    e.preventDefault(); getSelection()?.removeAllRanges();
     const d = sheetDrag(e.clientY);
     h.setPointerCapture?.(e.pointerId);
     const mv = ev => d.move(ev.clientY);
@@ -1338,42 +949,8 @@
   /* =================== Kontextmenü (Gedrückt halten, Rechtsklick, Shift+F10) =================== */
   /* Zweiter Weg zu jeder Zeilen-Aktion. Höchstens drei Gruppen, destruktiv unten und rot,
      Vorschau der Zeile mit gleichem Eckradius. Nichts davon gibt es nur hier: alles steht auch im Detail. */
-  const MENUS = {
-    task: id => {
-      const t = tasks().find(x => x.id === id); if (!t) return null;
-      const on = S.done.has(id);
-      return { label: t.title, groups: [
-        [{ label: on ? 'Wieder öffnen' : 'Erledigt', icon: on ? 'undo' : 'checkCircle', run: () => toggleTask(id) },
-          { label: 'Auf morgen', icon: 'sunrise', run: (key) => taskLater(id, key) }],
-        [{ label: 'Löschen', icon: 'trash', danger: true, run: (key) => removeRow(key, () => S.taskGone.add(id), () => S.taskGone.delete(id), 'Aufgabe gelöscht') }],
-      ] };
-    },
-    booking: id => {
-      const b = D.finance.bookings.find(x => String(x.id) === id); if (!b) return null;
-      const ck = S.checked.has(b.id);
-      return { label: b.who, groups: [
-        [{ label: ck ? 'Prüfung zurücknehmen' : 'Als geprüft markieren', icon: ck ? 'undo' : 'checkCircle', run: () => menuCheck(b) },
-          { label: 'Kategorie ändern', icon: 'tag', run: () => go(`cat:${b.id}`) }],
-        [{ label: 'Ausblenden', icon: 'eyeOff', run: (key) => removeRow(key, () => S.hidden.add(b.id), () => S.hidden.delete(b.id), 'Buchung ausgeblendet') }],
-      ] };
-    },
-    doc: id => {
-      const d = docById(id); if (!d) return null;
-      const g1 = [{ label: 'In Ordner legen', icon: 'folder', run: () => go(`folder:${d.id}`) }];
-      if (d.amount < 0 && d.due && !S.paid.has(d.id)) g1.unshift({ label: 'Als bezahlt markieren', icon: 'checkCircle', run: () => { S.paid.add(d.id); refreshTop(); toast('Als bezahlt markiert', { action: 'Widerrufen', onAction: () => { S.paid.delete(d.id); refreshTop(); } }); } });
-      return { label: d.title, groups: [g1, [{ label: 'Löschen', icon: 'trash', danger: true, run: (key) => removeRow(key, () => S.gone.add(d.id), () => S.gone.delete(d.id), 'Dokument gelöscht') }]] };
-    },
-    mail: id => {
-      const m = D.omni.mails.find(x => x.id === id); if (!m) return null;
-      const unread = m.unread && !S.read.has(m.id);
-      return { label: m.subject, groups: [
-        [{ label: unread ? 'Als gelesen markieren' : 'Als ungelesen markieren', icon: unread ? 'mailOpen' : 'mail', run: () => { if (unread) S.read.add(m.id); else { S.read.delete(m.id); m.unread = true; } refreshTop(); updateTabbar(); } },
-          { label: 'Als Aufgabe übernehmen', icon: 'listChecks', run: () => mailToTask(m) }],
-        [{ label: 'Archivieren', icon: 'archive', run: (key) => removeRow(key, () => S.gone.add(m.id), () => S.gone.delete(m.id), 'Mail archiviert') },
-          { label: 'Löschen', icon: 'trash', danger: true, run: (key) => removeRow(key, () => S.gone.add(m.id), () => S.gone.delete(m.id), 'Mail gelöscht') }],
-      ] };
-    },
-  };
+  /* Menüs je Zeilenart (data-menu="art:id"): aus den App-Dateien (menus) */
+  const MENUS = {};
   const MN = { row: null, timer: 0, fired: false, items: [] };
   function openMenu(rowEl) {
     if (S.menuOpen || S.sheetOpen || S.busy) return;
@@ -1381,7 +958,8 @@
     const def = MENUS[k] && MENUS[k](id); if (!def) return;
     const L = appEl.querySelector('.cs-menu-layer'); if (!L) return;
     MN.row = rowEl; MN.key = rowEl.getAttribute('data-fk');
-    const ar = appEl.getBoundingClientRect(), rr = rowEl.getBoundingClientRect();
+    /* Bezug ist die Menü-Ebene: im Prototyp fest am Fenster (Dokument scrollt), im Entwurf die App-Fläche */
+    const ar = PROTO ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : appEl.getBoundingClientRect(), rr = rowEl.getBoundingClientRect();
     const pv = L.querySelector('.cs-menu__preview'), menu = L.querySelector('.cs-menu');
     const g = rowEl.closest('.cs-group');
     pv.innerHTML = `<div class="${rowEl.className.replace(/\bis-pressed\b/, '')}">${rowEl.innerHTML}</div>`;
@@ -1447,6 +1025,8 @@
   }, true);
 
   /* =================== Wischen auf Zeilen (Aufgaben) =================== */
+  /* Wisch-Aktionen je Zeilenart: aus den App-Dateien (swipes) */
+  const SWIPES = {};
   const SW = { fired: false, open: null };
   const REVEAL = 168;
   function closeSwipe(li = SW.open) { if (!li) return; li.classList.remove('is-open'); li.style.removeProperty('--sx'); if (SW.open === li) SW.open = null; }
@@ -1475,9 +1055,11 @@
       SW.fired = true; setTimeout(() => { SW.fired = false; }, 400);
       li.classList.remove('is-swiping', 'is-armed-delete', 'is-armed-done');
       const id = r.dataset.id;
-      if (x < -W * 0.6) { li.style.setProperty('--sx', `${-W}px`); removeRow(`task:${id}`, () => S.taskGone.add(id), () => S.taskGone.delete(id), 'Aufgabe gelöscht'); SW.open = null; }
+      /* Was Wischen bewirkt, meldet die App unter swipes[art] (Art = Präfix von data-menu) */
+      const sw = SWIPES[(r.dataset.menu || '').split(':')[0]];
+      if (x < -W * 0.6 && sw) { li.style.setProperty('--sx', `${-W}px`); sw.remove(id); SW.open = null; }
       else if (x < -REVEAL / 2) { li.classList.add('is-open'); li.style.setProperty('--sx', `${-REVEAL}px`); SW.open = li; }
-      else { closeSwipe(li); if (x > 72) toggleTask(id); }
+      else { closeSwipe(li); if (x > 72 && sw) sw.done(id); }
     };
     r.addEventListener('pointermove', mv); r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
   });
@@ -1530,6 +1112,9 @@
     const el = e.target.closest(PRESS);
     if (!el || el.closest('[inert]')) return;
     const sx = e.clientX, sy = e.clientY;
+    /* Berührungspunkt für Themes mit Licht am Finger (D), einmal beim Aufsetzen */
+    const rr = el.getBoundingClientRect();
+    if (rr.width) { el.style.setProperty('--cs-press-x', `${Math.round((sx - rr.left) / rr.width * 100)}%`); el.style.setProperty('--cs-press-y', `${Math.round((sy - rr.top) / rr.height * 100)}%`); }
     const t = setTimeout(() => el.classList.add('is-pressed'), ms('--cs-motion-duration-press') || 60);
     const off = () => { clearTimeout(t); el.classList.remove('is-pressed'); removeEventListener('pointerup', off, true); removeEventListener('pointercancel', off, true); removeEventListener('pointermove', mv, true); };
     const mv = ev => { if (Math.abs(ev.clientX - sx) > 8 || Math.abs(ev.clientY - sy) > 8) off(); };
@@ -1603,6 +1188,7 @@
     'proto-app': (b, id) => { if (id === S.app) return; S.app = id; S.tab = 'home'; S.navDepth = 0; window.scrollTo(0, 0); history.replaceState(null, '', hashOf()); render(); appEl.querySelector('h1')?.focus({ preventScroll: true }); },
     'proto-dir': (b, id) => { if (id !== S.theme) location.href = `../${id}/index.html${keepSearch()}${location.hash}`; },
     'proto-farbe': (b, id) => setFarbe(id),
+    'proto-glas': (b, id) => setGlas(id),
     'proto-brand': (b, id) => { const q = new URLSearchParams(location.search); q.delete('open'); id === 'niiku' ? q.set('brand', 'niiku') : q.delete('brand'); const t = q.toString(); location.href = `${location.pathname}${t ? `?${t}` : ''}${location.hash}`; },
     'proto-fullscreen': () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); },
     'sheet-profile': () => { closeSheet(); setTimeout(() => go('profil', 'btn:profil'), 10); },
@@ -1623,80 +1209,7 @@
       refreshPage(sec);
       sec.querySelector(`[data-fk="seg:${id}"]`)?.focus({ preventScroll: true });
     },
-    'task-later': (b, id) => taskLater(id, `task:${id}`),
-    'task-delete': (b, id) => removeRow(`task:${id}`, () => S.taskGone.add(id), () => S.taskGone.delete(id), 'Aufgabe gelöscht'),
-    'file-doc': (b, id) => fileDoc(id),
-    task: (b, id) => {
-      const on = !S.done.has(id);
-      on ? S.done.add(id) : S.done.delete(id);
-      b.setAttribute('aria-checked', String(on));
-      b.querySelector('.cs-row__meta')?.classList.toggle('cs-tone-negative', false);
-      if (on) toast('Aufgabe erledigt', { action: 'Widerrufen', onAction: () => { S.done.delete(id); appEl.querySelectorAll(`[data-action="task"][data-id="${id}"]`).forEach(x => x.setAttribute('aria-checked', 'false')); } });
-    },
-    shop: (b, id) => {
-      const on = !S.shop.has(id);
-      on ? S.shop.add(id) : S.shop.delete(id);
-      b.setAttribute('aria-checked', String(on));
-      const meta = b.closest('.cs-page').querySelector('.cs-listmeta');
-      if (meta) meta.textContent = `${D.cook.shopping.filter(s => !S.shop.has(s.id)).length} von ${D.cook.shopping.length} offen`;
-      updateTabbar();
-    },
-    check: (b, id) => {
-      const n = Number(id);
-      const was = S.checked.has(n);
-      setBusy(b, true);
-      setTimeout(() => {
-        was ? S.checked.delete(n) : S.checked.add(n);
-        refreshPage(b.closest('.cs-page'));
-        updateTabbar();
-        appEl.querySelector('.cs-page.is-top .cs-footer .cs-btn')?.focus({ preventScroll: true });
-        toast(was ? 'Prüfung zurückgenommen' : 'Als geprüft markiert');
-      }, 600);
-    },
-    paid: (b, id) => {
-      const was = S.paid.has(id);
-      setBusy(b, true);
-      setTimeout(() => { was ? S.paid.delete(id) : S.paid.add(id); refreshPage(b.closest('.cs-page')); appEl.querySelector('.cs-page.is-top .cs-footer .cs-btn')?.focus({ preventScroll: true }); toast(was ? 'Zahlung zurückgenommen' : 'Als bezahlt markiert'); }, 600);
-    },
-    read: (b, id) => {
-      const a = D.read.articles.find(x => x.id === id);
-      const isRead = S.read.has(id) || !a.unread;
-      if (isRead) { S.read.delete(id); a.unread = true; } else S.read.add(id);
-      refreshPage(b.closest('.cs-page')); updateTabbar();
-      appEl.querySelector('.cs-page.is-top .cs-footer .cs-btn')?.focus({ preventScroll: true });
-      toast(isRead ? 'Als ungelesen markiert' : 'Als gelesen markiert');
-    },
     'busy-toast': (b, id) => { setBusy(b, true); setTimeout(() => { setBusy(b, false); toast(id); }, 700); },
-    'cat-sheet': (b, id) => {
-      const bk = D.finance.bookings.find(x => String(x.id) === id);
-      const cur = S.cats[bk.id] || bk.cat;
-      listSheet('Kategorie', `<p class="cs-sheet__lead">${esc(bk.who)} · ${n2(bk.amount, true)}${NB}€</p>` + group(Object.entries(D.finance.cats).filter(([k]) => k !== 'offen').map(([k, c]) => row({ key: `pick:${k}`, action: 'pick-cat', id: `${bk.id}:${k}`, attrs: `aria-pressed="${k === cur}"`, lead: ichip(c.icon, c.data), title: c.name, trail: k === cur ? I('check', 'cs-i cs-tone-accent cs-i--check') : '<span></span>' }))), b);
-    },
-    'pick-cat': (b, id) => {
-      const [bid, k] = id.split(':');
-      const before = S.cats[bid];
-      S.cats[bid] = k;
-      if (S.sheetOpen) {
-        closeSheet(); refreshTop();
-        toast(`Kategorie: ${D.finance.cats[k].name}`, { action: 'Widerrufen', onAction: () => { if (before) S.cats[bid] = before; else delete S.cats[bid]; refreshTop(); } });
-        return;
-      }
-      back();
-      toast(`Kategorie: ${D.finance.cats[k].name}`);
-    },
-    hide: (b, id) => { const n = Number(id); removeFromDetail(() => S.hidden.add(n), () => S.hidden.delete(n), 'Buchung ausgeblendet'); },
-    'doc-delete': (b, id) => removeFromDetail(() => S.gone.add(id), () => S.gone.delete(id), 'Dokument gelöscht'),
-    'mail-task': (b, id) => mailToTask(D.omni.mails.find(m => m.id === id)),
-    'pick-folder': (b, id) => {
-      const [did, f] = id.split('|');
-      const prev = S.folders[did];
-      S.folders[did] = f;
-      const sg = D.paperSuggest.find(x => x.doc === did && x.kind === 'file');
-      const had = sg && S.applied.has(sg.id);
-      if (sg) S.applied.add(sg.id);
-      back();
-      toast(`Abgelegt in ${f}`, { action: 'Widerrufen', onAction: () => { if (prev) S.folders[did] = prev; else delete S.folders[did]; if (sg && !had) S.applied.delete(sg.id); refreshTop(); } });
-    },
     'recent-pick': (b, id) => {
       const sec = b.closest('.cs-page'); const st = filt(S.tab); const inp = sec.querySelector('[data-search]');
       st.q = id; inp.value = id; sec.querySelector('.cs-search__clear').hidden = false;
@@ -1731,13 +1244,6 @@
       const f = SH.onOk; if (!f) return;
       setBusy(b, true);
       setTimeout(() => { closeSheet({ restore: false }); f(); }, 700);
-    },
-    refresh: b => {
-      const sec = b.closest('.cs-page');
-      const pr = sec.querySelector('.cs-progress'), c = sec.querySelector('.cs-content'), sc = sec.querySelector('[data-scroll]');
-      if (b.getAttribute('aria-busy') === 'true') return;
-      b.setAttribute('aria-busy', 'true'); pr.hidden = false; c.classList.add('is-stale'); sc.setAttribute('aria-busy', 'true');
-      setTimeout(() => { b.removeAttribute('aria-busy'); pr.hidden = true; c.classList.remove('is-stale'); sc.removeAttribute('aria-busy'); toast('Konten aktualisiert'); }, 1400);
     },
     ...KitActions(),
   };
@@ -1792,17 +1298,6 @@
     }, ms('--cs-motion-duration-push') + 40);
     toast(msg, { action: 'Widerrufen', onAction: () => { undo(); refreshTop(); updateTabbar(); topPage()?.querySelector(`[data-fk="${CSS.escape(key || '')}"]`)?.focus({ preventScroll: true }); } });
   }
-  function toggleTask(id) {
-    const on = !S.done.has(id);
-    on ? S.done.add(id) : S.done.delete(id);
-    refreshTop();
-    if (on) toast('Aufgabe erledigt', { action: 'Widerrufen', onAction: () => { S.done.delete(id); refreshTop(); } });
-  }
-  function taskLater(id, key) {
-    const li = topPage()?.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.closest('li');
-    flip(topPage(), () => { S.later.add(id); refreshTop(); }, li);
-    toast('Auf morgen verschoben', { action: 'Widerrufen', onAction: () => { S.later.delete(id); refreshTop(); } });
-  }
   /* FLIP: Elemente gleiten von der alten an die neue Stelle; was geht, blendet vorher aus */
   function flip(sec, mutate, leaving) {
     if (!sec) { mutate(); return; }
@@ -1824,39 +1319,6 @@
     if (!out.length || RM.matches) { if (RM.matches) out.forEach(li => li.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 })); return out.length && RM.matches ? setTimeout(run, 120) : run(); }
     out.forEach(li => li.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }));
     setTimeout(run, 160);
-  }
-  const fileTarget = d => S.folders[d.id] || D.paperSuggest.find(x => x.doc === d.id && x.kind !== 'pay')?.to || ({ Versicherung: 'Versicherungen', Steuer: 'Steuern 2025', Lohn: 'Lohn 2026' })[d.kind] || 'Wohnung';
-  /* Paper: Ablegen-Moment. Stempel auf dem Blatt, zurück, die Kachel verschwindet, der Rest rückt nach (FLIP) */
-  function fileDoc(id) {
-    const d = docById(id), target = fileTarget(d);
-    const sec = topPage(), th = sec.querySelector('.cs-hero--doc .cs-thumb');
-    if (S.busy || !th) return;
-    th.insertAdjacentHTML('beforeend', `<span class="cs-stamp" aria-hidden="true"><b>Abgelegt</b><span>${esc(target.split(' › ').pop())}</span></span>`);
-    th.getBoundingClientRect(); th.classList.add('is-stamped');
-    sec.querySelector('.cs-footer .cs-btn')?.setAttribute('disabled', '');
-    live(`Abgelegt in ${target}`);
-    setTimeout(() => {
-      const entry = stack().pop();
-      if (S.navDepth > 0) { S.navDepth--; ignorePop = true; history.back(); } else history.replaceState(null, '', hashOf());
-      S.lastHash = hashOf();
-      animatePop(entry, false, (below) => {
-        const leaving = [...below.querySelectorAll(`[data-push="doc:${id}"]`)].map(x => x.closest('li'));
-        flip(below, () => { S.filed.add(id); S.folders[id] = target; refreshPage(below); updateTabbar(); if (!below.contains(document.activeElement)) below.querySelector('h1')?.focus({ preventScroll: true }); }, leaving);
-      });
-      toast(`Abgelegt in ${target}`, { icon: 'folder', action: 'Widerrufen', onAction: () => { S.filed.delete(id); delete S.folders[id]; refreshTop(); updateTabbar(); } });
-    }, RM.matches ? 300 : 820);
-  }
-  function menuCheck(b) {
-    const was = S.checked.has(b.id);
-    was ? S.checked.delete(b.id) : S.checked.add(b.id);
-    refreshTop(); updateTabbar();
-    toast(was ? 'Prüfung zurückgenommen' : 'Als geprüft markiert', { action: 'Widerrufen', onAction: () => { was ? S.checked.add(b.id) : S.checked.delete(b.id); refreshTop(); updateTabbar(); } });
-  }
-  function mailToTask(m) {
-    const id = `xm${m.id}`;
-    if (S.extraTasks.some(t => t.id === id)) return toast('Aufgabe gibt es schon', { icon: 'info' });
-    S.extraTasks.push({ id, title: m.subject, when: 'Diese Woche', due: 'Fr.', list: m.tags.includes('familie') ? 'Familie' : 'Haushalt', data: 6 });
-    toast('Aufgabe angelegt', { action: 'Widerrufen', onAction: () => { S.extraTasks = S.extraTasks.filter(t => t.id !== id); } });
   }
   function collapseSuggestion(id, after) {
     const li = topPage()?.querySelector(`li[data-id="sg:${CSS.escape(id)}"]`);
@@ -1928,7 +1390,8 @@
     const steps = Array.from({ length: 12 }, (_, i) => tok(`--cs-accent-${i + 1}`));
     const fg = h => C.contrast('#ffffff', h) >= 4.5 ? '#ffffff' : tok('--cs-neutral-text-1');
     const ratio = (x, y) => `${C.contrast(x, y).toFixed(1)}:1`;
-    const roleLine = (name, val, note) => `<div class="cs-tokline"><code>${name}</code><b><i style="background:${val}" aria-hidden="true"></i>${val} · ${note}</b></div>`;
+    /* Rolle links, rechts ein festes Raster: Farbpunkt, Hex-Wert, darunter das Verhältnis in Grau (bricht nie gestaucht) */
+    const roleLine = (name, val, note) => `<div class="cs-tokline cs-tokline--role"><code>${name}</code><b><i style="background:${val}" aria-hidden="true"></i><span>${val}</span><small>${note}</small></b></div>`;
     const accentAll = APPS.map(x => ({ x, r: C.roles(x.seed, { surface, page }) }));
     const dataNames = ['Blau', 'Grün', 'Orange', 'Rosé', 'Violett', 'Petrol', 'Ocker', 'Schiefer'];
     const near = tok('--cs-accent-near-negative') === '1';
@@ -1965,7 +1428,7 @@
         row({ key: 'k:r1', action: 'kit-noop', title: 'Einfache Zeile', trail: chev() }),
         row({ key: 'k:r2', action: 'kit-noop', lead: ichip('cart', 2), title: 'Markthalle Feldmann', dot: true, sub: '<span>Lebensmittel</span>', value: n2(-84.2), cls: 'cs-row--double', trail: chev() }),
         row({ key: 'k:r3', action: 'kit-noop', lead: mark('linden'), title: 'Girokonto', value: n2(4812.4), cls: 'cs-row--double', trail: chev() }),
-        row({ key: 'k:r4', action: 'kit-noop', lead: thumb(D.docs[0]), title: esc(D.docs[0].title), wrap: true, sub: `${I('receipt')}<span>Brandt · 2.${NB}Dez.</span>`, value: n2(-214.3), meta: 'bis 8.' + NB + 'Dez.', metaTone: 'cs-tone-warning', cls: 'cs-row--thumb', trail: chev() }),
+        row({ key: 'k:r4', action: 'kit-noop', lead: appApi('paper').thumb(D.docs[0]), title: esc(D.docs[0].title), wrap: true, sub: `${I('receipt')}<span>Brandt · 2.${NB}Dez.</span>`, value: n2(-214.3), meta: 'bis 8.' + NB + 'Dez.', metaTone: 'cs-tone-warning', cls: 'cs-row--thumb', trail: chev() }),
         row({ key: 'k:r5', action: 'kit-check', attrs: 'role="checkbox" aria-checked="false"', lead: `<span class="cs-check">${I('check')}</span>`, title: 'Elternabend bestätigen', sub: '<span>Familie</span>', meta: 'heute', metaTone: 'cs-tone-warning', cls: 'cs-row--double cs-row--check' }),
       ])),
       kitSec('load', 'Laden', `<div class="cs-pane cs-kitload"><div class="cs-actions--row">${btn('Erstladen zeigen', { kind: 'secondary', action: 'kit-skeleton', compact: true })}${btn('Aktualisieren zeigen', { kind: 'secondary', action: 'kit-stale', compact: true })}</div>
@@ -1979,7 +1442,7 @@
     return { title: 'Bausteine', h1: 'bar', wide: true, html: `<div class="cs-kit cs-kit-grid"><div>${left.join('')}</div><div>${right.join('')}</div></div>` };
   }
   function kitLoadList() {
-    return group(D.finance.bookings.slice(0, 3).map(b => { const c = catOf(b); return row({ key: `kl:${b.id}`, lead: ichip(c.icon, c.data), title: esc(b.who), sub: `<span>${c.name}</span>`, value: n2(b.amount, true), cls: 'cs-row--double' }); }));
+    return group(D.finance.bookings.slice(0, 3).map(b => { const c = appApi('finance').catOf(b); return row({ key: `kl:${b.id}`, lead: ichip(c.icon, c.data), title: esc(b.who), sub: `<span>${c.name}</span>`, value: n2(b.amount, true), cls: 'cs-row--double' }); }));
   }
   function kitMount(sec) {
     const iban = sec.querySelector('[data-kit-iban]');
@@ -2037,10 +1500,11 @@
     const r = roleOf(a);
     document.getElementById('mkNotes').innerHTML = `<h2>${t.key.toUpperCase()} · ${t.name}</h2>
       <h3>Merkmale</h3><ul>${t.points.map(p => `<li>${p}</li>`).join('')}</ul>
+      ${t.rules ? `<h3>Regeln dieser Richtung (Vorbild ${t.model})</h3><ul>${t.rules.map(p => `<li>${p}</li>`).join('')}</ul><h3>Quellen</h3><ul>${t.sources.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l}</a></li>`).join('')}</ul>` : ''}
       <h3>${a.name} · ${a.note}</h3><ul><li><span><span class="mk-sw" style="background:${r.bgAccent}"></span>Fläche ${r.bgAccent}, Schrift ${r.checks.onAccent.toFixed(1)}:1</span></li><li><span><span class="mk-sw" style="background:${r.textAccent}"></span>Text ${r.textAccent}, ${r.checks.text.toFixed(1)}:1</span></li>${r.nearNegative ? '<li>Nah am Negativ-Rot: Löschen nur als Quiet-Text</li>' : ''}</ul>
       <h3>Zum Ausprobieren</h3><ul><li>Zeile antippen, dann vom linken Rand nach rechts wischen</li><li>Mehr: Sheet ziehen, rastet unter der ersten Kachelreihe und ganz oben</li><li>Aktiven Tab erneut tippen: zur Wurzel, dann nach oben</li><li>Zeile gedrückt halten (oder Rechtsklick): Kontextmenü</li><li>Übersicht, Eingang, Heute: Vorschläge prüfen und übernehmen</li><li>Buchung: Geprüft, Ausblenden mit Widerrufen (Cmd/Strg+Z)</li><li>Übersicht: Aktualisieren zeigt den Ladezustand</li></ul>
-      <h3>Regeln für alle Apps</h3><ul><li>Hauptaktion unten angedockt, über der Tab-Leiste, eine pro Seite</li><li>Geld bestätigen (Übernehmen, Bezahlen) in Tinte, nicht in der App-Farbe</li><li>Kopfaktionen getönt in der App-Farbe, nie als gefüllte Pille</li><li>Rot nur für Destruktives (Löschen); Ausblenden und Verwerfen grau</li><li>Löschen steht abgesetzt am Ende der Detailseite, nie neben der Hauptaktion</li><li>KI-Vorschläge: sichere gesammelt übernehmen, unsichere einzeln prüfen</li></ul>
-      <h3>Farbe</h3><ul><li>zurückhaltend: App-Farbe nur in Logo, aktivem Tab, Hauptknopf und Punkten</li><li>ausgewogen (Standard): dazu Kennzahlen, Sektionsköpfe, Auswahl, Links, Kopfaktion, Fortschritt, KI-Symbol und app-eigene Symbole in der App-Palette, Vorschlags-Zeile leicht getönt, aktiver Tab als getönte Pille</li><li>kräftig: dazu Seite, Kopf- und Tab-Leiste im getönten App-Grund, Karten bleiben weiss; Kennzahl-Karte stärker getönt, Links und Chevrons in App-Farbe</li><li>Kategorien behalten immer ihre Datenfarben; nie Verläufe, Glas, dunkle Flächen oder farbige Kartenränder; getönte Gründe nur in kräftig</li></ul>`;
+      <h3>Regeln für alle Apps</h3><ul><li>Hauptaktion unten angedockt, über der Tab-Leiste, eine pro Seite</li><li>Geld bestätigen (Übernehmen, Bezahlen) in Tinte, nicht in der App-Farbe</li><li>Kopfaktionen getönt in der App-Farbe, nie als gefüllte Pille</li><li>Rot nur für Destruktives (Löschen); Ausblenden und Verwerfen grau</li><li>Löschen steht abgesetzt am Ende der Detailseite, nie neben der Hauptaktion</li><li>KI-Vorschläge: sichere gesammelt übernehmen, unsichere einzeln prüfen; gekennzeichnet nur als Text („Vorschlag“, „unsicher, bitte prüfen“), nie mit Symbol</li><li>Radien 0 / 4 / 6 / 10 / 12, konzentrisch; 16 nur an der Sheet-Oberkante; vollrund nur Avatar, Schalter, Badge und schwebende Leisten</li><li>Schrift 34 / 22 / 17 / 16 / 14, höchstens vier Grössen pro Sicht; 12 nur Tab-Beschriftung</li></ul>
+      <h3>Farbe</h3><ul><li>zurückhaltend: App-Farbe nur in Logo, aktivem Tab, Hauptknopf und Punkten</li><li>ausgewogen (Standard): dazu Kennzahlen, Sektionsköpfe, Auswahl, Links, Kopfaktion, Fortschritt und app-eigene Symbole in der App-Palette, aktiver Tab mit gefülltem Symbol</li><li>kräftig: dazu Seite, Kopf- und Tab-Leiste im getönten App-Grund, Karten bleiben weiss; Kennzahl-Karte getönt, Links und Chevrons in App-Farbe</li><li>Kategorien behalten immer ihre Datenfarben; ${t.rules ? 'Glas, Ton und Raster nur nach den Regeln dieser Richtung' : 'nie Verläufe, Glas, dunkle Flächen oder farbige Kartenränder; getönte Gründe nur in kräftig'} (Regel für A bis C)</li></ul>`;
   }
   mk.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -2064,6 +1528,62 @@
     render();
     if (fk) mk.querySelector(fk)?.focus();
   }
+
+  /* =================== App-Schnittstelle =================== */
+  /* Jede App liegt in apps/<id>.js und registriert sich vor app.js:
+       (self.CsAppDefs ||= {}).<id> = (cs) => ({ tabs, more, routes, roots, details, suggest, menus, swipes, actions, api })
+     tabs     [{ id, label, icon, badge? }]          Tab-Leiste
+     more     [{ label, icon, badge?, action?, id? }] Kacheln im „Mehr“-Sheet und Einträge der Seitenleiste; badge: Zahl
+                                                      oder Funktion (Zähler an der Kachel); action/id: eigenes data-action
+     moreExtra () => html                             App-Bereich im Mehr-Sheet unter den Kacheln (Listenzeilen, Segment,
+                                                      Knöpfe), vor Profil und Einstellungen
+     moreTop  () => html                              App-eigene Profilzeile oben im Mehr-Sheet (über den Kacheln); ersetzt
+                                                      dann die Profilzeile der Shell unten
+     bar      { search, fab, moreBadge }              Knopf neben der Leiste; moreBadge: Zähler am Mehr-Tab (Zahl oder
+                                                      Funktion), fehlt er, gilt die Summe der Kachel-Badges
+     KI-Ort   cs.kiPlace(app, html, { key, radius }) Ort, an dem die KI arbeitet (Eingabe, Karte, Zeile). Solange sie
+              cs.kiRun(app, ms)                       arbeitet: Klasse is-thinking, aria-busy; Text überall
+              cs.kiThinking(app)                      ([data-ki-busy] / [data-ki-done] im Inhalt), E: Lichtkante, F: leise
+     routes   { art: id => bool }                     Detail-Routen „art:id“ (gelten nur in dieser App)
+              { art: { apps: [...], exists } }       oder in mehreren Apps (Paper-Dokument)
+     roots    { tab: () => Modell }                   Startseite je Tab
+     details  { art: id => Modell }                   Detailseite je Route
+     suggest  { sub, intro, list }                    Agent-Vorschläge (optional)
+     menus    { art: id => { label, groups } }        Kontextmenü je data-menu="art:id"
+     swipes   { art: { remove(id), done(id) } }       Wischen auf .cs-li--swipe
+     actions  { name: (button, id) => … }             data-action
+     api      { … }                                   was andere Apps und das Kit brauchen: cs.app('<id>').thumb(…)
+     cs enthält die Helfer unten. Eine App-Datei ändert nie app.js. */
+  const DEFS = self.CsAppDefs || {};
+  const API = {};
+  const appApi = id => API[id] || {};
+  const cs = {
+    D, S, appEl, RM, NB, NNB, MINUS, EUR, MON, MONL, WD, TODAY,
+    n2, n0, dt, days, short, dayLabel, shy, esc, sum, pct, q,
+    I, dataVars, ichip, ownChip, mark, initials, chev, sr, dot, row, group, nid, section, sideText, sideLink, stats, chips, search, noHits, segment, btn, capsule, kv, status, empty, prose, profileBtn,
+    filt, hrefFor, hashOf, stack, isWide, variant, ms,
+    go, back, backThen, topPage, pages, refreshPage, refreshTop, refreshKeepFocus, updateTabbar, flip,
+    toast, live, setBusy, removeRow, removeFromDetail, collapseLi,
+    openSheet, closeSheet, listSheet, confirmSheet,
+    suggestEntry, suggestList, kiPlace, kiRun, kiThinking,
+    app: appApi,
+  };
+  APPS.forEach(({ id }) => {
+    const make = DEFS[id];
+    if (!make) return;
+    const d = make(cs);
+    TABS[id] = d.tabs; MORE[id] = d.more || []; NOMORE[id] = d.moreTab === false; BAR[id] = d.bar || {};
+    if (d.moreExtra) EXTRA[id] = d.moreExtra;
+    if (d.moreTop) TOP[id] = d.moreTop;
+    ROOTS[id] = d.roots;
+    if (d.suggest) SUGGEST[id] = d.suggest;
+    Object.entries(d.routes || {}).forEach(([k, r]) => { ROUTES[k] = typeof r === 'function' ? { apps: [id], exists: r } : r; });
+    Object.assign(DETAILS, d.details || {});
+    Object.assign(MENUS, d.menus || {});
+    Object.assign(SWIPES, d.swipes || {});
+    Object.assign(ACTIONS, d.actions || {});
+    API[id] = d.api || {};
+  });
 
   /* =================== Start =================== */
   applyState(parseHash(location.hash));

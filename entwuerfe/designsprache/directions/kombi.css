@@ -1,0 +1,85 @@
+/* Richtung F · Kombi (Runde 9): das Beste aus A, C, D und E. Ebene cs.direction, nach directions/glas.css geladen.
+   F nutzt die Glas-Navigation von D (--cs-v-chrome: glass: Tab-Kapsel, Kopfband beim Scrollen, Glas-Sheet, Scroll-Kante,
+   Kontrastregeln) und weicht hier, mit --cs-v-mix: kombi, an vier Stellen ab:
+     1. Kopf wie A: App-Logo und grosser Titel, flache Kopfknöpfe, Zurück mit Text, Suchfeld r6 (D: nur Text, Glas-Knöpfe)
+     2. Eine Suche: kein Knopf neben der Kapsel (Token --cs-v-accessory: none), die Kapsel nimmt die ganze Breite
+     3. Aktiver Tab: Linse im hellen App-Ton (E: Container der App) statt Weiss
+     4. Licht (E, gedämpft): KI-Lichtkante 1,5 px in Kern- und Partnerfarbe der App, nur solange die KI arbeitet; keine
+        Glut, kein Formen-Ladezeichen, nicht Googles vier Farben. Kein Farbschein im Seitengrund (D hat ihn)
+   App-eigene Abweichungen von D (Paper-Zahlenband, Finance-Jahr und Kennungen): apps/<app>.css, Block „F Kombi“.
+   Analyse: artifacts/design-research/round9-kombi.md */
+@layer cs.direction {
+  @container style(--cs-v-mix: kombi) {
+    .cs-app > * {
+      /* 3. Linse im App-Ton: Container der App, fast deckend (Text darauf bleibt Tinte, Symbol in App-Farbe ≥ 3) */
+      --cs-glass-lens: color-mix(in srgb, var(--cs-color-bg-accent-soft) 94%, transparent);
+      --cs-glass-lens-edge: inset 0 0 0 .5px rgb(0 0 0 / .06);
+    }
+
+    /* ---------- 1. Kopf wie A ---------- */
+    /* Logo vor dem Titel nur auf dem Telefon; breit steht es in der Seitenleiste (wie A) */
+    @container cs-app (max-width: 899px) { .cs-largetitle .cs-logo { display: grid; } .cs-largetitle { padding-right: calc(var(--cs-page-margin) - 4px); } }
+    .cs-largetitle .cs-topbar__actions, .cs-topbar__actions:has(.cs-icon-button) { gap: 0; padding: 0; border-radius: 0; background-color: transparent; box-shadow: none; }
+    .cs-largetitle .cs-topbar__actions .cs-icon-button, .cs-topbar__actions .cs-icon-button { border-radius: var(--cs-radius-250); color: var(--cs-color-text-default); }
+    .cs-largetitle .cs-topbar__actions .cs-icon-button .cs-i, .cs-topbar__actions .cs-icon-button .cs-i { stroke-width: var(--cs-icon-stroke); }
+    .cs-largetitle .cs-topbar__actions .cs-avatar { width: var(--cs-avatar-size); height: var(--cs-avatar-size); }
+    .cs-back { width: auto; height: auto; min-height: 44px; padding: 0 var(--cs-space-100) 0 0; margin-left: calc(-1 * var(--cs-space-150)); justify-content: flex-start; border-radius: var(--cs-radius-250); background-color: transparent; color: var(--cs-color-text-link); box-shadow: none; }
+    .cs-back span { display: inline; }
+    .cs-back .cs-i { margin-left: 0; color: var(--cs-color-text-accent); }
+    .cs-search__field::before { border-radius: var(--cs-search-radius); background: var(--cs-color-bg-fill); }
+
+    /* ---------- Inhalt: Mass von C, Ruhe von A ---------- */
+    /* Zahlen tabellarisch, Beträge rechts in Textfarbe (keine eigene Spalte, keine Mono-Schrift) */
+    .cs-row__value, .cs-row__meta, .cs-section__side, .cs-stat__value, .cs-hero__amount { font-variant-numeric: tabular-nums; }
+    /* Abschnittskopf 16/600 in Textfarbe, 8 über der Gruppe, Gruppenwechsel 32 (Rhythmus ≥ 2 × innen) */
+    .cs-section h2 { letter-spacing: -0.01em; }
+    /* Hauptknopf in Tinte (A, C); App-Farbe bleibt für Logo, Linse, Links und app-eigene Hauptaktionen */
+    .cs-btn { transition: transform 160ms cubic-bezier(.16, 1, .3, 1), background-color 160ms ease; }
+
+    /* ---------- 2. Kapsel über die ganze Breite, fluchtet mit den Gruppen (Seitenrand 20) ---------- */
+    .cs-main > .cs-tabbar .cs-tab__label { letter-spacing: -.01em; }
+  }
+
+  /* ---------- Kein Farbschein hinter dem Glas (anders als D): iOS hat ihn nicht, und ein Verlauf im Seitengrund liest
+     sich als KI-Verlauf (Review „Bestes je Richtung“). Der Seitengrund bleibt neutral; getönt nur in „kräftig“. ---------- */
+  @container style(--cs-v-mix: kombi) and style(--cs-v-accent: ausgewogen) {
+    .cs-page > .cs-scroll { background-image: none; }
+  }
+  /* Glas eine Stufe dichter als D (Tönung 72 statt 64 %, Blur 14 statt 10): Text unter der Kapsel bleibt Form, nicht
+     lesbar; der Schalter im Mehr-Menü und die Rückfälle (kein backdrop-filter, Mehr Kontrast) gelten weiter */
+  @container style(--cs-v-mix: kombi) {
+    .cs-app > * { --cs-glass-a: 72%; --cs-glass-a-band: 86%; }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .cs-app > * { --cs-glass-a: 97%; --cs-glass-a-band: 100%; }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .cs-app > * { --cs-glass-a: 100%; --cs-glass-a-band: 100%; }
+  }
+
+  /* ---------- 4. KI arbeitet: 1,5-px-Lichtkante in Kern- und Partnerfarbe der App ----------
+     Nur während .is-thinking (Text „Vorschläge werden erstellt …“ steht immer dabei), läuft einmal in 3,2 s um, weicht
+     beim Ergebnis in 600 ms zurück. Gedreht wird ein Quadrat hinter der Ringmaske per transform (Compositor, wie E). */
+  @container style(--cs-v-mix: kombi) {
+    .cs-ki { --cs-ki-ring: 1.5px; }
+    .cs-ki > :not(.cs-ki-edge) { position: relative; z-index: 1; }
+    .cs-ki .cs-ki-edge {
+      display: block; position: absolute; inset: calc(-1 * var(--cs-ki-ring)); z-index: 2; pointer-events: none; overflow: hidden;
+      border-radius: calc(var(--cs-ki-radius, var(--cs-group-radius)) + var(--cs-ki-ring)); padding: var(--cs-ki-ring);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      opacity: 0; visibility: hidden; transition: opacity 600ms ease-in, visibility 0s 600ms;
+    }
+    .cs-ki .cs-ki-edge::before {
+      content: ''; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%;
+      background: conic-gradient(var(--cs-color-energy-core), var(--cs-color-energy-1) 18%, rgb(255 255 255 / 0) 36%, rgb(255 255 255 / 0) 52%, var(--cs-color-energy-2) 70%, var(--cs-color-energy-core));
+      animation: cs-kombi-spin 3.2s linear infinite paused;
+    }
+    .cs-ki.is-thinking .cs-ki-edge { opacity: 1; visibility: visible; transition: opacity 300ms ease-out, visibility 0s; }
+    .cs-ki.is-thinking .cs-ki-edge::before { animation-play-state: running; }
+  }
+  @keyframes cs-kombi-spin { to { rotate: 360deg; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-ki .cs-ki-edge::before { animation: none !important; }
+  }
+}

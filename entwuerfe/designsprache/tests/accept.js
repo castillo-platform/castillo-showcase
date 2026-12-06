@@ -17,7 +17,12 @@
    Runde 7: Layout (tests/layout-checks.js: Überschneidungen, Überlauf, abgeschnittener Text, Notumbruch) in jeder
    Entwurfs- und Prototyp-Ansicht und als Matrix Vergleich/Kit/Prototypen × 8 Breiten × 3 Stufen × 2 Marken, mit
    Gegenprobe; Links: jede öffentliche URL (tests/public-urls.js) lädt und rendert, keine veröffentlichte Datei fehlt.
-   Aufruf: AXE_DIR=<pfad zu axe-core> node tests/accept.js [--quick] [--only=mock|proto|farbe|layout|links] [--farbe=<stufe>] [--jobs=N] [--shard=i/n]
+   Runde 9: Richtungen D (Glas), E (Energy), F (Kombi: Glas-Navigation von D, Rest nach A, C, E) in allen Prüfungen. Owner-Regeln je Richtung: A bis C ohne
+   Glas; D Glas nur auf Tab-Leiste, Glas-Suche, Kopfband und Sheet, höchstens drei Flächen, Text auf Glas ≥4.5 (Grafik ≥3)
+   im schlimmsten Fall über App-, Daten- und Tintenfarbe (glassChecks); E tonale Seite (hell, nur leicht getönt).
+   Phase C (Energy): Verläufe nur am App-Logo (alle Richtungen), im Seitengrund von D, E und F (Glas) ausser zurückhaltend,
+   in E an FAB, Kennzahl-Fläche und KI-Lichtkante (nur während die KI arbeitet). Scroll-Ruckeln von A, D und F in WebKit gemessen (--only=jank, Bericht ohne Grenzwert).
+   Aufruf: AXE_DIR=<pfad zu axe-core> node tests/accept.js [--quick] [--only=mock|proto|farbe|layout|links|jank] [--farbe=<stufe>] [--jobs=N] [--shard=i/n]
      --jobs: parallele Browser-Kontexte (Standard min(12, Kerne/2)); --shard: nur jede n-te Aufgabe ab i (für mehrere Maschinen)
      --quick: nur Richtung A (Schnelllauf; Querformat-Fehler je Richtung zeigt erst der volle Lauf)
      --farbe: Entwurf und Prototyp in dieser Stufe statt ausgewogen
@@ -52,12 +57,12 @@ const FARBE = (process.argv.find((a) => a.startsWith('--farbe=')) || '').slice(8
 const FARBEN = ['zurueckhaltend', 'ausgewogen', 'kraeftig'];
 const farbeInit = async (ctx, f) => { if (f) await ctx.addInitScript((x) => document.addEventListener('DOMContentLoaded', () => document.documentElement.setAttribute('data-cs-farbe', x)), f); };
 
-const THEMES = ['a', 'b', 'c'];
+const THEMES = ['a', 'b', 'c', 'd', 'e', 'f'];
 const APPS = ['finance', 'paper', 'omni', 'cook', 'read'];
 const VIEWS = {
-  finance: ['app/{d}/home', 'app/{d}/list', 'app/{d}/goals', 'kit/{d}/home', 'app/{d}/home/booking:1', 'app/{d}/home/booking:1/cat:1', 'app/{d}/home/account:depot', 'app/{d}/goals/goal:g2', 'app/{d}/home/booking:1/receipt:1', 'app/{d}/home/profil', 'app/{d}/home/suggest:finance'],
+  finance: ['app/{d}/home', 'app/{d}/list', 'app/{d}/goals', 'kit/{d}/home', 'app/{d}/home/booking:1', 'app/{d}/home/booking:1/cat:1', 'app/{d}/home/account:depot', 'app/{d}/goals/goal:g2', 'app/{d}/home/booking:1/receipt:1', 'app/{d}/home/profil', 'app/{d}/home/suggest:finance', 'app/{d}/monat', 'app/{d}/vermoegen', 'app/{d}/ausgaben', 'app/{d}/vermoegen/analyse:depot', 'app/{d}/home/pending:all'],
   paper: ['app/{d}/home', 'app/{d}/list', 'app/{d}/due', 'kit/{d}/home', 'app/{d}/home/doc:p1', 'app/{d}/home/doc:p5', 'app/{d}/home/kind:Rechnung', 'app/{d}/home/suggest:paper', 'app/{d}/home/doc:p2/folder:p2'],
-  omni: ['app/{d}/home', 'app/{d}/tasks', 'app/{d}/mail', 'kit/{d}/home', 'app/{d}/mail/mail:m2', 'app/{d}/mail/mail:m3', 'app/{d}/home/suggest:omni', 'app/{d}/home/day:heute'],
+  omni: ['app/{d}/home', 'app/{d}/tasks', 'app/{d}/mail', 'kit/{d}/home', 'app/{d}/mail/mail:m2', 'app/{d}/mail/mail:m3', 'app/{d}/home/suggest:omni', 'app/{d}/home/day:heute', 'app/{d}/fokus', 'app/{d}/agents', 'app/{d}/mail/card:c1', 'app/{d}/agents/run:r1', 'app/{d}/agents/agent:planner'],
   cook: ['app/{d}/home', 'app/{d}/list', 'app/{d}/shop', 'kit/{d}/home', 'app/{d}/home/recipe:r1'],
   read: ['app/{d}/home', 'app/{d}/list', 'app/{d}/sources', 'kit/{d}/home', 'app/{d}/home/article:a1', 'app/{d}/sources/source:wissen'],
 };
@@ -69,7 +74,7 @@ const CONFIGS = [
   { name: 'webkit iPhone 15', browser: 'webkit', ctx: 'iPhone 15', device: 'phone', min: 44, interact: true },
   { name: 'chromium 320×568', browser: 'chromium', ctx: { viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, device: 'phone', min: 44 },
   { name: 'chromium 390 Textgröße +2', browser: 'chromium', ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, device: 'phone', min: 44, text19: true },
-  { name: 'chromium 390 Mehr Kontrast', browser: 'chromium', ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, contrast: 'more' }, device: 'phone', min: 44, themes: ['a', 'b', 'c'] },
+  { name: 'chromium 390 Mehr Kontrast', browser: 'chromium', ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, contrast: 'more' }, device: 'phone', min: 44, themes: ['a', 'b', 'c', 'd', 'e', 'f'] },
 ];
 
 /* Parallel: jede Aufgabe (Konfiguration × Richtung × App bzw. Interaktion) läuft in eigenem Browser-Kontext.
@@ -222,13 +227,13 @@ async function interactions(page, cfg, theme) {
 
   /* Push-Fokus und Pop-Fokus */
   await go('finance/app/phone/list');
-  const fk = await page.evaluate(() => { const a = document.querySelector('.cs-page.is-top .cs-results a.cs-row'); return a.getAttribute('data-fk'); });
+  const { fk, rowTitle } = await page.evaluate(() => { const a = document.querySelector('.cs-page.is-top .cs-results a.cs-row'); const t = a.querySelector('.cs-row__title').cloneNode(true); t.querySelectorAll('.cs-sr, [aria-hidden="true"]').forEach((x) => x.remove()); return { fk: a.getAttribute('data-fk'), rowTitle: t.textContent.trim() }; });
   await page.click(`.cs-page.is-top [data-fk="${fk}"]`); await wait(page, 700);
   let f = await focusInfo(page);
   if (f.tag !== 'H1') add(cfg.name, where('Push'), `Fokus nach Push auf ${f.tag} statt h1`);
   if (!(await route())) add(cfg.name, where('Push'), 'Route nicht im Hash');
   const title = await page.title();
-  if (!/Markthalle|Bäckerei|Tankstelle/.test(title)) add(cfg.name, where('Push'), `document.title nicht gesetzt (${title})`);
+  if (!rowTitle || !title.startsWith(rowTitle.slice(0, 12))) add(cfg.name, where('Push'), `document.title nicht gesetzt (${title}, Zeile ${rowTitle})`);
   await page.keyboard.press('Escape'); await wait(page, 700);
   f = await focusInfo(page);
   if (f.fk !== fk) add(cfg.name, where('Pop'), `Fokus nach Zurück auf ${f.fk} statt ${fk}`);
@@ -255,7 +260,8 @@ async function interactions(page, cfg, theme) {
 
   /* Zweiter Tab-Tap: zur Wurzel */
   await page.click(`.cs-page.is-top [data-fk="${fk}"]`); await wait(page, 700);
-  await page.click('.cs-tab[aria-current="page"]'); await wait(page, 750);
+  /* sichtbarer aktiver Reiter (Finance blendet „Buchungen“ in der Leiste aus; dann der Reiter der Seitenleiste oder Mehr) */
+  await page.evaluate(() => { const t = [...document.querySelectorAll('.cs-tab[aria-current="page"], .cs-sidenav [aria-current="page"]')].find((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'); (t || document.querySelector('.cs-tab[aria-current="page"]')).click(); }); await wait(page, 750);
   if (await route()) add(cfg.name, where('Tab-Tap'), 'aktiver Tab poppt nicht zur Wurzel');
 
   /* Chip-Filter: Leiste bleibt angeheftet */
@@ -407,8 +413,8 @@ async function systemBack(browser, cfg) {
 /* ================= Runde 4: Prototypen ================= */
 const PROTO_VIEWS = {
   paper: ['home', 'list', 'due', 'home/doc:p1', 'home/doc:p2', 'home/suggest:paper', 'home/doc:p2/folder:p2', 'home/kind:Rechnung'],
-  finance: ['home', 'list', 'goals', 'list/booking:1', 'home/account:depot', 'goals/goal:g2', 'home/suggest:finance', 'home/profil'],
-  omni: ['home', 'tasks', 'mail', 'mail/mail:m2', 'home/suggest:omni', 'home/day:heute'],
+  finance: ['home', 'list', 'goals', 'list/booking:1', 'home/account:depot', 'goals/goal:g2', 'home/suggest:finance', 'home/profil', 'monat', 'vermoegen', 'ausgaben', 'vermoegen/analyse:depot', 'home/pending:all'],
+  omni: ['home', 'tasks', 'mail', 'mail/mail:m2', 'home/suggest:omni', 'home/day:heute', 'fokus', 'agents', 'mail/card:c1', 'agents/run:r1', 'agents/agent:planner'],
 };
 const phone = (w, h) => ({ viewport: { width: w, height: h }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
 const PROTO_CONFIGS = [
@@ -505,7 +511,7 @@ async function protoGegen(cfg) {
     /* Gegenprobe: ohne Seitenabstand in der Tab-Leiste und mit Sheet an der Kante muss die Prüfung anschlagen */
     await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#paper/home`); await settle(page);
     await page.addStyleTag({ content: '.cs-tabbar{padding-left:0!important;padding-right:0!important}' });
-    if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).some((i) => /Eingang/.test(i))) add(cfg.name, 'cornerSafe', 'Gegenprobe Tab-Leiste: Prüfung schlägt nicht an');
+    if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).some((i) => /Eingang|Start/.test(i))) add(cfg.name, 'cornerSafe', 'Gegenprobe Tab-Leiste: Prüfung schlägt nicht an');
     await page.goto('about:blank'); await page.goto(`${BASE}a/index.html?open=more#paper/home`); await settle(page, 250);
     await page.addStyleTag({ content: '.cs-sheet::after{display:none!important}' });
     if (!(await page.evaluate(cornerCheck, { R: 62, buf: 8 })).length) add(cfg.name, 'cornerSafe', 'Gegenprobe Sheet ohne Band: Prüfung schlägt nicht an');
@@ -565,9 +571,9 @@ async function protoInteractions(page, cfg, theme) {
   /* Snap-Sheet: öffnet auf 50 %, nach unten geschoben schließt es, Fokus zurück auf Mehr */
   await go('paper/home');
   await page.click('[data-action="more"]'); await wait(page, 900);
-  /* Mittlere Raste: erste Kachelreihe ganz sichtbar, darunter etwa 16 px */
-  const sh = await page.evaluate(() => { const L = document.querySelector('.cs-sheet-layer[data-kind="more"]'); const t = L.querySelector('.cs-tiles > li'); return { snap: L.classList.contains('cs-sheet-layer--snap'), gap: Math.round(L.getBoundingClientRect().bottom - t.getBoundingClientRect().bottom), focusIn: !!document.activeElement.closest('.cs-sheet') }; });
-  if (!sh.snap || sh.gap < 8 || sh.gap > 28 || !sh.focusIn) add(cfg.name, where('Sheet'), JSON.stringify(sh));
+  /* Runde 9 Korrektur: das Mehr-Sheet öffnet in der grossen Stufe (Kacheln und App-Bereich darunter sichtbar, Oberkante im oberen Viertel) */
+  const sh = await page.evaluate(() => { const L = document.querySelector('.cs-sheet-layer[data-kind="more"]'); const t = L.querySelector('.cs-tiles > li'); return { snap: L.classList.contains('cs-sheet-layer--snap'), top: Math.round(L.querySelector('.cs-sheet').getBoundingClientRect().top), tiles: Math.round(t.getBoundingClientRect().bottom), h: innerHeight, focusIn: !!document.activeElement.closest('.cs-sheet') }; });
+  if (!sh.snap || sh.top > sh.h * 0.25 || sh.tiles > sh.h - 8 || !sh.focusIn) add(cfg.name, where('Sheet'), JSON.stringify(sh));
   await page.evaluate(() => document.querySelector('.cs-sheet-layer[data-kind="more"]').scrollTo({ top: 0 })); await wait(page, 900);
   const closed = await page.evaluate(() => ({ hidden: document.querySelector('.cs-sheet-layer[data-kind="more"]').hidden, fk: document.activeElement.getAttribute('data-fk') }));
   if (!closed.hidden || closed.fk !== 'tab:more') add(cfg.name, where('Sheet'), `nach unten geschoben: ${JSON.stringify(closed)}`);
@@ -759,11 +765,29 @@ function colorChecks() {
   /* Owner-Regeln */
   const app = document.querySelector('.cs-app');
   const neutral = (prop) => getComputedStyle(app).getPropertyValue(prop).trim();
+  /* Richtung: A bis C ohne Glas; D Glas nur auf Tab-Leiste, Glas-Suche, Kopfleiste und Sheet (≤3 sichtbar) */
+  const chrome = getComputedStyle(app).getPropertyValue('--cs-v-chrome').trim() || 'solid';
+  const GLASS_OK = '.cs-main > .cs-tabbar, .cs-tabbar__acc, .cs-page > .cs-topbar, .cs-sheet';
+  /* Verläufe (Phase C, Owner-Entscheid Energy): App-Logo in allen Richtungen (Kernfarbe bis 55 %, dann Partner);
+     Seitengrund nur in D, E und F ausser zurückhaltend (Schein hinter dem Glas, kräftig getönt);
+     in E dazu FAB, Kennzahl-Fläche und die KI-Lichtkante (nur während .is-thinking). Sonst nirgends. */
+  const farbe = document.documentElement.dataset.csFarbe || 'ausgewogen';
+  const gradOk = (el) => el.matches('.cs-logo')
+    || (el.matches('.cs-page > .cs-scroll') && (chrome === 'glass' || chrome === 'float') && farbe !== 'zurueckhaltend')
+    || (chrome === 'float' && el.matches('.cs-tabbar__acc, .cs-fin-kpi, .cs-pp-figure, .cs-suggest-entry.is-thinking .cs-ki-edge'))
+    || (chrome === 'float' && el.matches('.cs-ki-edge') && getComputedStyle(el).visibility === 'hidden'); /* E: Paper-Kennzahl wie Finance; Lichtkante in Ruhe ungemalt */
+  let glassN = 0;
   for (const el of document.querySelectorAll('#app *')) {
     const cs = getComputedStyle(el);
-    if (cs.backgroundImage.includes('gradient')) { out.push(`Verlauf: ${el.className}`); break; }
-    if (cs.backdropFilter && cs.backdropFilter !== 'none') { out.push(`Glas (backdrop-filter): ${el.className}`); break; }
+    if (cs.backgroundImage.includes('gradient') && !gradOk(el)) { out.push(`Verlauf: ${el.className}`); break; }
+    const bf = cs.backdropFilter || cs.webkitBackdropFilter;
+    if (bf && bf !== 'none') {
+      if (chrome !== 'glass' || !el.matches(GLASS_OK)) { out.push(`Glas (backdrop-filter): ${el.className}`); break; }
+      if (/url\(/.test(bf)) out.push(`Glas mit url(): ${el.className}`);
+      if (vis(el) && !el.closest('.cs-page:not(.is-top)')) glassN++;
+    }
   }
+  if (glassN > 3) out.push(`${glassN} Glasflächen gleichzeitig (höchstens 3)`);
   const same = (a, b) => { const x = parse(a), y = parse(b); return x && y && x.slice(0, 3).every((v, i) => Math.abs(v - y[i]) < 2); };
   const hex2rgb = (h) => `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`;
   const page = document.querySelector('.cs-page.is-top .cs-scroll') || document.querySelector('.cs-page.is-top');
@@ -772,19 +796,24 @@ function colorChecks() {
   const strong = document.documentElement.dataset.csFarbe === 'kraeftig';
   const tinted = hex2rgb(neutral('--cs-color-bg-accent-page') || '#000000');
   const rgbOf = (b) => `rgb(${b.slice(0, 3).map(Math.round).join(', ')})`;
+  /* E: tonale Seite (#f1f3f7 mit einem Hauch Partnerfarbe), in jeder Stufe erlaubt, aber hell (jeder Kanal ≥ 236)
+     und nur leicht getönt (Kanäle höchstens 12 auseinander) */
+  const tonal = chrome === 'float';
+  const light = (c) => { const x = parse(c); return x && x.slice(0, 3).every((v) => v >= 236) && Math.max(...x.slice(0, 3)) - Math.min(...x.slice(0, 3)) <= 12; };
   if (page) {
     const b = rgbOf(bgOf(page));
-    if (!strong && !grounds.some((g) => same(b, g))) out.push(`Seitengrund getönt: ${b}`);
+    if (!strong && !grounds.some((g) => same(b, g)) && !(tonal && light(b))) out.push(`Seitengrund getönt: ${b}`);
     if (strong && !same(b, tinted)) out.push(`Seitengrund in kräftig nicht getönt: ${b}`);
   }
   const bar = document.querySelector('.cs-page.is-top > .cs-topbar');
   if (bar && vis(bar)) {
     const bc = getComputedStyle(bar).backgroundColor, c = parse(bc);
-    if (!strong && c && c[3] > 0.5 && !grounds.some((g) => same(bc, g))) out.push(`Kopfleiste farbig: ${bc}`);
+    if (!strong && c && c[3] > 0.5 && !grounds.some((g) => same(bc, g)) && !(tonal && light(rgbOf(bgOf(bar))))) out.push(`Kopfleiste farbig: ${bc}`);
     if (strong && !same(rgbOf(bgOf(bar)), tinted)) out.push(`Kopfleiste in kräftig nicht getönt: ${bc}`);
   }
   const tabbar = document.querySelector('.cs-tabbar');
-  if (strong && tabbar && vis(tabbar) && !same(rgbOf(bgOf(tabbar)), tinted)) out.push(`Tab-Leiste in kräftig nicht getönt: ${getComputedStyle(tabbar).backgroundColor}`);
+  /* E: die schwebende Werkzeugleiste ist surface-container (eigener Ton), nicht der Seitengrund */
+  if (strong && !tonal && tabbar && vis(tabbar) && !same(rgbOf(bgOf(tabbar)), tinted)) out.push(`Tab-Leiste in kräftig nicht getönt: ${getComputedStyle(tabbar).backgroundColor}`);
   if (strong) document.querySelectorAll('.cs-page.is-top .cs-group').forEach((g) => {
     if (g.closest('.cs-suggest-entry, .cs-sheet') || !vis(g)) return;
     const b = parse(getComputedStyle(g).backgroundColor);
@@ -795,6 +824,46 @@ function colorChecks() {
     const cs = getComputedStyle(g);
     for (const side of ['Top', 'Left']) { const w = parseFloat(cs[`border${side}Width`]); const c = parse(cs[`border${side}Color`]); if (w > 0 && c && acc && c[3] > 0 && Math.abs(c[0] - acc[0]) + Math.abs(c[1] - acc[1]) + Math.abs(c[2] - acc[2]) < 40) out.push('Kartenrand in App-Farbe'); }
   });
+  return [...new Set(out)];
+}
+/* D Glas: Text und Symbole auf Glas gegen den schlimmsten Hintergrund. Glas = Basis mit Alpha a; dahinter jede
+   App-Farbe, Datenfarbe, Tinte und Schwarz (dunkler Inhalt bzw. Scrim). Blur glättet nur, deshalb ohne Blur gerechnet. */
+function glassChecks() {
+  const out = [];
+  const parse = (c) => { let m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/); if (m) return [+m[1], +m[2], +m[3], m[4] == null ? 1 : +m[4]];
+    m = c.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.]+))?\)/); if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] == null ? 1 : +m[4]]; return null; };
+  const probe = document.createElement('i'); document.body.append(probe);
+  const rgb = (v) => { probe.style.color = ''; probe.style.color = v; return parse(getComputedStyle(probe).color); };
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const over = (top, bot) => [0, 1, 2].map((i) => top[i] * top[3] + bot[i] * (1 - top[3]));
+  const app = document.querySelector('.cs-app'), cs0 = getComputedStyle(app);
+  const worst = ['--cs-color-bg-accent', '--cs-color-text-accent', '--cs-color-indicator-accent', '--cs-color-text-default', ...Array.from({ length: 10 }, (_, i) => `--cs-color-data-${i}`)]
+    .map((v) => cs0.getPropertyValue(v).trim()).filter(Boolean).map(rgb).filter(Boolean).concat([[0, 0, 0, 1]]);
+  for (const g of document.querySelectorAll('#app *')) {
+    const gs = getComputedStyle(g), bf = gs.backdropFilter || gs.webkitBackdropFilter;
+    if (!bf || bf === 'none') continue;
+    const r = g.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || g.closest('[hidden]')) continue;
+    const base = parse(gs.backgroundColor); if (!base) continue;
+    for (const el of g.querySelectorAll('*')) {
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      const icon = el.matches('svg.cs-i');
+      if (!own && !icon) continue;
+      const er = el.getBoundingClientRect(); if (er.width < 1 || er.height < 1 || el.closest('.cs-sr, [aria-hidden="true"]:not(svg)')) continue;
+      const es = getComputedStyle(el); if (es.visibility === 'hidden' || parseFloat(es.opacity) === 0) continue;
+      /* Text auf einer deckenden Fläche innerhalb des Glases (Gruppe, Kapsel, Knopf) zählt nicht als Text auf Glas */
+      let opaque = false, tint = null;
+      for (let n = el; n && n !== g; n = n.parentElement) { const b = parse(getComputedStyle(n).backgroundColor); if (b && b[3] >= 0.9) { opaque = true; break; } if (b && b[3] > 0 && !tint) tint = b; }
+      if (opaque) continue;
+      const col = parse(icon ? es.color : es.color); if (!col) continue;
+      const big = parseFloat(es.fontSize) >= 24 || (parseFloat(es.fontSize) >= 18.66 && +es.fontWeight >= 700);
+      const need = icon ? 3 : big ? 3 : 4.5;
+      let min = 99;
+      for (const w of worst) { let comp = over(base, w); if (tint) comp = over(tint, comp); min = Math.min(min, ratio(over(col, comp), comp)); }
+      if (min < need) { out.push(`Glas-Kontrast ${min.toFixed(2)} < ${need}: „${(el.textContent || el.getAttribute('aria-label') || 'Symbol').trim().slice(0, 24)}“ in ${g.className.split(' ')[0]}`); }
+    }
+  }
+  probe.remove();
   return [...new Set(out)];
 }
 async function focusContrast(page) {
@@ -823,6 +892,7 @@ async function farbViews(f, theme, app) {
     await page.goto('about:blank'); await page.goto(`${URL}#${hash}`); await settle(page);
     if ((await page.evaluate(() => document.documentElement.dataset.csFarbe)) !== f) add(name, hash, 'Stufe nicht gesetzt');
     (await page.evaluate(colorChecks)).forEach((i) => add(name, hash, i));
+    if (theme === 'd') (await page.evaluate(glassChecks)).forEach((i) => add(name, hash, i));
     (await axe(page)).filter((x) => /color-contrast|non-text/.test(x)).forEach((x) => add(name, hash, 'axe ' + x));
     const fc = await focusContrast(page); if (fc !== null && fc < 3) add(name, hash, `Fokusring-Kontrast ${fc.toFixed(2)} < 3`);
     errs.splice(0).forEach((e) => add(name, hash, 'Console: ' + e));
@@ -839,6 +909,11 @@ async function farbProto(f, theme) {
     const url = r === '?more' ? `${BASE}${theme}/index.html?farbe=${f}&open=more#${app}/home` : `${BASE}${theme}/index.html?farbe=${f}#${app}/${r}`;
     await page.goto('about:blank'); await page.goto(url); await settle(page, r === '?more' ? 250 : 0);
     (await page.evaluate(colorChecks)).forEach((i) => add(name, `${theme}/ ${app}/${r}`, i));
+    if (theme === 'd') {
+      /* Glas: Ruhe, gescrollt (Kopfband über Inhalt) und mit Sheet */
+      (await page.evaluate(glassChecks)).forEach((i) => add(name, `${theme}/ ${app}/${r}`, i));
+      if (r === 'home') { await page.evaluate(() => window.scrollTo(0, 420)); await settle(page, 200); (await page.evaluate(glassChecks)).concat(await page.evaluate(colorChecks)).forEach((i) => add(name, `${theme}/ ${app}/${r} gescrollt`, i)); }
+    }
     (await axe(page)).filter((x) => /color-contrast/.test(x)).forEach((x) => add(name, `${theme}/ ${app}/${r}`, 'axe ' + x));
     if (r === '?more' && !(await page.evaluate((x) => { const p = [...document.querySelectorAll('.cs-sheet [data-action="proto-farbe"][aria-pressed="true"]')]; return p.length === 1 && p[0].dataset.id === x; }, f))) add(name, `${theme}/ ${app}/${r}`, 'Farbe-Schalter zeigt die Stufe nicht');
     errs.splice(0).forEach((e) => add(name, `${theme}/ ${app}/${r}`, 'Console: ' + e));
@@ -858,6 +933,11 @@ async function farbGegen() {
     const hits = await page.evaluate(colorChecks);
     const keys = f === 'kraeftig' ? ['Verlauf', 'Seitengrund', 'Tab-Icon', 'Kopfleiste', 'Tab-Leiste'] : ['Verlauf', 'Seitengrund', 'Tab-Icon', 'Kopfleiste'];
     for (const k of keys) if (!hits.some((h) => h.includes(k))) add(`Farbe ${f}`, 'Gegenprobe', `${k} schlägt nicht an`);
+    /* D: Glas auf einer Karte und grauer Text auf klarem Glas müssen anschlagen */
+    await page.goto('about:blank'); await page.goto(`${BASE}d/index.html?farbe=${f}#paper/home`); await settle(page);
+    await page.addStyleTag({ content: '.cs-page.is-top .cs-group{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}.cs-main>.cs-tabbar{background:rgb(255 255 255/.5)!important}.cs-main>.cs-tabbar .cs-tab__label{color:#8e8e93!important}' });
+    if (!(await page.evaluate(colorChecks)).some((h) => h.includes('Glas'))) add(`Farbe ${f}`, 'Gegenprobe', 'Glas auf Karte schlägt nicht an');
+    if (!(await page.evaluate(glassChecks)).some((h) => h.includes('Glas-Kontrast'))) add(`Farbe ${f}`, 'Gegenprobe', 'Glas-Kontrast schlägt nicht an');
     await ctx.close();
   }
   return 0;
@@ -902,7 +982,7 @@ async function mockExtra(cfg) {
 /* ---------- Runde 7: Layout-Matrix und öffentliche Links ----------
    Layout: Einstiegsseiten (Vergleich, Kit, Prototypen je App, Mehr-Sheet) bei 8 Breiten × 3 Farbstufen × 2 Marken
    auf Überschneidungen, Überlauf, abgeschnittenen Text und Notumbrüche (tests/layout-checks.js). */
-const LAYOUT_W = { 375: 812, 402: 874, 440: 956, 768: 1024, 1024: 768, 1280: 800, 1440: 900, 1920: 1080 };
+const LAYOUT_W = { 320: 568, 375: 812, 402: 874, 440: 956, 768: 1024, 1024: 768, 1280: 800, 1440: 900, 1920: 1080 };
 const LAYOUT_PAGES = ['index.html', 'kit/index.html', ...THEMES.flatMap((d) => ['paper', 'finance', 'omni'].flatMap((a) => [`${d}/index.html#${a}/home`, `${d}/index.html?open=more#${a}/home`]))];
 async function layoutTask(pg, w) {
   const mobile = w < 768;
@@ -929,9 +1009,20 @@ async function layoutTask(pg, w) {
 async function layoutGegen() {
   const { ctx, page } = await openPage('chromium', { viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#paper/home`); await settle(page);
-  await page.addStyleTag({ content: '.cs-page.is-top .cs-section__link{transform:translateX(-300px)}.cs-page.is-top .cs-stat__label{width:30px!important;overflow-wrap:anywhere}.cs-page.is-top .cs-section h2{width:20px!important;white-space:nowrap!important}' }); await settle(page);
+  await page.addStyleTag({ content: '.cs-page.is-top .cs-section__link{transform:translateX(-300px)}.cs-page.is-top :is(.cs-stat__label, .cs-pp-figure dt){width:30px!important;overflow-wrap:anywhere}.cs-page.is-top .cs-section h2{width:20px!important;white-space:nowrap!important}' }); await settle(page);
   const hits = await page.evaluate(layoutChecks);
   for (const k of ['Überschneidung', 'Notumbruch', 'läuft über']) if (!hits.some((h) => h.includes(k))) add('Layout', 'Gegenprobe', `${k} schlägt nicht an`);
+  /* Anti-KI-Regeln (Runde 9): Pillen-Knopf, zu viele Schriftgrössen, linker Farbbalken, Funkel-Symbol */
+  await page.goto('about:blank'); await page.goto(`${BASE}a/index.html#paper/home`); await settle(page);
+  await page.evaluate(() => {
+    const c = document.querySelector('.cs-page.is-top .cs-content');
+    c.insertAdjacentHTML('afterbegin', '<button class="cs-btn cs-btn--primary" type="button" style="border-radius:999px">Pille</button>'
+      + '<div style="border-left:4px solid #c8102e;padding:8px 12px;min-height:40px">Hinweis mit Balken</div>'
+      + '<span class="cs-i-sparkles" style="display:inline-block;width:20px;height:20px;background:#ddd"></span>'
+      + ['11px', '13px', '15px', '19px', '26px'].map((f) => `<p style="font-size:${f}">Grösse ${f}</p>`).join(''));
+  });
+  const hits2 = await page.evaluate(layoutChecks);
+  for (const k of ['Pillen-Knopf', 'Schriftgrössen', 'Farbbalken', 'Funkel']) if (!hits2.some((h) => h.includes(k))) add('Layout', 'Gegenprobe', `${k} schlägt nicht an`);
   await ctx.close();
   return 0;
 }
@@ -977,12 +1068,52 @@ async function linksTask(list) {
   await ctx.close();
   return n;
 }
+/* D Glas: Scroll-Ruckeln in WebKit (iPhone 15). Scrollt die Paper- und Finance-Startseite in 60 Schritten unter Kopfband
+   und Tab-Kapsel und misst die Frame-Abstände per requestAnimationFrame. Vergleich mit A. Bericht, kein Grenzwert:
+   Headless-WebKit unter Linux rendert ohne GPU-Compositor, die Zahlen zeigen nur das Verhältnis. */
+const JANK = [];
+async function jankTask(theme, app) {
+  const { ctx, page } = await openPage('webkit', 'iPhone 15');
+  await page.goto(`${BASE}${theme}/index.html#${app}/home`); await settle(page);
+  const r = await page.evaluate(async () => {
+    const H = document.documentElement.scrollHeight - innerHeight; const ts = [];
+    let last = performance.now();
+    for (let i = 0; i <= 120; i++) { window.scrollTo(0, (i % 60) / 59 * H * (i < 60 ? 1 : 1)); await new Promise((r2) => requestAnimationFrame(r2)); const t = performance.now(); ts.push(t - last); last = t; }
+    ts.shift(); ts.sort((a, b) => a - b);
+    const q = (p) => ts[Math.min(ts.length - 1, Math.floor(p * ts.length))];
+    return { median: q(0.5), p95: q(0.95), max: ts[ts.length - 1], over20: ts.filter((x) => x > 20).length, n: ts.length, glass: [...document.querySelectorAll('#app *')].filter((e) => { const b = getComputedStyle(e).backdropFilter || getComputedStyle(e).webkitBackdropFilter; return b && b !== 'none'; }).length };
+  });
+  JANK.push({ theme, app, ...r });
+  await ctx.close();
+  return 1;
+}
 function filesTask() {
   /* jede veröffentlichte (in HEAD eingecheckte) Datei existiert noch unter demselben Pfad */
   let files = [];
   try { files = require('child_process').execSync('git ls-tree -r --name-only HEAD -- .', { cwd: path.join(__dirname, '..'), encoding: 'utf8' }).split('\n').filter(Boolean); } catch (e) { add('Links', 'Dateien', 'git ls-tree nicht möglich: ' + String(e).split('\n')[0]); return 0; }
   const gone = files.filter((f) => !fs.existsSync(path.join(__dirname, '..', f)));
   gone.forEach((f) => add('Links', 'Dateien', `veröffentlichte Datei fehlt: ${f}`));
+  /* Demo-Sauberkeit: keine echten Namen, Banken, Arbeitgeber, Orte oder Gesundheitsthemen in den Textdateien der Seite.
+     Die gesperrten Namen stehen nur als Prüfsumme hier (sha256, erste 16 Zeichen), damit diese öffentliche Datei sie nicht selbst nennt.
+     Verglichen werden einzelne Wörter und Wortpaare; Namen klein, Abkürzungen in Grossschrift. */
+  const crypto = require('crypto');
+  const H = (x) => crypto.createHash('sha256').update(x).digest('hex').slice(0, 16);
+  const BAD_LOWER = new Set(["95f728c0baa814dd","d0a52f0b966c5d11","4d91e77b568c21ec","32a0668ee4e8f835","541ae82a911b41c3","cc967443070ab409","0bdd5f970575805c","30cfe223e44c2e89","1031efe5afad57bb","bd0904b043e70ff8","9aa26756cc9def1c","4e4d793d5959812b","9d8d7dcb8f6d4d71","e4f9c522e1c89280","13b0a63aa355f8c3","201f10d5d64518d8","5e789e62e927d889","323ffa49fe236837","0548b6ee63f650d9","b597febc1a62161c","b65cbdbbbf43d307"]);
+  const BAD_EXACT = new Set(["bf7c3cd8149e84c6","a1dd6dfa5e504345"]);
+  const BAD_TOPIC = /arzt|ärzt|Spital|Praxis|Krankenkasse|\bEKG\b/i; /* Gesundheitsthemen, keine Namen */
+  const badIn = (l) => {
+    const t = l.match(/[\p{L}\d]+/gu) || [];
+    for (let i = 0; i < t.length; i++) {
+      const one = t[i], two = i + 1 < t.length ? `${t[i]} ${t[i + 1]}` : null;
+      for (const w of [one, two]) { if (!w) continue; if (BAD_LOWER.has(H(w.toLowerCase())) || BAD_EXACT.has(H(w))) return w; }
+    }
+    const m = l.match(BAD_TOPIC); return m ? m[0] : null;
+  };
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]));
+  for (const f of walk(path.join(__dirname, '..')).filter((x) => /\.(html|js|css|json|webmanifest|svg|md|txt)$/.test(x) && !x.endsWith(path.join('tests', 'accept.js')) && !/OFL-/.test(x))) {
+    const lines = fs.readFileSync(f, 'utf8').split('\n');
+    lines.forEach((l, i) => { const m = badIn(l); if (m) add('Links', 'Demo-Daten', `${path.relative(path.join(__dirname, '..'), f)}:${i + 1} enthält „${m}“`); });
+  }
   return 0;
 }
 
@@ -1013,6 +1144,7 @@ function filesTask() {
     for (const pg of LAYOUT_PAGES) for (const w of Object.keys(LAYOUT_W).map(Number)) T('Layout', () => layoutTask(pg, w));
     T('Layout', () => layoutGegen());
   }
+  if (ONLY === 'jank' || (!ONLY && !QUICK)) for (const t of ['a', 'd', 'f']) for (const app of ['paper', 'finance']) for (let k = 0; k < 3; k++) T('Jank', () => jankTask(t, app));
   if (!ONLY || ONLY === 'links') {
     const all = PUBLIC.pages();
     for (let i = 0; i < all.length; i += 16) { const chunk = all.slice(i, i + 16); T('Links', () => linksTask(chunk)); }
@@ -1034,6 +1166,11 @@ function filesTask() {
   await Promise.all(Array.from({ length: Math.min(JOBS, order.length) }, worker));
   for (const b of Object.values(browsers)) await (await b).close();
   server.close();
+  if (JANK.length) {
+    console.log('\nScroll-Ruckeln WebKit iPhone 15 (ms je Frame, 120 Schritte, 3 Läufe):');
+    const key = (j) => `${j.theme}/${j.app}`;
+    for (const k of [...new Set(JANK.map(key))]) { const js = JANK.filter((j) => key(j) === k); const avg = (f) => (js.reduce((a, j) => a + j[f], 0) / js.length).toFixed(1); console.log(`  ${k}: Median ${avg('median')}, p95 ${avg('p95')}, max ${avg('max')}, Frames > 20 ms ${avg('over20')} von ${js[0].n}, Glasflächen ${js[0].glass}`); }
+  }
   const uniq = [...new Set([...findings, ...mine.flatMap((i) => results[i] || [])])];
   console.log(`\nAbnahme: ${checked} Ansichten in ${CONFIGS.length} Konfigurationen, ${((Date.now() - t0) / 1000).toFixed(0)} s (${Math.min(JOBS, order.length)} parallel${SHARD ? `, Shard ${SHARD.join('/')}` : ''})`);
   if (uniq.length) { console.log(`${uniq.length} Fund(e):`); uniq.forEach((f) => console.log('- ' + f)); process.exit(1); }

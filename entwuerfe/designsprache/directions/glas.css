@@ -1,0 +1,281 @@
+/* Richtung D · Glas (Liquid Glass, iOS 26/27). Nur Regeln, die D allein betreffen; gemeinsame Regeln für die schwebende
+   Leiste (glass oder float) bleiben in components.css. Ebene cs.direction: nach cs.components, vor cs.app.
+   Recherche: artifacts/design-research/round9-glas.md
+
+   Glas = Tönung + blur + saturate + Lichtkante. Echte Lichtbrechung (Displacement, url() in backdrop-filter) läuft in
+   Safari nicht und verwirft dort den ganzen Filter, darum nie url() im Filter. Die Tiefe entsteht aus:
+     1. Glanzverlauf in der Fläche (oben hell, Mitte klar, unten leichter Rückreflex)
+     2. Lichtkante als Verlaufsrand (::after, Maske): hell oben links, dünn an den Seiten, Rückreflex unten rechts
+     3. innerem Leuchten (inset-Schatten) und 0,5 px dunkler Aussenkante wie iOS 27
+     4. weichem, tiefem Schatten: die Kapsel schwebt über dem Inhalt
+   Höchstens drei Blur-Flächen gleichzeitig: Tab-Kapsel, Glas-Suche, und Kopfband oder Sheet (offenes Sheet: Leisten
+   ohne Blur unter dem Scrim). Kopfknöpfe in Ruhe ohne Blur (darunter liegt nur Seitengrund).
+   Text auf Glas deckend (#000, #1d1d1f, #3c3c43), Kontrast im schlimmsten Fall über App-, Daten- und Tintenfarbe und
+   Schwarz geprüft (tests/accept.js, glassChecks). Listen, Kennzahlen und Vorschläge bleiben deckende Inhaltsflächen. */
+@layer cs.direction {
+  @container style(--cs-v-chrome: glass) {
+    .cs-app > * {
+      --cs-glass-base: #ffffff;
+      --cs-glass-a: 64%;
+      --cs-glass-a-band: 84%;
+      --cs-glass-a-sheet: 84%;
+      --cs-glass-a-btn: 74%;
+      --cs-glass-filter: blur(var(--cs-glass-blur)) saturate(190%) brightness(1.04);
+      --cs-glass-filter-sheet: blur(22px) saturate(170%) brightness(1.04);
+      --cs-glass-bg: color-mix(in srgb, var(--cs-glass-base) var(--cs-glass-a), transparent);
+      --cs-glass-band: color-mix(in srgb, var(--cs-color-bg-page) var(--cs-glass-a-band), transparent);
+      --cs-glass-bg-sheet: color-mix(in srgb, var(--cs-glass-base) var(--cs-glass-a-sheet), transparent);
+      --cs-glass-bg-btn: color-mix(in srgb, var(--cs-glass-base) var(--cs-glass-a-btn), transparent);
+      /* Lichtkante als Verlaufsrand: hell oben links, Rückreflex unten rechts */
+      --cs-glass-rim: linear-gradient(140deg, rgb(255 255 255 / 1), rgb(255 255 255 / .5) 18%, rgb(255 255 255 / .08) 40%, rgb(255 255 255 / 0) 58%, rgb(255 255 255 / .45) 84%, rgb(255 255 255 / .95));
+      --cs-glass-btn-edge: inset 0 1px 0 rgb(255 255 255 / .95), inset 0 14px 12px -12px rgb(255 255 255 / .75), inset 0 -1px 0 rgb(255 255 255 / .4), inset 0 0 0 .5px rgb(255 255 255 / .7), 0 0 0 .5px rgb(0 0 0 / .12), 0 6px 16px -6px rgb(0 0 0 / .2), 0 1px 3px rgb(0 0 0 / .06);
+      /* Linse (aktiver Tab): hell, mit eigener Lichtkante, liegt wie ein Tropfen auf dem Glas */
+      --cs-glass-lens: rgb(255 255 255 / .66);
+      --cs-glass-lens-edge: inset 0 0 0 .5px rgb(0 0 0 / .07); /* ohne Unschärfe: liegt in der festen Kapsel */
+      /* Schweben: ein einziger weicher Schatten (Kanten macht der Ring im ::after) */
+      --cs-glass-float: 0 10px 24px -10px rgb(0 0 0 / .32);
+    }
+
+    /* ================= Tab-Kapsel und Glas-Suche ================= */
+    .cs-app .cs-main > .cs-tabbar, .cs-main > .cs-tabbar__acc {
+      background-color: var(--cs-glass-bg);
+      -webkit-backdrop-filter: var(--cs-glass-filter); backdrop-filter: var(--cs-glass-filter);
+      box-shadow: var(--cs-glass-float); isolation: isolate;
+      transition: transform 120ms var(--cs-motion-easing-ios);
+    }
+    .cs-app .cs-main > .cs-tabbar { padding: 3px; gap: 0; }
+    /* Mit Glas-Suche daneben: Seitenrand 16 wie iOS 26 mit fünf Tabs, damit keine Beschriftung gekürzt wird */
+    .cs-app .cs-main:has(> .cs-tabbar__acc) { --cs-float-x: 16px; }
+    .cs-app .cs-main > .cs-tabbar--acc { --cs-float-x: 16px; }
+    /* Glas-Suche: eigenes Element neben der Leiste (app.js accOutside), damit ihr Blur den Inhalt sieht */
+    .cs-main > .cs-tabbar__acc {
+      position: absolute; z-index: var(--cs-z-nav); right: max(var(--cs-float-x), var(--cs-safe-right)); bottom: var(--cs-float-bottom);
+      border-radius: 50%; color: #000;
+    }
+    .cs-app--proto .cs-main > .cs-tabbar__acc { position: fixed; }
+    /* Breit (Seitenleiste statt Tab-Leiste): die Suche verschwindet mit der Leiste */
+    @container cs-app (min-width: 900px) { .cs-main > .cs-tabbar__acc { display: none; } }
+    .cs-main > .cs-tabbar__acc .cs-i { width: 25px; height: 25px; stroke-width: 2.1; }
+    /* Lichtkante als Ring (Maske, 1,5 px): Glanz oben, hell oben links, Rückreflex unten rechts, wo der Glanz fehlt die
+       dunklere Aussenkante von iOS 27. Alles als Verlauf im Pseudo-Element: unscharfe Schatten an der festen Kapsel
+       kosten beim Scrollen jeden Frame (WebKit, --only=jank), Verläufe nicht. Die Fläche selbst bleibt ohne Verlauf. */
+    .cs-app .cs-main > .cs-tabbar::after, .cs-main > .cs-tabbar__acc::after {
+      content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; padding: 1.5px;
+      background: linear-gradient(to bottom, rgb(255 255 255 / .9), rgb(255 255 255 / 0) 35%) border-box, var(--cs-glass-rim) border-box, linear-gradient(rgb(0 0 0 / .13), rgb(0 0 0 / .13)) border-box;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    }
+    .cs-main > .cs-tabbar__acc.is-pressed { transform: scale(1.08); }
+
+    /* Scroll-Kante (iOS 26 scroll edge effect): Schleier in Seitenfarbe neben, über und unter der Kapsel und der Suche,
+       aber nicht hinter ihnen: dort bleibt der Inhalt sichtbar und wird vom Glas unscharf. Ausgespart wird die echte
+       Kapselform (Rechteck plus zwei Halbkreise) und der Kreis der Suche, sonst zeichnen sich Ecken ab. Statisch, kein
+       Neuzeichnen beim Scrollen. */
+    .cs-app .cs-main > .cs-tabbar::before {
+      --h: var(--cs-tabbar-height); --rr: calc(var(--cs-tabbar-height) / 2); --top: 0px; /* nicht über die Kapsel hinaus: eine Fusszeile direkt darüber bleibt antippbar */
+      --accw: 0px; --accx: 0px;
+      height: calc(var(--cs-float-clear) + var(--top));
+      background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cs-color-bg-page) 70%, transparent) 50%, color-mix(in srgb, var(--cs-color-bg-page) 94%, transparent));
+      -webkit-mask: none; mask: none;
+      -webkit-mask-image:
+        linear-gradient(to right, #000 var(--l), transparent var(--l)),
+        linear-gradient(to left, #000 var(--accx), transparent var(--accx), transparent calc(var(--accx) + var(--accw)), #000 calc(var(--accx) + var(--accw)), #000 var(--r), transparent var(--r)),
+        linear-gradient(to top, #000 var(--cs-float-bottom), transparent var(--cs-float-bottom)),
+        linear-gradient(to bottom, #000 var(--top), transparent var(--top)),
+        radial-gradient(circle at 100% 50%, transparent calc(var(--rr) - .5px), #000 var(--rr)),
+        radial-gradient(circle at 0 50%, transparent calc(var(--rr) - .5px), #000 var(--rr)),
+        radial-gradient(circle at 50% 50%, transparent calc(var(--accw) / 2 - .5px), #000 calc(var(--accw) / 2));
+      mask-image:
+        linear-gradient(to right, #000 var(--l), transparent var(--l)),
+        linear-gradient(to left, #000 var(--accx), transparent var(--accx), transparent calc(var(--accx) + var(--accw)), #000 calc(var(--accx) + var(--accw)), #000 var(--r), transparent var(--r)),
+        linear-gradient(to top, #000 var(--cs-float-bottom), transparent var(--cs-float-bottom)),
+        linear-gradient(to bottom, #000 var(--top), transparent var(--top)),
+        radial-gradient(circle at 100% 50%, transparent calc(var(--rr) - .5px), #000 var(--rr)),
+        radial-gradient(circle at 0 50%, transparent calc(var(--rr) - .5px), #000 var(--rr)),
+        radial-gradient(circle at 50% 50%, transparent calc(var(--accw) / 2 - .5px), #000 calc(var(--accw) / 2));
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, var(--rr) var(--h), var(--rr) var(--h), var(--accw) var(--accw);
+      mask-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, var(--rr) var(--h), var(--rr) var(--h), var(--accw) var(--accw);
+      -webkit-mask-position: 0 0, 0 0, 0 0, 0 0, left var(--l) bottom var(--cs-float-bottom), right var(--r) bottom var(--cs-float-bottom), right var(--accx) bottom var(--cs-float-bottom);
+      mask-position: 0 0, 0 0, 0 0, 0 0, left var(--l) bottom var(--cs-float-bottom), right var(--r) bottom var(--cs-float-bottom), right var(--accx) bottom var(--cs-float-bottom);
+    }
+    /* Mit Suche: --r ist Abstand rechts bis zur Kapsel (Suche + Lücke + Rand), die Suche sitzt bei --accx vom Rand */
+    .cs-app .cs-main > .cs-tabbar--acc::before { --accw: var(--cs-acc-size); --accx: max(var(--cs-float-x), var(--cs-safe-right)); }
+    /* Unter 400 (iPhone 15/16, SE, Textgrösse +2 bei 390) hätten fünf Tabs neben der Suche keine 11-px-Beschriftung
+       ohne Kürzung. Dann gilt die Regel „lieber keine Suche als 10 px“: die Kapsel bekommt die ganze Breite, gesucht
+       wird über den Kopfknopf. Ab 400 (17 Pro 402, Pro Max 440) steht die Suche daneben. */
+    @container cs-app (max-width: 399px) {
+      .cs-app .cs-main > .cs-tabbar--acc { --cs-acc-space: 0px; }
+      .cs-app .cs-main:has(> .cs-tabbar__acc) { --cs-float-x: 21px; }
+      .cs-app .cs-main > .cs-tabbar--acc { --cs-float-x: 21px; }
+      .cs-main > .cs-tabbar__acc { display: none; }
+      .cs-app .cs-main > .cs-tabbar--acc::before { --accw: 0px; --accx: 0px; }
+    }
+    /* SE-Breite (320–369, Display ohne runde Ecken): Kapsel 12 vom Rand, damit fünf Beschriftungen in 11 px passen */
+    @container cs-app (max-width: 369px) {
+      .cs-app .cs-main:has(> .cs-tabbar__acc), .cs-app .cs-main > .cs-tabbar, .cs-app .cs-main > .cs-tabbar--acc { --cs-float-x: 12px; }
+    }
+
+    /* Tabs auf Glas: inaktiv #1d1d1f (deckend), aktiv als Linse */
+    .cs-main > .cs-tabbar .cs-tab, .cs-main > .cs-tabbar .cs-tab__icon { color: var(--cs-glass-ink-tab); }
+    .cs-main > .cs-tabbar .cs-tab { position: relative; gap: 1px; transition: background-color 200ms ease, transform 120ms var(--cs-motion-easing-ios); }
+    .cs-main > .cs-tabbar .cs-tab__label { font-weight: var(--cs-font-weight-semibold); letter-spacing: -.005em; }
+    /* Aktiver Tab: helle Linse (iOS 26), Symbol in App-Farbe, Beschriftung in Tinte: über dunklem Inhalt hält die
+       App-Farbe auf klarem Glas keine 4.5, die Tinte schon */
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] { background: var(--cs-glass-lens); box-shadow: var(--cs-glass-lens-edge); }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"], .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-tab__icon { color: var(--cs-color-text-accent-strong, var(--cs-color-text-accent)); }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-tab__label { color: var(--cs-glass-ink-tab); }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-tab__icon { background: none; padding: 0; margin: 0; }
+    .cs-main > .cs-tabbar .cs-badge { box-shadow: 0 0 0 2px #ffffff; }
+    /* Tab-Wechsel: die Linse gleitet federnd vom alten Tab herüber (--cs-lens-from aus app.js) und verformt sich dabei
+       wie Gel. Nur translate und scale (Compositor). Während der Bewegung trägt ::before die Linse. */
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"].is-selecting { background: transparent; box-shadow: none; }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"].is-selecting::before {
+      content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+      background: var(--cs-glass-lens); box-shadow: var(--cs-glass-lens-edge);
+      animation: cs-lens-move 520ms var(--cs-motion-spring-lens) both, cs-lens-gel 520ms ease-out both;
+    }
+    /* Druck: Glas wächst (nicht schrumpfen) und leuchtet vom Berührungspunkt auf */
+    .cs-main > .cs-tabbar .cs-tab::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--cs-press-x, 50%) var(--cs-press-y, 50%), rgb(255 255 255 / .7), transparent 62%); transition: opacity 200ms ease-out; }
+    .cs-main > .cs-tabbar .cs-tab.is-pressed::after { opacity: 1; transition-duration: 60ms; }
+    .cs-main > .cs-tabbar .cs-tab.is-pressed { transform: scale(1.08); }
+    .cs-main > .cs-tabbar .cs-tab.is-pressed .cs-tab__icon { transform: none; }
+
+    /* ================= Kopf: grosser Titel, Glas-Knöpfe, Glas-Band ================= */
+    /* Owner (Runde 9): App-Logo 36 neben dem grossen Titel, auch in D (Apps mit Marke zeigen ihr Zeichen) */
+    .cs-largetitle h1 { font-weight: var(--cs-font-weight-bold); letter-spacing: -0.022em; }
+    /* Kopfknöpfe als Glas (iOS 26): Gruppe in einer gemeinsamen Kapsel, mit Glanz und Lichtkante. In Ruhe über dem
+       ruhigen Seitengrund, darum ohne backdrop-filter (Unschärfe wäre unsichtbar, kostet aber eine Blur-Fläche). */
+    .cs-largetitle .cs-topbar__actions, .cs-topbar__actions:has(.cs-icon-button) {
+      display: flex; gap: 0; padding: 0 2px; border-radius: var(--cs-radius-full);
+      background-color: var(--cs-glass-bg-btn); box-shadow: var(--cs-glass-btn-edge);
+    }
+    .cs-largetitle .cs-topbar__actions:empty, .cs-topbar__actions:empty { display: none; }
+    .cs-largetitle .cs-topbar__actions .cs-icon-button, .cs-topbar__actions .cs-icon-button { border-radius: var(--cs-radius-full); color: #000; }
+    .cs-largetitle .cs-topbar__actions .cs-icon-button .cs-i, .cs-topbar__actions .cs-icon-button .cs-i { stroke-width: 2.1; }
+    .cs-largetitle .cs-topbar__actions .cs-avatar { width: 34px; height: 34px; }
+    .cs-largetitle { padding-right: var(--cs-page-margin); }
+    /* Zurück wie iOS 26: runder Glas-Knopf nur mit Chevron (Name steht im aria-label), lässt dem Titel die Mitte */
+    .cs-back { width: 44px; height: 44px; min-height: 44px; padding: 0; margin-left: -4px; justify-content: center; border-radius: 50%; background-color: var(--cs-glass-bg-btn); color: #000; box-shadow: var(--cs-glass-btn-edge); }
+    .cs-back span { display: none; }
+    .cs-back .cs-i { margin-left: -2px; }
+    .cs-back .cs-i { color: var(--cs-color-text-accent); }
+    /* Kopfband beim Scrollen (iOS 27 Toolbar-Fläche): Seitenfarbe 84 % mit Blur, unten weich auslaufend, ohne Linie */
+    .cs-page--large > .cs-topbar { --cs-topbar-bg: var(--cs-glass-band); }
+    .cs-page.is-top:is(.is-scrolled:not(.cs-page--large), .cs-page--large.is-collapsed) > .cs-topbar {
+      background: var(--cs-glass-band); -webkit-backdrop-filter: var(--cs-glass-filter); backdrop-filter: var(--cs-glass-filter); box-shadow: none;
+      -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), rgb(0 0 0 / .6)); mask-image: linear-gradient(#000 calc(100% - 10px), rgb(0 0 0 / .6));
+    }
+    .cs-page--large > .cs-topbar::before { background: var(--cs-color-bg-page); }
+    .cs-page.is-top.is-collapsed > .cs-topbar::before { background: transparent; }
+
+    /* ================= Inhalt wie iOS: Segment, Suche, Chevron ================= */
+    /* Segment-Control wie iOS: graue Spur, Daumen weiss mit weichem Schatten (Radius bleibt bei der Skala ≤ 12) */
+    .cs-segment::before { background: rgb(118 118 128 / .12); }
+    .cs-segment__thumb { background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .06), 0 3px 8px -2px rgb(0 0 0 / .14), 0 1px 2px rgb(0 0 0 / .06); }
+    /* Suchfeld als graue Kapsel wie in iOS 26 */
+    .cs-search__field::before { border-radius: var(--cs-radius-full); background: rgb(118 118 128 / .12); }
+    /* Disclosure-Chevron schmal wie das SF-Symbol chevron.forward */
+    .cs-row__chev { width: 13px; height: 13px; stroke-width: 2.6; }
+
+    /* ================= Sheet aus Glas ================= */
+    .cs-sheet { --cs-sheet-radius-top: var(--cs-sheet-radius-floating); --cs-color-text-muted: var(--cs-glass-ink-2); --cs-color-text-subtle: var(--cs-glass-ink-2); }
+    .cs-sheet-layer:not([hidden]) .cs-sheet {
+      background-color: var(--cs-glass-bg-sheet);
+      -webkit-backdrop-filter: var(--cs-glass-filter-sheet); backdrop-filter: var(--cs-glass-filter-sheet); box-shadow: inset 0 40px 40px -40px rgb(255 255 255 / .7), var(--cs-glass-edge), var(--cs-glass-shadow);
+    }
+    .cs-sheet .cs-group { background: var(--cs-color-bg-surface); }
+    .cs-sheet::after { background: var(--cs-glass-solid) !important; }
+    .cs-sheet__grab span { background: rgb(60 60 67 / .3); }
+    .cs-sheet .cs-tile__label, .cs-sheet .cs-protoswitch__label, .cs-sheet .cs-protoswitch__note { color: var(--cs-color-text-default); }
+    .cs-sheet .cs-platform { color: var(--cs-glass-ink-2); background: rgb(118 118 128 / .12); }
+    .cs-sheet .cs-protoswitch__link { color: var(--cs-color-text-default); }
+    .cs-sheet .cs-icon-button { background: rgb(118 118 128 / .12); border-radius: var(--cs-radius-full); }
+    /* Offenes Sheet oder Menü: Leisten liegen unter dem Scrim, ihr Blur wäre unsichtbar (höchstens drei Blur-Flächen) */
+    .cs-app:has(.cs-sheet-layer:not([hidden]), .cs-menu-layer:not([hidden])) :is(.cs-main > .cs-tabbar, .cs-tabbar__acc, .cs-page > .cs-topbar) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .cs-page { transition-timing-function: var(--cs-motion-easing-ios); }
+  }
+  /* Feder für die Linse: leichtes Überschwingen, ohne linear() eine iOS-Kurve */
+  .cs-app > * { --cs-motion-spring-lens: cubic-bezier(.32, .72, 0, 1); }
+  @supports (transition-timing-function: linear(0, 1)) {
+    .cs-app > * { --cs-motion-spring-lens: linear(0, .21 6%, .58 14%, .88 23%, 1.04 33%, 1.07 40%, 1.04 50%, 1.005 62%, .996 75%, 1); }
+  }
+  @keyframes cs-lens-move { from { translate: var(--cs-lens-from, 0px) 0; } to { translate: 0 0; } }
+  @keyframes cs-lens-gel { 0% { scale: 1 1; } 35% { scale: 1.16 .86; } 70% { scale: .98 1.03; } 100% { scale: 1 1; } }
+
+  @container style(--cs-v-chrome: glass) and style(--cs-v-accent: kraeftig) {
+    .cs-app > * { --cs-glass-base: var(--cs-color-bg-accent-page); }
+  }
+  @container style(--cs-v-chrome: glass) and style(--cs-v-accent: zurueckhaltend) {
+    .cs-back .cs-i { color: #000; }
+  }
+  /* Glas-Schalter (Mehr-Sheet, ?glas=): klar 56 %, Standard 64 %, deckend 97 % ohne Blur. Safari kennt
+     prefers-reduced-transparency nicht, deshalb der eigene Schalter wie der Regler in iOS 27. */
+  [data-cs-glas="klar"] .cs-app > * { --cs-glass-a: 56%; --cs-glass-a-band: 76%; --cs-glass-a-sheet: 84%; --cs-glass-a-btn: 62%; }
+  [data-cs-glas="deckend"] .cs-app > * { --cs-glass-a: 97%; --cs-glass-a-band: 100%; --cs-glass-a-sheet: 100%; --cs-glass-a-btn: 100%; --cs-glass-filter: none; --cs-glass-filter-sheet: none; }
+  /* Fallback: ohne backdrop-filter, bei „Transparenz reduzieren“ (nicht in Safari) und „Mehr Kontrast“ deckend */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .cs-app > * { --cs-glass-a: 97%; --cs-glass-a-band: 100%; --cs-glass-a-sheet: 100%; --cs-glass-a-btn: 100%; --cs-glass-filter: none; --cs-glass-filter-sheet: none; }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .cs-app > * { --cs-glass-a: 100%; --cs-glass-a-band: 100%; --cs-glass-a-sheet: 100%; --cs-glass-a-btn: 100%; --cs-glass-filter: none; --cs-glass-filter-sheet: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cs-main > .cs-tabbar .cs-tab.is-pressed, .cs-tabbar__acc.is-pressed { transform: none; }
+    .cs-main > .cs-tabbar .cs-tab.is-selecting::before { animation: none !important; }
+  }
+
+  /* Kein Schein hinter dem Glas (AK 6, DE 5): iOS hat ihn nicht, ein Verlauf im Seitengrund liest sich als KI-Verlauf.
+     Das Glas wirkt über den Inhalt, der darunter scrollt. */
+
+  /* ================= D wie das Original (Owner 2026-12-05, --cs-v-ios: on; nicht F) =================
+     iOS 26/27 nach Apple HIG: Typo-Skala und Radien in themes/glas.css, hier Linse, Kapsel-Knöpfe, Glas-Dichte. */
+  @container style(--cs-v-ios: on) {
+    /* Logo 36 und zwei Kopfknöpfe 44: der grosse Titel schrumpft auf 320 früher (wie iOS bei Platznot) */
+    .cs-largetitle h1 { font-size: min(var(--cs-font-size-large-title), 8.8cqi); }
+    .cs-app > * {
+      /* DE 8: Glas dichter (Tönung 74 %, Blur 16 aus dem Theme), Lichtkante kräftiger */
+      --cs-glass-a: 74%; --cs-glass-a-band: 86%;
+      /* DE 3/4: Linse als graue Mulde wie iOS 26, nicht weiss */
+      --cs-glass-lens: rgb(118 118 128 / .14);
+      --cs-glass-lens-edge: none;
+    }
+    /* Tabs: Symbol und Beschriftung des aktiven Tabs in Akzent-Text, Beschriftung semibold 10; Luft zwischen den Labels */
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-tab__label { color: var(--cs-color-text-accent-strong, var(--cs-color-text-accent)); font-weight: var(--cs-font-weight-semibold); }
+    .cs-main > .cs-tabbar .cs-tab__label { font-weight: var(--cs-font-weight-medium); letter-spacing: 0; }
+    .cs-main > .cs-tabbar .cs-tab { gap: 2px; }
+    /* Lichtkante kräftiger: zweiter Ring heller */
+    .cs-app .cs-main > .cs-tabbar::after, .cs-main > .cs-tabbar__acc::after { padding: 1.5px; filter: contrast(1.25); }
+    /* Kopf: Logo 36 auf der Mitte der Titelzeile (wie A), Kopfknöpfe 44 rund als Glas-Gruppe */
+    .cs-largetitle { align-items: center; gap: var(--cs-space-150); }
+    .cs-largetitle .cs-logo { width: 36px; height: 36px; flex: none; }
+    .cs-largetitle .cs-topbar__actions .cs-icon-button, .cs-topbar__actions .cs-icon-button { width: 44px; height: 44px; }
+    /* Kopfband in Ruhe durchsichtig (DE 6), erst beim Scrollen Glas */
+    .cs-page--large:not(.is-collapsed) > .cs-topbar, .cs-page--large:not(.is-collapsed) > .cs-topbar::before { background: transparent; }
+    /* DE 9: Hauptaktion als Kapsel in App-Farbe (iOS prominent), nicht schwarz */
+    .cs-btn--ink { background: var(--cs-color-bg-accent); color: var(--cs-color-text-on-accent); }
+    .cs-btn--secondary { background: rgb(118 118 128 / .12); }
+    /* Auswahl-Chip gefüllt in Tinte wie iOS, ohne Haken */
+    .cs-chip[aria-pressed="true"] .cs-chip__pill .cs-i, .cs-chip[aria-checked="true"] .cs-chip__pill .cs-i { display: none; }
+  }
+
+  /* ================= Schwebende Leiste (D, E, F): Fussleiste und eine Suche =================
+     PR 9: die Hauptaktion steht mindestens 12 über der Kapsel, ihr Grund ist deckend bis zur Kapsel (kein Streifen fremder
+     Inhalt zwischen zwei schwebenden Leisten). DE 7: Seiten-Unterabstand über Fussleiste und Kapsel. */
+  @container (style(--cs-v-chrome: glass) or style(--cs-v-chrome: float)) {
+    @container cs-app (max-width: 899px) {
+      .cs-app--proto .cs-page:not(.is-frozen) > .cs-footer { bottom: var(--cs-float-clear); margin-bottom: var(--cs-float-clear); padding-bottom: var(--cs-space-150); background: var(--cs-color-bg-page); box-shadow: none; }
+      .cs-app--proto .cs-page.is-frozen > .cs-footer { margin-bottom: var(--cs-float-clear); padding-bottom: var(--cs-space-150); box-shadow: none; }
+      .cs-app--proto .cs-page:not(.is-frozen) > .cs-scroll { padding-bottom: calc(var(--cs-float-clear) + var(--cs-space-400)); }
+      .cs-app--proto .cs-page:not(.is-frozen) > .cs-scroll:has(+ .cs-footer) { padding-bottom: var(--cs-space-300); }
+    }
+  }
+  /* Nur eine Suche (Owner): Kopfknöpfe, die dasselbe tun wie der Knopf neben der Leiste (app.js markAccDup), fallen weg,
+     solange dieser sichtbar ist (D: Glas-Suche ab 400 px, E: FAB bis 899 px) */
+  @container cs-app (min-width: 400px) and (max-width: 899px) {
+    @container style(--cs-v-accessory: search) { .cs-topbar__actions [data-acc-dup] { display: none; } }
+  }
+  @container cs-app (min-width: 370px) and (max-width: 899px) {
+    @container style(--cs-v-accessory: fab) { .cs-topbar__actions [data-acc-dup] { display: none; } }
+  }
+}

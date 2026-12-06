@@ -10,7 +10,7 @@ const CsData = {
       wohnen: { name: 'Wohnen', icon: 'house', data: 1 },
       essen: { name: 'Lebensmittel', icon: 'cart', data: 2 },
       mobil: { name: 'Mobilität', icon: 'fuel', data: 3 },
-      gesund: { name: 'Gesundheit', icon: 'heart', data: 4 },
+      freizeit: { name: 'Freizeit', icon: 'ticket', data: 4 },
       frei: { name: 'Freizeit', icon: 'ticket', data: 5 },
       abo: { name: 'Abos', icon: 'repeat', data: 6 },
       energie: { name: 'Energie', icon: 'zap', data: 7 },
@@ -28,7 +28,7 @@ const CsData = {
       { id: 2, day: '2026-12-05', who: 'Bäckerei Kornblume', cat: 'essen', amount: -7.9, acc: 'karte', isNew: true, purpose: 'Kartenzahlung 05.12. 08:15' },
       { id: 3, day: '2026-12-04', who: 'Tankstelle am Ring', cat: 'mobil', amount: -68.45, acc: 'karte', purpose: 'Super E10, 39.8 l' },
       { id: 4, day: '2026-12-04', who: 'Streamio', cat: 'offen', guess: 'abo', why: 'Gleicher Betrag wie die 11 Abbuchungen davor, immer am 4.', amount: -12.99, acc: 'karte', purpose: 'Monatsabo Dezember' },
-      { id: 5, day: '2026-12-03', who: 'Apotheke am Lindenplatz', cat: 'gesund', amount: -23.6, acc: 'giro', purpose: 'Kartenzahlung 03.12.', receipt: true },
+      { id: 5, day: '2026-12-03', who: 'Kino am Lindenplatz', cat: 'freizeit', amount: -23.6, acc: 'giro', purpose: 'Kartenzahlung 03.12.', receipt: true },
       { id: 6, day: '2026-12-03', who: 'Trattoria Olivo', cat: 'offen', guess: 'frei', why: 'Restaurant. Deine früheren Besuche stehen unter Freizeit.', amount: -46.0, acc: 'karte', purpose: 'Abendessen, 2 Personen' },
       { id: 7, day: '2026-12-01', who: 'Werkhaus Nord GmbH', cat: 'lohn', amount: 3412.55, acc: 'giro', purpose: 'Gehalt Dezember' },
       { id: 8, day: '2026-12-01', who: 'Hausverwaltung Brandt', cat: 'wohnen', amount: -1120.0, acc: 'giro', purpose: 'Miete Dezember, Wohnung 3. OG' },
@@ -36,7 +36,7 @@ const CsData = {
       { id: 10, day: '2026-11-30', who: 'Buchhandlung Seitenwind', cat: 'frei', amount: -31.5, acc: 'karte', purpose: 'Kartenzahlung 30.11.' },
       { id: 11, day: '2026-11-30', who: 'Markthalle Feldmann', cat: 'essen', amount: -112.35, acc: 'giro', purpose: 'Kartenzahlung 30.11. 17:03' },
       { id: 12, day: '2026-11-29', who: 'Radhaus Kessler', cat: 'offen', guess: 'mobil', unsure: true, why: 'Fahrradladen. Für die Inspektion passt Mobilität, für Zubehör auch Freizeit.', amount: -149.0, acc: 'karte', purpose: 'Inspektion und Kette' },
-      { id: 13, day: '2026-11-28', who: 'Erstattung Krankenkasse', cat: 'gesund', amount: 58.2, acc: 'giro', purpose: 'Erstattung Rechnung 10/26' },
+      { id: 13, day: '2026-11-28', who: 'Rückzahlung Vereinskasse', cat: 'freizeit', amount: 58.2, acc: 'giro', purpose: 'Rückzahlung Ausflug 10/26' },
       { id: 14, day: '2026-11-27', who: 'Kranich Direkt', cat: 'lohn', amount: 31.9, acc: 'tages', purpose: 'Zinsgutschrift November' },
       { id: 15, day: '2026-11-26', who: 'Ahorn Invest', cat: 'lohn', amount: 250.0, acc: 'depot', purpose: 'Sparplan Welt-ETF' },
     ],
@@ -58,7 +58,7 @@ const CsData = {
   docs: [
     { id: 'p1', title: 'Nebenkostenabrechnung 2025', from: 'brandt', kind: 'Rechnung', date: '2026-12-02', pages: 4, amount: -214.3, due: '2026-12-08', isNew: true },
     { id: 'p2', title: 'Beitragsrechnung Kfz 2027', from: 'nordlicht', kind: 'Versicherung', date: '2026-11-28', pages: 2, amount: -386.0, due: '2026-12-17', isNew: true },
-    { id: 'p3', title: 'Rechnung Zahnreinigung', from: 'albers', kind: 'Rechnung', date: '2026-11-10', pages: 1, amount: -96.0, due: '2026-12-01' },
+    { id: 'p3', title: 'Honorarrechnung Beratung', from: 'albers', kind: 'Rechnung', date: '2026-11-10', pages: 1, amount: -96.0, due: '2026-12-01' },
     { id: 'p4', title: 'Lohnabrechnung November', from: 'werkhaus', kind: 'Lohn', date: '2026-11-27', pages: 1, amount: 3412.55, isNew: true },
     { id: 'p5', title: 'Nachtrag zum Mietvertrag', from: 'brandt', kind: 'Vertrag', date: '2026-11-14', pages: 3 },
     { id: 'p6', title: 'Jahresabrechnung Strom und Gas', from: 'talbach', kind: 'Rechnung', date: '2026-11-05', pages: 3, amount: 42.8 },
@@ -80,49 +80,7 @@ const CsData = {
     { icon: 'bell', label: 'Fristen', data: 4 }, { icon: 'archive', label: 'Archiv', data: 8 },
   ],
 
-  /* ---------------- Omni ---------------- */
-  omni: {
-    /* Kalender: Samstag, 5. Dezember 2026 (Familie, frei erfunden) */
-    events: [
-      { id: 'e0', title: 'Adventsmarkt Talbach', allDay: true, cal: 'Familie', data: 3 },
-      { id: 'e1', title: 'Laufen am See', from: '08:00', to: '08:45', cal: 'Ich', data: 2, place: 'Seeufer' },
-      { id: 'e2', title: 'Wochenmarkt', from: '09:30', to: '10:15', cal: 'Haushalt', data: 1, place: 'Marktplatz' },
-      { id: 'e3', title: 'Brunch bei Marta', from: '11:00', to: '13:00', cal: 'Familie', data: 6, place: 'Lindenweg 4' },
-      { id: 'e4', title: 'Kindergeburtstag Paula', from: '15:00', to: '17:30', cal: 'Familie', data: 6, place: 'Turnhalle Weiher' },
-      { id: 'e5', title: 'Kino: Die Schneekönigin', from: '19:30', to: '21:15', cal: 'Ich', data: 5, place: 'Kino am Ring' },
-    ],
-    tasks: [
-      { id: 't1', title: 'Elternabend bestätigen', when: 'Heute', due: 'heute', list: 'Familie', data: 6 },
-      { id: 't2', title: 'Nebenkosten prüfen und bezahlen', when: 'Heute', due: 'heute', list: 'Haushalt', data: 1 },
-      { id: 't3', title: 'Fahrrad abholen, Radhaus Kessler', when: 'Heute', due: 'bis 18:00', list: 'Erledigungen', data: 3 },
-      { id: 't4', title: 'Geschenk für Marta besorgen', when: 'Heute', due: 'überfällig', tone: 'negative', list: 'Familie', data: 6 },
-      { id: 't5', title: 'Bücher zurückgeben', when: 'Diese Woche', due: 'Do.', list: 'Erledigungen', data: 3 },
-      { id: 't6', title: 'Kfz-Beitrag überweisen', when: 'Diese Woche', due: 'Fr.', list: 'Haushalt', data: 1 },
-      { id: 't7', title: 'Wintersachen in den Keller', when: 'Später', due: 'Dez.', list: 'Haushalt', data: 1 },
-      { id: 't8', title: 'Urlaub Sommer: Unterkunft suchen', when: 'Später', due: 'Jan.', list: 'Familie', data: 6 },
-    ],
-    mails: [
-      { id: 'm1', from: 'Schule am Weiher', mark: 'schule', subject: 'Elternabend am Dienstag, 19:30', snippet: 'Liebe Eltern, wir laden herzlich zum Elternabend der Klasse 3b ein …', time: '09:12', day: '2026-12-05', unread: true, tags: ['familie'] },
-      { id: 'm2', from: 'Hausverwaltung Brandt', mark: 'brandt', subject: 'Nebenkostenabrechnung 2025', snippet: 'Anbei erhalten Sie die Abrechnung für das Jahr 2025. Die Nachzahlung …', time: '08:40', day: '2026-12-05', unread: true, attachment: true, tags: ['rechnung'] },
-      { id: 'm3', from: 'Marta Krüger', initials: 'MK', subject: 'Samstag Brunch?', snippet: 'Hättet ihr Lust, am Samstag um elf vorbeizukommen? Ich mache …', time: 'Gestern', day: '2026-12-04', unread: true, tags: ['familie'] },
-      { id: 'm4', from: 'Radhaus Kessler', mark: 'radhaus', subject: 'Ihr Fahrrad ist fertig', snippet: 'Die Inspektion ist abgeschlossen. Sie können das Rad ab heute …', time: 'Gestern', day: '2026-12-04', unread: false, tags: [] },
-      { id: 'm5', from: 'Nordlicht Versicherung', mark: 'nordlicht', subject: 'Ihre Beitragsrechnung 2027', snippet: 'Wir haben Ihre Kfz-Versicherung für 2027 berechnet. Der Beitrag …', time: 'Mi.', day: '2026-12-02', unread: false, attachment: true, tags: ['rechnung'] },
-      { id: 'm6', from: 'Kita Sonnenhof', mark: 'kita', subject: 'Plätzchenbacken am 12. Dezember', snippet: 'Wir backen in diesem Jahr wieder gemeinsam. Bitte gebt bis Mittwoch …', time: 'Di.', day: '2026-12-01', unread: false, tags: ['familie'] },
-      { id: 'm7', from: 'Bibliothek Talbach', mark: 'biblio', subject: 'Erinnerung: Rückgabe bis Donnerstag', snippet: 'Drei Medien sind bis Donnerstag, 10. Dezember fällig …', time: 'Mo.', day: '2026-11-30', unread: false, tags: [] },
-      { id: 'm8', from: 'Tobias Lenz', initials: 'TL', subject: 'Fotos vom Wochenende', snippet: 'Hier die Bilder vom Ausflug, die schönsten habe ich markiert …', time: '28. Nov.', day: '2026-11-28', unread: false, attachment: true, tags: ['familie'] },
-    ],
-    suggest: [
-      { id: 'os1', mail: 'm6', kind: 'task', title: 'Plätzchenbacken: Teilnahme melden', list: 'Familie', due: 'Mi.', from: 'Mail', to: 'Aufgabe in Familie, bis Mi.', why: 'Die Kita bittet um Rückmeldung bis Mittwoch.' },
-      { id: 'os2', mail: 'm1', kind: 'event', title: 'Elternabend Klasse 3b', from: 'Mail', to: 'Termin Di., 8. Dez., 19:30', why: 'Datum und Uhrzeit stehen im Betreff.' },
-      { id: 'os3', mail: 'm3', kind: 'reply', title: 'Antwort an Marta Krüger', from: 'Ungelesen', to: 'Zusage senden', why: 'Samstag ist in deinem Kalender frei.', text: 'Liebe Marta, gern, wir kommen am Samstag um elf. Wir bringen Brötchen mit. Viele Grüße, Sara', unsure: true },
-    ],
-    more: [
-      { icon: 'calendar', label: 'Kalender', data: 1 }, { icon: 'users', label: 'Kontakte', data: 6 },
-      { icon: 'listChecks', label: 'Listen', data: 2 }, { icon: 'archive', label: 'Archiv', data: 8 },
-      { icon: 'tag', label: 'Etiketten', data: 3 }, { icon: 'repeat', label: 'Routinen', data: 4 },
-      { icon: 'bell', label: 'Hinweise', data: 5 }, { icon: 'sliders', label: 'Filter', data: 7 },
-    ],
-  },
+  /* Omni: Daten liegen in apps/omni.js */
 
   /* ---------------- Cook ---------------- */
   cook: {

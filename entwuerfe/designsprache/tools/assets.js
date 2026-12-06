@@ -4,7 +4,8 @@
    - <richtung>/startup-1206x2622.png, startup-1320x2868.png (Startbild iPhone 17/18 Pro und Pro Max)
    - img/hero-<richtung>.jpg und img/hero-niiku.jpg (Paper-Eingang, iPhone-Breite)
    - img/detail-<richtung>.png (Titel, Zeile, Knopf bei 2×)
-   - img/m/<sicht>-<richtung>-<app>[-zurueckhaltend|-kraeftig].jpg (statische Matrix je Farbstufe, Live-iframe erst auf Tippen) */
+   - img/m/<sicht>-<richtung>-<app>[-zurueckhaltend|-kraeftig].jpg (statische Matrix je Farbstufe, Live-iframe erst auf Tippen)
+   - img/eigen-<app>-<baustein>.jpg (app-eigene Bausteine, A und E nebeneinander; Teil „bausteine“) */
 'use strict';
 const path = require('path');
 const fs = require('fs');
@@ -22,8 +23,15 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
   fs.createReadStream(f).pipe(res);
 });
-const DIRS = [{ k: 'a', page: '#f4f5f7', font: 'Inter' }, { k: 'b', page: '#ece5d8', font: 'Bricolage Grotesque' }, { k: 'c', page: '#ffffff', font: 'Geist' }];
-const ACC = ['#d54220', '#1f53b8', '#f2ab19'];
+/* Schrift im Icon: Systemschrift-Richtungen (A, C, D) zeigen auf dem iPhone SF Pro; beim Erzeugen steht SF nicht zur
+   Verfügung, darum Inter als nächstliegender Ersatz (wie die Ersatzkette in --cs-font-family-system). B: Titelschrift
+   Bricolage, E: Google Sans Flex, F Kombi: Systemschrift wie A (Inter als Ersatz). Seitenfarbe = --cs-neutral-page der Richtung. */
+const DIRS = [{ k: 'a', page: '#f4f5f7', font: 'Inter' }, { k: 'b', page: '#f4f3f0', font: 'Bricolage Grotesque' }, { k: 'c', page: '#ffffff', font: 'Inter' },
+  /* Runde 9 */ { k: 'd', page: '#f2f2f7', font: 'Inter' }, { k: 'e', page: '#fbfbfd', font: 'Google Sans Flex' }, { k: 'f', page: '#f4f5f7', font: 'Inter' }];
+/* Energy-Prinzip (Phase C): Icon mit einer dominanten Farbe. Die Prototypen starten in Paper, darum Paper-Rot: Kernfarbe
+   bis 55 %, dann Partner (oklch), dazu eine durchscheinende Scheibe in der dritten Farbe hinter dem Buchstaben (1 + 1 = 3).
+   Die Silhouette (Buchstabe der Richtung in ihrer Schrift) trägt auch ohne Farbe (iOS-Monochrom-Icons). */
+const ENERGY = { core: '#d9381e', stops: '#d9381e 55%, #ff8a7a 82%, #ffb3c7', third: '#ff6f9a' };
 const VIEWS = {
   start: { paper: 'paper/home', finance: 'finance/home', omni: 'omni/home' },
   list: { paper: 'paper/list', finance: 'finance/list', omni: 'omni/mail' },
@@ -31,9 +39,12 @@ const VIEWS = {
   sheet: { paper: 'paper/home', finance: 'finance/home', omni: 'omni/home' },
   suggest: { paper: 'paper/home/suggest:paper', finance: 'finance/home/suggest:finance', omni: 'omni/home/suggest:omni' },
 };
-const ONLY = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : ''; /* optional: icons | heroes | details | matrix | startup */
+const ONLY = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : ''; /* optional: icons | heroes | details | matrix | startup | bausteine */
 const JOBS = Math.max(1, Number((process.argv.find((a) => a.startsWith('--jobs=')) || '').slice(7)) || Math.min(12, Math.floor(require('os').cpus().length / 2)));
 const want = (x) => !ONLY || ONLY === x;
+/* --dir=f[,d]: nur diese Richtungen erzeugen (übrige Bilder bleiben unverändert) */
+const DIR_ONLY = (process.argv.find((a) => a.startsWith('--dir=')) || '').slice(6).split(',').filter(Boolean);
+if (DIR_ONLY.length) DIRS.splice(0, DIRS.length, ...DIRS.filter((d) => DIR_ONLY.includes(d.k)));
 
 (async () => {
   const t0 = Date.now();
@@ -41,15 +52,15 @@ const want = (x) => !ONLY || ONLY === x;
   const BASE = `http://127.0.0.1:${server.address().port}/entwuerfe/designsprache/`;
   const b = await pw.chromium.launch();
   const iconHtml = (d, size) => `<!doctype html><html><head><link rel="stylesheet" href="${BASE}fonts.css"><style>
-      html,body{margin:0;width:${size}px;height:${size}px;background:${d.page}}
-      .i{width:${size}px;height:${size}px;display:grid;place-items:center;align-content:center;gap:${size * 0.055}px}
-      b{font:700 ${size * 0.51}px/1 '${d.font}',Inter,sans-serif;letter-spacing:-0.04em;color:#16181d}
-      .d{display:flex;gap:${size * 0.043}px} .d i{width:${size * 0.09}px;height:${size * 0.09}px;border-radius:${size * 0.027}px;display:block}
-    </style></head><body><div class="i"><b>${d.k.toUpperCase()}</b><div class="d">${ACC.map((c) => `<i style="background:${c}"></i>`).join('')}</div></div></body></html>`;
+      html,body{margin:0;width:${size}px;height:${size}px;background:${ENERGY.core}}
+      .i{position:relative;width:${size}px;height:${size}px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(155deg in oklch, ${ENERGY.stops})}
+      .o{position:absolute;width:${size * 0.62}px;height:${size * 0.62}px;right:${size * -0.06}px;bottom:${size * -0.08}px;border-radius:50%;background:${ENERGY.third};opacity:.55;mix-blend-mode:screen}
+      b{position:relative;font:${d.w || 700} ${size * 0.6}px/1 '${d.font}',Inter,sans-serif;letter-spacing:-0.04em;color:#fff;margin-top:${size * 0.02}px}
+    </style></head><body><div class="i"><span class="o"></span><b>${d.k.toUpperCase()}</b></div></body></html>`;
   if (want('icons')) {
     for (const d of DIRS) for (const s of [512, 192, 180]) {
       const p = await b.newPage({ viewport: { width: s, height: s } });
-      await p.setContent(iconHtml(d, s)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(100);
+      await p.goto(BASE + 'fonts.css'); await p.setContent(iconHtml(d, s)); /* gleiche Herkunft, sonst lädt keine Schrift */ await p.evaluate(([f, w]) => document.fonts.load(`${w} 16px '${f}'`).then(() => document.fonts.ready), [d.font, d.w || 700]); /* Schnitt laden, der gezeichnet wird */ await p.waitForTimeout(100);
       fs.writeFileSync(path.join(DIR, d.k, `icon-${s}.png`), await p.screenshot());
       await p.close();
     }
@@ -57,32 +68,75 @@ const want = (x) => !ONLY || ONLY === x;
   if (want('startup')) {
     for (const d of DIRS) for (const [w, h] of [[402, 874], [440, 956]]) {
       const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 3 });
-      await p.setContent(`<!doctype html><html><head><link rel="stylesheet" href="${BASE}fonts.css"><style>html,body{margin:0;height:100%;background:${d.page}}body{display:grid;place-items:center}b{font:700 96px/1 '${d.font}',Inter,sans-serif;letter-spacing:-0.04em;color:#16181d}</style></head><body><b>${d.k.toUpperCase()}</b></body></html>`);
-      await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(100);
+      await p.goto(BASE + 'fonts.css');
+      await p.setContent(`<!doctype html><html><head><link rel="stylesheet" href="${BASE}fonts.css"><style>html,body{margin:0;height:100%;background:${d.page}}body{display:grid;place-items:center}b{font:${d.w || 700} 96px/1 '${d.font}',Inter,sans-serif;letter-spacing:-0.04em;color:#16181d}</style></head><body><b>${d.k.toUpperCase()}</b></body></html>`);
+      await p.evaluate(([f, w]) => document.fonts.load(`${w} 16px '${f}'`).then(() => document.fonts.ready), [d.font, d.w || 700]); /* Schnitt laden, der gezeichnet wird */ await p.waitForTimeout(100);
       fs.writeFileSync(path.join(DIR, d.k, `startup-${w * 3}x${h * 3}.png`), await p.screenshot());
       await p.close();
     }
   }
-  const phone = async (dpr) => b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true });
+  /* Statusleiste wie im Kit-Rahmen (9:41, Insel) samt Safe Area oben 62 und Home-Indikator 34: ohne sie klebt der Inhalt
+     optisch am oberen Bildrand und die Proportionen wirken falsch (Rückmeldung Nik, Runde 9) */
+  const kitHtml = fs.readFileSync(path.join(DIR, 'kit', 'index.html'), 'utf8');
+  const STATUS = (kitHtml.match(/<div class="mk-status"[\s\S]*?<\/div>\s*<div class="mk-island"[^>]*><\/div>/) || [''])[0];
+  if (!STATUS) throw new Error('Statusleiste im Kit nicht gefunden');
+  const withStatus = (ctx) => ctx.addInitScript((html) => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.style.setProperty('--cs-frame-top', '62px');
+      document.documentElement.style.setProperty('--cs-frame-bottom', '34px');
+      const st = document.createElement('style');
+      st.textContent = `.as-status .mk-status{position:fixed;inset:0 0 auto 0;height:54px;z-index:2147483646;pointer-events:none;display:flex;align-items:center;justify-content:space-between;padding:8px 32px 0 48px;font:600 17px/1 -apple-system,'Inter',system-ui,sans-serif;color:#000;letter-spacing:-.01em}
+        .as-status .mk-status svg{height:12px;width:auto;fill:currentColor}.as-status .mk-status__r{display:flex;gap:6px;align-items:center}
+        .as-status .mk-island{position:fixed;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:2147483647;pointer-events:none}
+        .as-status .mk-home{position:fixed;left:50%;bottom:8px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#000;z-index:2147483647;pointer-events:none}`;
+      const d = document.createElement('div'); d.className = 'as-status'; d.innerHTML = html + '<div class="mk-home"></div>';
+      document.head.append(st); document.body.append(d);
+    });
+  }, STATUS);
+  const phone = async (dpr) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dpr, isMobile: true, hasTouch: true }); await withStatus(c); return c; };
+  /* Inhalt fertig: Schriften und Bilder geladen, keine endliche Animation läuft mehr (Seiten blenden beim Laden ein;
+     ein Screenshot davor zeigt nur den Kopf, Runde 9 AK 3), Scrollstand ruhig */
+  const ready = (p) => p.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; })));
+    const t0 = performance.now(); let calm = 0;
+    while (performance.now() - t0 < 4000 && calm < 6) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const busy = document.getAnimations().some((a) => a.playState === 'running' && a.effect && a.effect.getTiming().iterations !== Infinity);
+      calm = busy ? 0 : calm + 1;
+    }
+  });
   if (want('heroes')) {
-    /* Hero 390×520 (Seitenverhältnis der Karten): an einer sauberen Grenze geschnitten. Alles, was die Höhe nur halb
-       erreicht (Sektion, Karte, Kennzahlen), wird durch Seitengrund ersetzt, damit keine Zeile angeschnitten ist. */
+    /* Hero 390×520 (Seitenverhältnis der Karten): an einer sauberen Grenze geschnitten. Zeilen einer Gruppe, die nicht
+       ganz ins Bild passen, fallen weg (die Gruppe endet mit ihrer eigenen Rundung); Blöcke, die danach noch über die
+       Kante reichen, werden unsichtbar. So ist keine Zeile angeschnitten und das Bild nie leer. */
     const HERO_H = 520;
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await withStatus(ctx);
     const h = await ctx.newPage();
-    for (const [name, url] of [...DIRS.map((d) => [d.k, `${d.k}/index.html#paper/home`]), ['niiku', 'a/index.html?brand=niiku#paper/home']]) {
-      await h.goto('about:blank'); await h.goto(BASE + url); await h.evaluate(() => document.fonts.ready); await h.waitForTimeout(500);
-      await h.evaluate((H) => {
+    for (const [name, url] of [...DIRS.map((d) => [d.k, `${d.k}/index.html#paper/home`]), ...(DIR_ONLY.length ? [] : [['niiku', 'a/index.html?brand=niiku#paper/home']])]) {
+      /* D bis F (Runde 9): schwebende Leiste gehört ins Bild, deshalb ein 520 hohes Gerät. D und F zeigen Inhalt unter
+         der Glas-Kapsel (das ist das Glas); E endet über der Werkzeugleiste. */
+      const floating = ['d', 'e', 'f'].includes(name);
+      await h.setViewportSize({ width: 390, height: floating ? HERO_H : 844 });
+      await h.goto('about:blank'); await h.goto(BASE + url); await ready(h); await h.waitForTimeout(300);
+      const n = await h.evaluate(({ H, glass }) => {
         const pg = document.querySelector('.cs-page.is-top');
-        /* Blöcke: Kennzahlen, Vorschlag und die Inhalte der Startspalten; Sektionsköpfe zählen nicht (sie gehören zum Block darunter) */
-        const blocks = [...pg.querySelectorAll('.cs-largetitle, .cs-stats, .cs-suggest-entry, .cs-start-grid > * > :not(.cs-section)')];
-        const cut = Math.max(...blocks.map((e) => e.getBoundingClientRect().bottom).filter((y) => y <= H - 8));
-        const bg = getComputedStyle(document.documentElement).backgroundColor;
-        const cover = document.createElement('div');
-        cover.style.cssText = `position:fixed;left:0;right:0;top:${Math.ceil(cut) + 2}px;height:${H}px;background:${bg};z-index:2147483647`;
-        document.body.append(cover);
-      }, HERO_H);
+        const bars = [...document.querySelectorAll('.cs-main > .cs-tabbar')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2);
+        const limit = glass ? Infinity : Math.min(H, ...bars.map((r) => r.top)) - 8;
+        if (glass) return pg.querySelectorAll('.cs-row').length;
+        for (const li of pg.querySelectorAll('.cs-group > li')) if (li.getBoundingClientRect().bottom > limit) li.style.display = 'none';
+        for (const g of pg.querySelectorAll('.cs-group')) if (![...g.children].some((k) => k.style.display !== 'none')) g.style.display = 'none';
+        const blocks = [...pg.querySelectorAll('.cs-stats, .cs-suggest-entry, .cs-section, .cs-group, .cs-start-grid > * > *')];
+        for (const e of blocks) if (e.getBoundingClientRect().bottom > limit) e.style.visibility = 'hidden';
+        /* Sektionskopf ohne sichtbare Gruppe darunter ebenfalls weg */
+        for (const sec of pg.querySelectorAll('.cs-section')) { const nx = sec.nextElementSibling; if (nx && (nx.style.visibility === 'hidden' || nx.style.display === 'none')) sec.style.visibility = 'hidden'; }
+        return [...pg.querySelectorAll('.cs-row, .cs-stats > *, .cs-pp-figures > *')].filter((r) => { const b = r.getBoundingClientRect(); return b.height && b.bottom <= limit && getComputedStyle(r).visibility !== 'hidden'; }).length;
+      }, { H: HERO_H, glass: name === 'd' || name === 'f' });
+      await h.waitForTimeout(100);
       await h.screenshot({ path: path.join(DIR, 'img', `hero-${name}.jpg`), type: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: 390, height: HERO_H } });
+      if (n < 1) throw new Error(`hero-${name}: kein Inhalt im Bild`);
+      console.log(`hero-${name}: ${n} Zeilen und Kennzahlen`);
     }
     await ctx.close();
   }
@@ -92,7 +146,7 @@ const want = (x) => !ONLY || ONLY === x;
        Ausschnitt keine Kante mitten in einer Fläche hat und nichts angeschnitten ist. Breite 375 (iPhone mini). */
     const ctx = await b.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
     const clip = async (url, sel, card) => {
-      await p.goto('about:blank'); await p.goto(BASE + url); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(450);
+      await p.goto('about:blank'); await p.goto(BASE + url); await ready(p); await p.waitForTimeout(200);
       const r = await p.evaluate(({ x, card: c }) => {
         let el = document.querySelector(x);
         if (c) {
@@ -115,7 +169,7 @@ const want = (x) => !ONLY || ONLY === x;
     const sets = [];
     for (const d of DIRS) sets.push({ d, imgs: [
       await clip(`${d.k}/index.html#paper/home`, d.k === 'b' ? '.cs-page.is-top .cs-topbar__title' : '.cs-page.is-top .cs-largetitle h1', false),
-      await clip(`${d.k}/index.html#paper/home`, '.cs-page.is-top .cs-group .cs-row--thumb', true),
+      await clip(`${d.k}/index.html#paper/home`, '.cs-page.is-top .cs-group .cs-row', true),
       await clip(`${d.k}/index.html#paper/home/suggest:paper`, '.cs-page.is-top .cs-suggest__actions', true),
     ] });
     /* Ausschnitte in Gerätepixeln (2×) untereinander auf dem Seitengrund; alle drei Bilder gleich hoch (das höchste zählt) */
@@ -129,6 +183,64 @@ const want = (x) => !ONLY || ONLY === x;
     console.log(`Detailbilder 760×${H} (width/height in vergleich.js nachziehen)`);
     await ctx.close();
   }
+  if (want('bausteine')) {
+    /* Runde 9 (EI 3): app-eigene Bausteine in zwei Richtungen nebeneinander (A Ruhig links, E Energy rechts), je App 3–4
+       Bilder für den Abschnitt „Das bleibt <App>, egal welche Richtung“: img/eigen-<app>-<baustein>.jpg (2×). Ausgeschnitten
+       wird das ganze Element samt 8 px Seitengrund; Leisten und Kopfband sind ausgeblendet. */
+    const PAIR = [['a', 'A Ruhig'], ['e', 'E Energy']];
+    const panel = (t) => `[...document.querySelectorAll('.cs-page.is-top .om-pn')].find((e) => (e.querySelector('h2, .om-pn__label, header')?.textContent || '').trim().startsWith(${JSON.stringify(t)}))`;
+    const ITEMS = [
+      ['omni', 'woche', 'omni/home', panel('KW')],
+      ['omni', 'tag', 'omni/home', panel('Der Tag')],
+      ['omni', 'entscheiden', 'omni/home', "document.querySelector('.cs-page.is-top .om-pn--decide')"],
+      ['omni', 'wetter', 'omni/home', panel('Wetter')],
+      ['paper', 'kalenderblatt', 'paper/home', "document.querySelector('.cs-page.is-top .cs-pp-dueli')"],
+      ['paper', 'blatt', 'paper/home/doc:p2', "document.querySelector('.cs-page.is-top .cs-pp-walk')"],
+      ['paper', 'scannen', 'paper/scan', "document.querySelector('.cs-page.is-top .cs-pp-scan')"],
+      ['finance', 'kennzahl', 'finance/home', "document.querySelector('.cs-page.is-top .cs-fin-kpi')"],
+      ['finance', 'konten', 'finance/home', "document.querySelector('.cs-page.is-top .cs-fin-list')"],
+      ['finance', 'diagramm', 'finance/ausgaben', "document.querySelector('.cs-page.is-top .cs-fin-cols')"],
+    ];
+    const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const p = await ctx.newPage();
+    const q = await b.newPage({ viewport: { width: 820, height: 400 }, deviceScaleFactor: 2 });
+    for (const [app, key, route, find] of ITEMS) {
+      const shots = [];
+      for (const [k] of PAIR) {
+        await p.goto('about:blank'); await p.goto(`${BASE}${k}/index.html#${route}`); await ready(p); await p.waitForTimeout(300);
+        let r = await p.evaluate((f) => {
+          const st = document.createElement('style');
+          st.textContent = '.cs-tabbar, .cs-tabbar__acc, .cs-fab, .cs-topbar, .cs-toast { visibility: hidden !important; }';
+          document.head.append(st);
+          let el = (0, eval)(f);
+          if (!el) return null;
+          /* Konten: höchstens vier Zeilen der ersten Gruppe */
+          if (el.matches('.cs-fin-list')) [...el.children].forEach((li, i) => { if (i > 3) li.style.display = 'none'; });
+          document.documentElement.style.scrollBehavior = 'auto';
+          el.setAttribute('data-as-target', '');
+          el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          return true;
+        }, find);
+        if (!r) throw new Error(`Baustein ${app}/${key} in ${k} nicht gefunden`);
+        r = {};
+        await p.waitForTimeout(250); await ready(p);
+        /* erst nach dem Scrollen messen (smooth scroll, Kopfband) */
+        Object.assign(r, await p.evaluate(() => { const e = document.querySelector('[data-as-target]').getBoundingClientRect(); return { x: e.left, y: e.top, width: e.width, height: e.height }; }));
+        if (r.y < 0 || r.y + r.height > 874) throw new Error(`Baustein ${app}/${key} in ${k} passt nicht ins Bild (${Math.round(r.y)}, ${Math.round(r.height)})`);
+        const m = 8;
+        const y = Math.max(0, r.y - m), hh = Math.min(874 - y, r.height + 2 * m);
+        shots.push((await p.screenshot({ clip: { x: Math.max(0, r.x - m), y, width: Math.min(402, r.width + 2 * m), height: hh } })).toString('base64'));
+      }
+      await q.setContent(`<html><body style="margin:0;background:#fff;display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:12px 16px 16px;font:600 14px/1.3 Inter,system-ui,sans-serif;color:#5b616b">${PAIR.map(([, l], i) => `<figure style="margin:0;display:grid;gap:6px;align-content:start"><span>${l}</span><img src="data:image/png;base64,${shots[i]}" style="display:block;width:${'{W}'}px;height:auto;border-radius:8px;box-shadow:0 0 0 1px rgb(0 0 0 / .1)"></figure>`).join('')}</body></html>`.replaceAll('{W}', '380'));
+      await q.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
+      const box = await q.evaluate(() => { const r = document.body.getBoundingClientRect(); return { width: Math.ceil(r.width), height: Math.ceil(r.height) }; });
+      await q.setViewportSize({ width: 820, height: box.height }); await q.waitForTimeout(50);
+      const out = path.join(DIR, 'img', `eigen-${app}-${key}.jpg`);
+      fs.writeFileSync(out, await q.screenshot({ type: 'jpeg', quality: 82, clip: { x: 0, y: 0, ...box } }));
+      console.log(`eigen-${app}-${key}.jpg ${box.width}×${box.height}`);
+    }
+    await q.close(); await ctx.close();
+  }
   if (want('matrix')) {
     fs.mkdirSync(path.join(DIR, 'img', 'm'), { recursive: true });
     /* je Farbstufe: ausgewogen ohne Zusatz, die anderen mit -zurueckhaltend / -kraeftig; JOBS Seiten parallel */
@@ -141,7 +253,7 @@ const want = (x) => !ONLY || ONLY === x;
         const { farbe, view, d, app, r } = items[next++];
         const q = [view === 'sheet' ? 'open=more' : '', farbe === 'ausgewogen' ? '' : `farbe=${farbe}`].filter(Boolean).join('&');
         await p.goto('about:blank'); await p.goto(`${BASE}${d.k}/index.html${q ? `?${q}` : ''}#${r}`);
-        await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(view === 'sheet' ? 1000 : 450);
+        await ready(p); await p.waitForTimeout(view === 'sheet' ? 700 : 200);
         await p.screenshot({ path: path.join(DIR, 'img', 'm', `${view}-${d.k}-${app}${farbe === 'ausgewogen' ? '' : `-${farbe}`}.jpg`), type: 'jpeg', quality: 66 });
       }
       await ctx.close();

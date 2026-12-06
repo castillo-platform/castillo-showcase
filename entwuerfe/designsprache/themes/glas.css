@@ -1,0 +1,122 @@
+/* Theme D · Glas: nativ Apple, Liquid Glass (iOS 26). Nur Token-Werte; die Glas-Ausprägung wählt --cs-v-chrome: glass.
+   Glas nur auf Tab-Leiste, Kopfleiste und Sheets, nie auf Listenkarten. Ohne backdrop-filter und bei
+   prefers-reduced-transparency deckend (components.css, Block „Richtungen D bis F“). */
+@layer cs.theme {
+  [data-cs-theme="glas"] {
+    --cs-theme-topbar-variant: large;
+    --cs-v-list: inset;
+    --cs-v-chip: filled;     /* iOS-Einstellungen: farbige Fläche, weisse Glyphe */
+    --cs-v-stats: columns;
+    --cs-v-paper: plain;
+    --cs-v-chrome: glass;
+    --cs-v-action: inline;
+    --cs-v-page: plain;
+    --cs-v-accessory: search;
+    --cs-v-ios: on;          /* Owner 2026-12-05: D wie das Original (iOS 26/27, Apple HIG); F bleibt bei den Owner-Regeln */
+    --cs-acc-size: 62px;   /* runde Glas-Suche 62 × 62, 8 px neben der Kapsel (iOS 26) */
+    --cs-acc-gap: 8px;
+
+    /* Neutrals: iOS systemGroupedBackground, Label-Grautöne als deckende Werte (Kontrast ≥4.5 auf dem Grund) */
+    --cs-neutral-page: #f2f2f7;
+    --cs-neutral-surface: #ffffff;
+    --cs-neutral-chrome: #f9f9fb;
+    --cs-neutral-fill: rgb(118 118 128 / .12);
+    --cs-neutral-text-1: #000000;
+    --cs-neutral-text-2: #5c5c61;
+    --cs-neutral-text-3: #85858b;
+    --cs-neutral-separator: #e1e1e6;
+    --cs-neutral-border-input: #7c7c82;
+
+    /* Schrift: SF Pro über -apple-system auf Apple-Geräten, sonst Inter (system-ui steht hinten, damit Windows,
+       Android und Linux nicht Segoe oder Roboto zeigen) */
+    --cs-font-family-text: var(--cs-font-family-system);
+    --cs-font-family-title: var(--cs-font-family-text);
+    --cs-font-family-hero: var(--cs-font-family-text);
+    --cs-font-feature-text: normal;
+
+    /* Kopf: großer Titel 34/700, kompakte Leiste 17/600 aus Glas */
+    --cs-topbar-bg: var(--cs-color-bg-page);
+    --cs-topbar-line: transparent;
+    --cs-title-size: var(--cs-type-17);
+    --cs-title-weight: var(--cs-font-weight-semibold);
+    --cs-title-tracking: -0.01em;
+    --cs-largetitle-tracking: -0.02em;
+    --cs-font-size-large-title: var(--cs-type-34);
+    --cs-line-height-large-title: 2.5625rem;
+
+    /* Sektionsköpfe: wie iOS 26 in Satzschrift, fett, über der Gruppe */
+    --cs-section-font: var(--cs-font-family-text);
+    --cs-section-size: var(--cs-font-size-callout);
+    --cs-section-weight: var(--cs-font-weight-semibold);
+    --cs-section-color: var(--cs-color-text-default);
+    --cs-section-inset: var(--cs-space-200);
+
+    /* Dichte: Zeilen 52, Gruppen eingerückt */
+    --cs-page-margin: var(--cs-space-250);   /* mindestens 20 (iOS-Proportion, Runde 9) */
+    --cs-row-height-single: 52px;
+    --cs-row-height-double: 60px;
+    --cs-row-height-media: 68px;
+    --cs-row-height-tall: 76px;
+    --cs-row-padding-x: var(--cs-space-200);
+    --cs-row-gap: var(--cs-space-150);
+    --cs-tabbar-height: 62px;
+    --cs-tabbar-icon-size: 24px;   /* Kapsel 62: Symbol 24, Text 10 wie iOS 26 (Luft zwischen den Beschriftungen ≥ 12) */
+    --cs-font-size-tab: .625rem;
+
+    /* Typo-Skala nach Apple HIG (iOS 26): Large Title 34, Title2 22, Headline/Body 17, Callout 16, Subhead 15,
+       Footnote 13, Caption 12, Tab 10 */
+    --cs-font-size-headline: var(--cs-type-17);  --cs-line-height-headline: 1.375rem;
+    --cs-font-size-body: var(--cs-type-17);      --cs-line-height-body: 1.375rem;
+    --cs-font-size-callout: var(--cs-type-16);   --cs-line-height-callout: 1.3125rem;
+    --cs-font-size-subhead: .9375rem;            --cs-line-height-subhead: 1.25rem;
+    --cs-font-size-prose: var(--cs-type-17);     --cs-line-height-prose: 1.375rem;
+    --cs-font-size-badge: .8125rem;
+
+    /* Flächen und Radien wie iOS 26: inset-grouped Listen 26, Knöpfe, Suche, Chips und Segment als Kapsel */
+    --cs-group-radius: 26px;
+    --cs-group-border: transparent;
+    --cs-group-shadow: none;
+    --cs-icon-chip-size: 30px;
+    --cs-icon-chip-radius: 6px;
+    --cs-thumb-radius: var(--cs-radius-tag);
+    --cs-cover-radius: var(--cs-radius-surface);
+    --cs-button-radius: var(--cs-radius-full);
+    --cs-search-radius: var(--cs-radius-full);
+    --cs-segment-radius: var(--cs-radius-full);
+    --cs-sheet-radius: var(--cs-radius-sheet-top);
+    --cs-toast-radius: var(--cs-radius-max);
+
+    /* Kennzahlen und Hero */
+    --cs-stat-bg: transparent;
+    --cs-stat-radius: 0;
+    --cs-stat-padding-y: var(--cs-space-050);
+    --cs-stat-line: var(--cs-color-border-separator);
+    --cs-stat-value-size: var(--cs-font-size-stat);
+    --cs-hero-size: var(--cs-font-size-hero);
+    --cs-hero-weight: var(--cs-font-weight-bold);
+
+    /* Chips: Kapseln, gewählt in Tinte */
+    --cs-chip-radius: var(--cs-radius-full);
+    --cs-chip-bg: var(--cs-color-bg-surface);
+    --cs-chip-border: transparent;
+    --cs-chip-text: var(--cs-color-text-default);
+    --cs-chip-bg-selected: var(--cs-color-text-default);
+    --cs-chip-text-selected: var(--cs-color-bg-surface);
+
+    /* Glas (Recherche round9-glas.md, iOS-27-Standardstellung). Tönung 64 % (klar 56 %, Kontrastgrenze über Schwarz), Blur 10:
+       Inhalt bleibt als Form und Farbe erkennbar, Text darunter nicht lesbar. Lichtkante oben, Rückreflex unten, inneres
+       Leuchten (als Verlauf im ::after), 0,5 px dunkle Aussenkante (iOS 27), tiefer weicher Schatten. Werte der Stufen: directions/glas.css. */
+    --cs-glass-blur: 16px;   /* DE 8: iOS-Glas 16–18 */
+    --cs-glass-solid: #fafafc;
+    --cs-glass-edge: inset 0 1px 0 0 rgb(255 255 255 / .95), inset 0 -1px 0 0 rgb(255 255 255 / .5), inset 0 0 0 .5px rgb(255 255 255 / .5), 0 0 0 .5px rgb(0 0 0 / .14);
+    --cs-glass-shadow: 0 12px 28px -12px rgb(0 0 0 / .32), 0 2px 6px -2px rgb(0 0 0 / .12); /* schlank: unscharfe inset-Schatten kosten beim Scrollen jeden Frame (WebKit, --only=jank) */
+    --cs-glass-ink-2: #3c3c43;   /* Zweittext auf Glas, deckend (nie Grau mit Alpha) */
+    --cs-glass-ink-tab: #1d1d1f; /* inaktive Tabs: deckend, ≥4.5 auch über Schwarz bei 64 % Weiss */
+    /* Tab-Kapsel: 62 hoch, 21 seitlich, unten max(12, Safe Area − 13) = 21 bei 34er Inset */
+    --cs-float-x: 21px;
+    --cs-float-y: 12px;
+    --cs-float-lift: -13px;
+    --cs-motion-easing-ios: cubic-bezier(.32, .72, 0, 1);
+    --cs-capsule-radius: var(--cs-radius-full);
+  }
+}

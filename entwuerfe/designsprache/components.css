@@ -25,8 +25,9 @@
   }
   .cs-i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: var(--cs-icon-stroke); stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .cs-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .cs-num { font-variant-numeric: tabular-nums; }
-  .cs-unit { font-size: .62em; font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); letter-spacing: 0; }
+  .cs-num, .cs-stat__value, .cs-stat__delta, .cs-hero__amount, .cs-hero__sub, .cs-row__value, .cs-kv__value { font-variant-numeric: tabular-nums; } /* alle Beträge und Kennzahlen in Tabellenziffern */
+  .cs-unit { font-size: var(--cs-type-14); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); letter-spacing: 0; }
+  .cs-unit--gap { margin-left: .2em; }
 
   .cs-skip { min-height: 44px; display: inline-flex; align-items: center; position: absolute; left: var(--cs-space-100); top: var(--cs-space-100); z-index: var(--cs-z-toast); padding: var(--cs-space-150) var(--cs-space-200); border-radius: var(--cs-radius-250); background: var(--cs-color-bg-surface); box-shadow: var(--cs-shadow-md); font-weight: var(--cs-font-weight-semibold); transform: translateY(-200%); }
   .cs-skip:focus-visible { transform: none; }
@@ -61,22 +62,28 @@
   .cs-topbar__inner { position: relative; min-height: var(--cs-topbar-height); display: flex; align-items: center; gap: var(--cs-space-050); padding: 0 calc(var(--cs-page-margin) - var(--cs-space-150)) 0 var(--cs-page-margin); }
   .cs-topbar__title {
     flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--cs-space-150);
-    font-family: var(--cs-font-family-title); font-size: var(--cs-title-size); font-weight: var(--cs-title-weight); letter-spacing: var(--cs-title-tracking); line-height: 1.2;
+    font-family: var(--cs-font-family-display, var(--cs-font-family-title)); font-size: var(--cs-title-size); font-weight: var(--cs-title-weight); letter-spacing: var(--cs-title-tracking); line-height: 1.2;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .cs-topbar__title:focus { outline: none; }
   .cs-topbar__text { overflow: hidden; text-overflow: ellipsis; }
-  .cs-count { color: var(--cs-color-text-muted); font-weight: var(--cs-font-weight-medium); font-family: var(--cs-font-family-text); font-size: .72em; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .cs-count { color: var(--cs-color-text-muted); font-weight: var(--cs-font-weight-medium); font-family: var(--cs-font-family-text); font-size: inherit; letter-spacing: 0; font-variant-numeric: tabular-nums; }
   .cs-topbar__actions { display: flex; align-items: center; flex: none; margin-left: auto; }
-  .cs-logo { flex: none; width: 30px; height: 30px; border-radius: 22%; background: var(--cs-color-bg-accent); color: var(--cs-color-text-on-accent); display: grid; place-items: center; }
-  .cs-logo svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+  .cs-logo { flex: none; width: var(--cs-logo-size); height: var(--cs-logo-size); border-radius: min(22%, var(--cs-radius-surface)); background: var(--cs-color-bg-accent); color: var(--cs-color-text-on-accent); display: grid; place-items: center; }
+  .cs-logo svg { width: var(--cs-logo-glyph); height: var(--cs-logo-glyph); fill: currentColor; stroke: none; }
+  /* App-Icon nach Googles Icon-Regel (Runde 9 Phase C, alle Richtungen): eine dominante Farbe, Verlauf erst nach 55 %
+     in oklch zum hellen Partner, durchscheinende zweite Schicht der Glyphe in der dritten Farbe (Paper, Read) */
+  .cs-logo { background: var(--cs-color-bg-accent); background-image: linear-gradient(160deg in oklch, var(--cs-energy-stops, var(--cs-color-bg-accent), var(--cs-color-bg-accent))); }
+  .cs-logo svg [opacity] { fill: var(--cs-color-energy-third, currentColor); opacity: .92; }
   .cs-icon-button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--cs-radius-250); color: var(--cs-color-text-default); flex: none; transition: background-color var(--cs-motion-duration-release) var(--cs-motion-easing-standard); }
   .cs-icon-button .cs-i { width: 22px; height: 22px; }
   .cs-icon-button.is-pressed { background: var(--cs-color-bg-pressed); transition: none; }
-  .cs-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent-tint); /* ≥4.5 auf accent-3 (color.js) */ font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); display: grid; place-items: center; letter-spacing: 0; flex: none; }
+  .cs-avatar { width: var(--cs-avatar-size); height: var(--cs-avatar-size); border-radius: 50%; background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent-tint); /* ≥4.5 auf accent-3 (color.js) */ font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); display: grid; place-items: center; letter-spacing: 0; flex: none; }
   .cs-avatar[data-initials]::before { content: attr(data-initials); }
   .cs-back { min-height: 44px; display: flex; align-items: center; gap: var(--cs-space-025); margin-left: calc(-1 * var(--cs-space-150)); padding-right: var(--cs-space-100); color: var(--cs-color-text-link); font-size: var(--cs-font-size-body); font-weight: var(--cs-font-weight-medium); flex: none; border-radius: var(--cs-radius-250); max-width: 45%; }
   .cs-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 320 px: Zurück-Text rückt enger an den Pfeil, damit er vor dem mittigen Titel (17) endet */
+  @container cs-app (max-width: 359px) { .cs-topbar__inner:has(> .cs-topbar__title--center:not(.cs-topbar__title--mirror)) .cs-back { gap: 0; padding-right: var(--cs-space-050); } }
   .cs-back .cs-i { width: 26px; height: 26px; stroke-width: 2.1; color: var(--cs-color-text-accent); }
   .cs-back.is-pressed { opacity: .55; }
   .cs-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; overflow: hidden; }
@@ -98,17 +105,19 @@
   .cs-page--large.is-collapsed:not(.cs-page--has-sticky) .cs-topbar { box-shadow: 0 var(--cs-border-width-hairline) 0 var(--cs-color-border-separator); }
   .cs-page--large .cs-topbar__title { position: absolute; left: 60px; right: 60px; justify-content: center; font-size: var(--cs-font-size-headline); font-family: var(--cs-font-family-text); font-weight: var(--cs-font-weight-semibold); }
   .cs-page--large .cs-scroll { padding-top: var(--cs-safe-top); }
-  .cs-largetitle { display: flex; align-items: center; gap: var(--cs-space-100); min-height: 52px; padding: var(--cs-space-100) calc(var(--cs-page-margin) - var(--cs-space-150)) var(--cs-space-050) var(--cs-page-margin); }
-  .cs-largetitle h1 { flex: 1; min-width: 0; font-family: var(--cs-font-family-title); font-size: min(var(--cs-font-size-large-title), 9.5cqi); line-height: var(--cs-line-height-large-title); font-weight: var(--cs-font-weight-bold); letter-spacing: var(--cs-largetitle-tracking, -0.022em); text-wrap: balance; display: flex; align-items: baseline; gap: var(--cs-space-100); }
+  .cs-largetitle { display: flex; align-items: center; gap: var(--cs-space-100); min-height: 52px; padding: var(--cs-largetitle-top) calc(var(--cs-page-margin) - 4px) var(--cs-space-050) var(--cs-page-margin); } /* rechts: sichtbarer Avatar (36 in 44) endet auf dem Seitenrand */
+  .cs-largetitle h1 { flex: 1; min-width: 0; font-family: var(--cs-font-family-display, var(--cs-font-family-title)); font-size: min(var(--cs-font-size-large-title), 9.5cqi); line-height: var(--cs-line-height-large-title); font-weight: var(--cs-font-weight-bold); letter-spacing: var(--cs-largetitle-tracking, -0.022em); text-wrap: balance; display: flex; align-items: baseline; gap: var(--cs-space-100); }
   .cs-largetitle h1:focus { outline: none; }
   /* Titel und Kopfaktionen teilen sich die Zeile: wird es eng (schmales Gerät, grosse Schrift), schrumpft der Titel
      wie bei iOS bis 9.5 % der Zeilenbreite und die Kapsel zeigt nur ihr Symbol (Name bleibt für Screenreader) */
   .cs-largetitle { container: cs-largetitle / inline-size; }
-  @container cs-largetitle (max-width: 22em) {
+  @container cs-largetitle (max-width: 22.5em) { /* Inhaltsbreite: 402 → 366, 390 → 354. Ab 390 passen Logo 36 + Titel 34 + Kapsel + Avatar 36 nicht nebeneinander */
     .cs-largetitle .cs-capsule__pill > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .cs-largetitle .cs-capsule__pill { padding-left: 10px; padding-right: 10px; }
   }
-  .cs-largetitle .cs-count { font-size: 1.375rem; }
+  .cs-largetitle .cs-count { font-size: var(--cs-type-16); } /* Zähler leise neben dem grossen Titel; 16 hält die Sicht bei vier Grössen */
+  /* PR 2: 16 vom grossen Titel zum ersten Block (Token --cs-largetitle-gap), Suchfeld und Filter bleiben 8 wie iOS */
+  .cs-largetitle + .cs-content > :first-child:not(.cs-search, .cs-chips-wrap, .cs-sticky) { margin-top: var(--cs-largetitle-gap, var(--cs-space-200)); }
 
   /* Linie: Seiten mit angehefteter Suche tragen die Linie unter der Suche */
   .cs-page--has-sticky .cs-topbar { box-shadow: none; }
@@ -121,10 +130,14 @@
   .cs-content.is-stale { opacity: .58; transition: opacity var(--cs-motion-duration-release); }
 
   /* ================= Sektionen ================= */
-  .cs-section { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--cs-space-150); margin: var(--cs-space-300) 0 var(--cs-space-075); padding: 0 var(--cs-section-inset); min-height: 20px; scroll-margin-top: 120px; }
+  .cs-section { display: flex; align-items: baseline; justify-content: space-between; gap: var(--cs-space-150); margin: var(--cs-space-400) 0 var(--cs-space-100); padding: 0 var(--cs-section-inset); min-height: 20px; scroll-margin-top: 120px; }
+  /* Abschnitt mit Textknopf (44er-Trefffläche, mittig um die Textzeile): 12 statt 8 Abstand zur Gruppe, damit die Fläche nicht in die erste Zeile ragt */
+  .cs-section:has(a, button) { margin-bottom: var(--cs-space-150); }
+  .cs-section { flex-wrap: wrap; } /* passt die Seite nicht neben den Titel, rückt sie in die nächste Zeile statt zu überlappen */
   .cs-section h2 { font-family: var(--cs-section-font); font-size: var(--cs-section-size); font-weight: var(--cs-section-weight); color: var(--cs-section-color); line-height: var(--cs-line-height-subhead); letter-spacing: 0; text-wrap: balance; }
-  .cs-section__side { color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .cs-section__link { color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); min-height: 44px; min-width: 44px; margin: -14px calc(-1 * var(--cs-space-100)) -6px 0; padding: 0 var(--cs-space-100); display: flex; align-items: center; justify-content: flex-end; border-radius: var(--cs-radius-200); }
+  /* PR 1: Summe im Abschnittskopf endet auf der Betragskante der Zeilen darunter (Zeilen-Innenrand statt Abschnitts-Einzug) */
+  .cs-section__side { color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: max(0px, calc(var(--cs-row-padding-x) - var(--cs-section-inset))); }
+  .cs-section__link { color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); min-height: 44px; min-width: 44px; margin: -12px calc(-1 * var(--cs-space-100)) -12px 0; padding: 0 var(--cs-space-100); display: flex; align-items: center; justify-content: flex-end; border-radius: var(--cs-radius-200); }
 
   /* ================= Gruppen und Zeilen ================= */
   .cs-group { background: var(--cs-color-bg-surface); border-radius: var(--cs-group-radius); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-group-border), var(--cs-group-shadow, 0 0 #0000); overflow: hidden; }
@@ -169,20 +182,20 @@
   /* Icon-Chip: gefüllt, Glyphe in der Kontrastfarbe der Datenfarbe */
   .cs-ichip { --cs-ichip-bg: var(--cs-color-bg-accent); --cs-ichip-fg: var(--cs-color-text-on-accent); flex: none; width: var(--cs-icon-chip-size); height: var(--cs-icon-chip-size); border-radius: var(--cs-icon-chip-radius); display: grid; place-items: center; background: var(--cs-ichip-bg); color: var(--cs-ichip-fg); }
   .cs-ichip .cs-i { width: calc(var(--cs-icon-chip-size) * .56); height: calc(var(--cs-icon-chip-size) * .56); stroke-width: 2; }
-  .cs-ichip--lg { --cs-icon-chip-size: 56px; border-radius: 28%; }
+  .cs-ichip--lg { --cs-icon-chip-size: 56px; border-radius: var(--cs-radius-max); }
   .cs-ichip--tile { --cs-icon-chip-size: 52px; }
   /* Erfundene Marke: App-Icon-Stil, r 22 %, Ring */
-  .cs-mark { --cs-mark-size: var(--cs-icon-chip-size); flex: none; width: var(--cs-mark-size); height: var(--cs-mark-size); border-radius: 22%; background: var(--cs-mark-bg); box-shadow: inset 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-ring-mark); display: grid; place-items: center; overflow: hidden; }
+  .cs-mark { --cs-mark-size: var(--cs-icon-chip-size); flex: none; width: var(--cs-mark-size); height: var(--cs-mark-size); border-radius: var(--cs-mark-radius, min(22%, var(--cs-radius-max))); background: var(--cs-mark-bg); box-shadow: inset 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-ring-mark); display: grid; place-items: center; overflow: hidden; }
   .cs-mark svg { width: 100%; height: 100%; }
   .cs-mark--md { --cs-mark-size: 40px; }
   .cs-mark--lg { --cs-mark-size: 56px; }
-  .cs-initials { width: var(--cs-icon-chip-size); height: var(--cs-icon-chip-size); min-width: 32px; min-height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); background: var(--cs-color-bg-fill); color: var(--cs-color-text-default); letter-spacing: 0; }
+  .cs-initials { width: max(var(--cs-icon-chip-size), 2.75em); height: max(var(--cs-icon-chip-size), 2.75em); min-width: 40px; min-height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); background: var(--cs-color-bg-fill); color: var(--cs-color-text-default); letter-spacing: 0; }
 
   /* Dokument-Vorschau */
-  .cs-thumb { position: relative; display: block; flex: none; width: 40px; height: 52px; border-radius: var(--cs-thumb-radius); overflow: hidden; background: var(--cs-color-bg-surface); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), var(--cs-shadow-sm); }
+  .cs-thumb { position: relative; display: block; flex: none; width: var(--cs-thumb-width); height: var(--cs-thumb-height); border-radius: var(--cs-thumb-radius); overflow: hidden; background: var(--cs-color-bg-surface); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), var(--cs-shadow-sm); }
   .cs-thumb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .cs-thumb__pages { position: absolute; right: 2px; bottom: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 4px; background: var(--cs-color-text-default); color: var(--cs-color-bg-surface); font-size: 12px; line-height: 16px; font-weight: var(--cs-font-weight-semibold); text-align: center; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-  .cs-thumb--lg { width: 132px; height: 172px; border-radius: var(--cs-radius-150); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), var(--cs-shadow-md); }
+  .cs-thumb--lg { width: 132px; height: 172px; border-radius: var(--cs-radius-control); box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator); }
   /* Bild (gezeichnet) */
   .cs-cover { position: relative; display: block; overflow: hidden; border-radius: var(--cs-cover-radius); background: var(--cs-color-bg-fill); box-shadow: inset 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-ring-mark); }
   .cs-cover svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -200,7 +213,7 @@
   .cs-pill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 var(--cs-space-100); border-radius: var(--cs-radius-100); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); white-space: nowrap; }
 
   /* ================= Kennzahlen ================= */
-  .cs-stats { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.25fr) minmax(0, .85fr); background: var(--cs-stat-bg); border-radius: var(--cs-stat-radius); padding: var(--cs-stat-padding-y) 0; box-shadow: 0 var(--cs-border-width-hairline) 0 var(--cs-stat-line); }
+  .cs-stats { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, .95fr); background: var(--cs-stat-bg); border-radius: var(--cs-stat-radius); padding: var(--cs-stat-padding-y) 0; box-shadow: 0 var(--cs-border-width-hairline) 0 var(--cs-stat-line); }
   .cs-stat { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0 var(--cs-space-150); }
   .cs-stats .cs-stat:first-child { padding-left: var(--cs-section-inset); }
   .cs-stat + .cs-stat::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; border-left: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
@@ -208,8 +221,9 @@
   .cs-stat__label { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); margin-top: var(--cs-space-025); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; /* zu schmal: Silbentrennung statt Notumbruch */ }
   .cs-stat__delta { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); font-weight: var(--cs-font-weight-medium); margin-top: var(--cs-space-025); text-wrap: balance; }
 
-  /* Sehr schmal (320 px, iPhone SE 1. Gen.): zwei Kennzahlen nebeneinander, die dritte als eigene Zeile darunter */
-  @container cs-app (max-width: 359px) {
+  /* Sehr schmal (320 px, iPhone SE 1. Gen.) oder grosse Systemschrift: zwei Kennzahlen nebeneinander, die dritte als
+     eigene Zeile darunter. In em, damit die Grenze mit der Textgrösse wächst (16 px: 358 px, Textgröße +2: 426 px) */
+  @container cs-app (max-width: 22.4em) {
     .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--cs-space-100); }
     .cs-stat__value { font-size: var(--cs-stat-value-size); }
     .cs-stats .cs-stat:nth-child(3) { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--cs-space-100); padding: var(--cs-space-100) 0 0 var(--cs-section-inset); border-top: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
@@ -238,11 +252,11 @@
   .cs-search__cancel { min-height: 44px; padding: 0 var(--cs-space-050) 0 var(--cs-space-100); margin-right: calc(-1 * var(--cs-space-050)); color: var(--cs-color-text-link); font-weight: var(--cs-font-weight-medium); white-space: nowrap; border-radius: var(--cs-radius-200); }
   .cs-search__cancel[hidden] { display: none; }
   .cs-search__field { position: relative; display: flex; align-items: center; gap: var(--cs-space-075); min-height: 44px; padding: 0 44px 0 var(--cs-space-150); cursor: text; }
-  .cs-search__field::before { content: ''; position: absolute; inset: 4px 0; border-radius: var(--cs-search-radius); background: var(--cs-color-bg-fill); z-index: -1; }
+  .cs-search__field::before { content: ''; position: absolute; inset: calc((44px - var(--cs-search-height)) / 2) 0; border-radius: var(--cs-search-radius); background: var(--cs-color-bg-fill); z-index: -1; }
   .cs-search__field { isolation: isolate; }
   .cs-search__field:focus-within::before { box-shadow: 0 0 0 2px var(--cs-color-focus-ring); }
-  .cs-search__field .cs-i { width: 17px; height: 17px; color: var(--cs-color-text-muted); stroke-width: 2.2; }
-  .cs-search input { flex: 1; min-width: 0; min-height: 36px; border: 0; outline: 0; background: transparent; font-size: var(--cs-font-size-body); letter-spacing: var(--cs-letter-spacing-body); }
+  .cs-search__field .cs-i { width: 18px; height: 18px; color: var(--cs-color-text-muted); stroke-width: 2.2; }
+  .cs-search input { text-overflow: ellipsis; flex: 1; min-width: 0; min-height: 36px; border: 0; outline: 0; background: transparent; font-size: var(--cs-font-size-prose); letter-spacing: var(--cs-letter-spacing-body); }
   .cs-search input:focus-visible { outline: none; }
   .cs-search input::placeholder { color: var(--cs-color-text-muted); opacity: 1; }
   .cs-search input::-webkit-search-cancel-button { display: none; }
@@ -253,27 +267,28 @@
   .cs-chips-wrap { position: relative; margin: 0 calc(-1 * var(--cs-page-margin)); }
   .cs-chips {
     display: flex; gap: var(--cs-space-100); overflow-x: auto; scrollbar-width: none; padding: 0 var(--cs-page-margin); scroll-padding-inline: var(--cs-page-margin);
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--cs-fade-start, 0px), #000 calc(100% - var(--cs-fade-end, 24px)), transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0, #000 var(--cs-fade-start, 0px), #000 calc(100% - var(--cs-fade-end, 24px)), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--cs-fade-start, 0px), #000 calc(100% - var(--cs-fade-end, 48px)), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 var(--cs-fade-start, 0px), #000 calc(100% - var(--cs-fade-end, 48px)), transparent 100%);
   }
   .cs-chips::-webkit-scrollbar { display: none; }
   .cs-chip { flex: none; min-height: 44px; display: flex; align-items: center; }
   .cs-chip__pill {
     min-height: var(--cs-chip-height); padding: var(--cs-space-050) var(--cs-space-150); border-radius: var(--cs-chip-radius); display: flex; align-items: center; gap: var(--cs-space-075);
-    font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); white-space: nowrap; letter-spacing: 0;
+    font-size: var(--cs-font-size-callout); font-weight: var(--cs-font-weight-medium); white-space: nowrap; letter-spacing: 0;
     background: var(--cs-chip-bg); color: var(--cs-chip-text); box-shadow: inset 0 0 0 1px var(--cs-chip-border);
     transition: background-color var(--cs-motion-spring-effects), color var(--cs-motion-spring-effects), transform var(--cs-motion-spring-effects-fast);
   }
   .cs-chip__count { font-variant-numeric: tabular-nums; color: inherit; opacity: .78; }
+  .cs-chip[aria-pressed="true"] .cs-chip__count { opacity: 1; } /* gewählt: Text der App auf der Fläche der App, mit .78 unter 4.5 */
   .cs-chip__check { width: 15px; height: 15px; stroke-width: 2.6; display: none; }
-  .cs-chip[aria-pressed="true"] .cs-chip__pill { background: var(--cs-chip-bg-selected); color: var(--cs-chip-text-selected); box-shadow: none; font-weight: var(--cs-font-weight-semibold); padding-left: var(--cs-space-100); }
-  .cs-chip[aria-pressed="true"] .cs-chip__check { display: block; }
+  /* Gewählt: gefüllt (Tinte, in ausgewogen und kräftig die Kernfarbe), ohne Haken (AK 12/13: kein Pastell mit Haken) */
+  .cs-chip[aria-pressed="true"] .cs-chip__pill { background: var(--cs-chip-bg-selected); color: var(--cs-chip-text-selected); box-shadow: none; font-weight: var(--cs-font-weight-semibold); }
   .cs-chip.is-pressed .cs-chip__pill { transform: scale(.96); }
   .cs-chip:focus-visible { outline: none; }
   .cs-chip:focus-visible .cs-chip__pill { outline: 2px solid var(--cs-color-focus-ring); outline-offset: 2px; }
   .cs-listmeta { display: flex; justify-content: space-between; align-items: center; min-height: 36px; color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); padding: 0 var(--cs-section-inset); }
   .cs-dayhead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cs-space-150); margin: var(--cs-space-250) 0 var(--cs-space-075); padding: 0 var(--cs-section-inset); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-section-weight); color: var(--cs-section-color); }
-  .cs-dayhead__sum { font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; }
+  .cs-dayhead__sum { font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); font-variant-numeric: tabular-nums; margin-right: max(0px, calc(var(--cs-row-padding-x) - var(--cs-section-inset))); }
 
   /* ================= Segment ================= */
   .cs-segment { position: relative; display: flex; padding: 0 2px; }
@@ -330,7 +345,8 @@
   .cs-hero > .cs-ichip, .cs-hero > .cs-mark { margin-bottom: var(--cs-space-150); }
   .cs-hero__title { font-family: var(--cs-font-family-text); font-size: var(--cs-font-size-title-3); line-height: var(--cs-line-height-title-3); font-weight: var(--cs-font-weight-semibold); letter-spacing: -0.012em; text-wrap: balance; max-width: 100%; }
   .cs-hero__title:focus { outline: none; }
-  .cs-hero__amount { font-family: var(--cs-font-family-hero); font-size: var(--cs-hero-size); font-weight: var(--cs-hero-weight); letter-spacing: -0.03em; line-height: 1.22; margin-top: var(--cs-space-075); font-variant-numeric: proportional-nums; font-variation-settings: 'opsz' 32; }
+  .cs-hero__amount { font-family: var(--cs-font-family-hero); font-size: var(--cs-hero-size); font-weight: var(--cs-hero-weight); letter-spacing: -0.03em; line-height: 1.22; margin-top: var(--cs-space-075); font-variant-numeric: tabular-nums; font-variation-settings: 'opsz' 32; }
+  .cs-hero__amount .cs-unit { font-size: var(--cs-type-22); }
   .cs-hero__sub { color: var(--cs-color-text-muted); margin-top: var(--cs-space-050); }
   .cs-hero .cs-status { margin-top: var(--cs-space-150); }
   .cs-hero--media { text-align: left; align-items: stretch; padding-top: var(--cs-space-150); }
@@ -352,6 +368,13 @@
   .cs-kv dd { flex: 1; min-width: 0; display: flex; justify-content: flex-end; align-items: center; gap: var(--cs-space-100); font-weight: var(--cs-font-weight-medium); text-align: right; }
   .cs-kv__value { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cs-kv__value--num { font-variant-numeric: tabular-nums; }
+  /* Lange Werte gestapelt: Bezeichnung oben, Wert links darunter (VN 21) */
+  .cs-kv__row--stack { flex-direction: column; align-items: stretch; gap: var(--cs-space-025); }
+  .cs-kv__row--stack dt { max-width: none; }
+  .cs-kv__row--stack dd { justify-content: space-between; text-align: left; }
+  .cs-kv__row--stack .cs-kv__btn { flex: 1; justify-content: space-between; }
+  /* 320 px: Bezeichnung nur so breit wie ihr Text, damit lange Werte (Absender mit Marke) nicht mitten im Wort brechen */
+  @container cs-app (max-width: 359px) { .cs-kv dt { min-width: 0; } }
   .cs-kv dd .cs-i { width: 18px; height: 18px; color: var(--cs-color-text-muted); }
   .cs-kv__swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
   .cs-kv__btn { display: flex; align-items: center; gap: var(--cs-space-100); color: inherit; font-weight: inherit; min-width: 0; }
@@ -372,16 +395,18 @@
   .cs-card.is-pressed { transform: scale(var(--cs-press-scale)); }
   .cs-card.is-pressed .cs-cover { border-radius: calc(var(--cs-cover-radius) - var(--cs-press-radius-step)); }
   .cs-card__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: var(--cs-font-weight-semibold); line-height: var(--cs-line-height-headline); margin-top: var(--cs-space-100); text-wrap: pretty; }
-  .cs-card__meta { display: flex; align-items: center; gap: var(--cs-space-075); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); margin-top: var(--cs-space-025); white-space: nowrap; }
+  .cs-card__meta { display: flex; align-items: center; gap: var(--cs-space-075); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); margin-top: var(--cs-space-025); white-space: nowrap; min-width: 0; }
+  @container cs-app (max-width: 359px) { .cs-card__meta { white-space: normal; align-items: flex-start; } } /* 320 mit Body 17 (D): umbrechen statt überlaufen */
   .cs-card__meta .cs-i { width: 15px; height: 15px; }
 
   /* ================= Tab-Leiste ================= */
   .cs-tabbar {
     flex: none; position: relative; z-index: var(--cs-z-nav); display: flex;
-    min-height: calc(var(--cs-tabbar-height) + var(--cs-safe-bottom)); padding: 0 var(--cs-corner-safe) var(--cs-safe-bottom);
+    /* ohne Home-Indikator (Desktop-Browser, Querformat) 6 px Luft unter der Beschriftung */
+    min-height: calc(var(--cs-tabbar-height) + max(var(--cs-safe-bottom), 6px)); padding: 0 var(--cs-corner-safe) max(var(--cs-safe-bottom), 6px);
     background: var(--cs-color-bg-chrome); box-shadow: 0 calc(-1 * var(--cs-border-width-hairline)) 0 var(--cs-color-border-separator);
   }
-  .cs-tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding-top: 5px; color: var(--cs-color-text-muted); transition: color var(--cs-motion-duration-tab); }
+  .cs-tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--cs-tabbar-gap); padding-top: 3px; color: var(--cs-color-text-muted); transition: color var(--cs-motion-duration-tab); }
   .cs-tab__icon { position: relative; display: grid; color: var(--cs-color-text-subtle); transition: transform var(--cs-motion-spring-spatial-fast), color var(--cs-motion-spring-effects); }
   .cs-tab .cs-i { width: var(--cs-tabbar-icon-size); height: var(--cs-tabbar-icon-size); stroke-width: var(--cs-tabbar-stroke); }
   .cs-tab__label { font-size: var(--cs-font-size-tab); line-height: 1.17; font-weight: var(--cs-font-weight-medium); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -403,24 +428,33 @@
   .cs-sheet {
     /* schwebend: seitlich und unten Abstand, Ecken konzentrisch zum Display */
     position: absolute; left: var(--cs-sheet-inset); right: var(--cs-sheet-inset); bottom: var(--cs-sheet-gap); height: calc(92% - var(--cs-sheet-gap)); display: flex; flex-direction: column;
-    background: var(--cs-color-bg-surface); border-radius: var(--cs-sheet-radius-floating); box-shadow: 0 0 0 1px rgb(0 0 0 / .08);
+    background: var(--cs-color-bg-surface); border-radius: var(--cs-sheet-radius-top) var(--cs-sheet-radius-top) var(--cs-sheet-radius-floating) var(--cs-sheet-radius-floating); box-shadow: 0 0 0 1px rgb(0 0 0 / .08);
     transform: translateY(calc(100% + var(--cs-sheet-gap))); transition: transform var(--cs-motion-duration-sheet) var(--cs-motion-easing-standard);
     overscroll-behavior: contain; outline: none;
   }
   .cs-sheet.is-dragging, .cs-sheet-layer.is-dragging .cs-scrim { transition: none; }
   .cs-sheet-layer.is-dragging { user-select: none; -webkit-user-select: none; }
-  .cs-sheet__grab { flex: none; height: 22px; display: grid; place-items: center; cursor: grab; touch-action: none; }
+  .cs-sheet__grab { flex: none; height: 22px; display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
   .cs-sheet__grab span { width: var(--cs-grabber-width); height: var(--cs-grabber-height); border-radius: 3px; background: var(--cs-color-indicator-handle); margin-top: -2px; }
   .cs-sheet__head { flex: none; display: flex; align-items: center; gap: var(--cs-space-150); min-height: 52px; padding: 0 var(--cs-space-100) var(--cs-space-050) var(--cs-space-250); touch-action: none; }
   .cs-sheet:focus-visible, .cs-sheet__head h2:focus { outline: none; }
   .cs-sheet__head h2 { flex: 1; font-family: var(--cs-font-family-title); font-size: var(--cs-font-size-title-3); font-weight: var(--cs-font-weight-bold); letter-spacing: -0.015em; }
   .cs-sheet__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--cs-space-050) var(--cs-space-200) var(--cs-space-400); }
   .cs-sheet__snap { display: none; }
-  /* Unten fixierte Hauptaktion: Kapsel, im Eckbereich mindestens 16 px vom Rand */
-  .cs-footer .cs-btn, .cs-confirm__actions .cs-btn { border-radius: 999px; }
+  /* Unten fixierte Hauptaktion: Form der Richtung (A bis C, F straff mit Radius des Knopfs; D und E Kapsel), im
+     Eckbereich mindestens 16 px vom Rand */
+  .cs-footer .cs-btn, .cs-confirm__actions .cs-btn { border-radius: var(--cs-button-radius); }
   .cs-sheet .cs-group { background: var(--cs-color-bg-page); }
   .cs-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cs-space-050); margin-bottom: var(--cs-space-200); }
+  @container cs-app (max-width: 359px) { .cs-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } } /* 320: „Aufbewahrung“ passt nicht in ein Viertel */
   .cs-tile { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--cs-space-100); padding: var(--cs-space-150) 0 var(--cs-space-100); border-radius: var(--cs-radius-300); min-height: 92px; min-width: 0; transition: background-color var(--cs-motion-spring-effects), transform var(--cs-motion-spring-effects-fast), border-radius var(--cs-motion-spring-effects-fast); }
+  .cs-tile__icon { width: 28px; height: 28px; color: var(--cs-color-text-default); stroke-width: 1.6; } /* nur Glyphe, kein Farbkästchen (Runde 9) */
+  .cs-tile__glyph { position: relative; display: grid; place-items: center; }
+  .cs-tile__glyph .cs-badge { left: 18px; top: -6px; box-shadow: 0 0 0 2px var(--cs-color-bg-surface); }
+  /* App-Bereich im Mehr-Sheet (moreExtra): unter den Kacheln, vor Profil und Einstellungen */
+  .cs-sheet__top { margin-bottom: var(--cs-space-200); }
+  .cs-sheet__extra { display: grid; gap: var(--cs-space-200); margin-bottom: var(--cs-space-300); }
+  .cs-sheet__extra > .cs-section { margin-top: 0; }
   .cs-tile.is-pressed { background: var(--cs-color-bg-pressed); transform: scale(var(--cs-press-scale)); border-radius: calc(var(--cs-radius-300) - var(--cs-press-radius-step)); }
   /* Beschriftung bleibt in der eigenen Kachel: lange Wörter trennen auf zwei Zeilen statt in die Nachbarkachel zu laufen */
   .cs-tile__label { font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); text-align: center; line-height: 1.2; max-width: 100%; padding: 0 2px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -451,20 +485,23 @@
   .cs-skel { display: block; background: var(--cs-color-bg-skeleton); border-radius: var(--cs-radius-100); }
   .cs-skel--chip { width: var(--cs-icon-chip-size); height: var(--cs-icon-chip-size); border-radius: var(--cs-icon-chip-radius); justify-self: center; }
   .cs-skel-lines { display: grid; gap: var(--cs-space-100); }
-  .cs-loading { display: inline-flex; align-items: center; gap: var(--cs-space-075); min-height: 28px; padding: 0 var(--cs-space-150); border-radius: var(--cs-radius-full); background: var(--cs-color-bg-fill); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); }
+  .cs-loading { display: inline-flex; align-items: center; gap: var(--cs-space-075); min-height: 28px; padding: 0 var(--cs-space-150); border-radius: var(--cs-radius-control); background: var(--cs-color-bg-fill); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); }
   .cs-loading .cs-i { width: 15px; height: 15px; animation: cs-spin .8s linear infinite; }
 
   /* ================= Bausteine-Seite ================= */
   .cs-kit h2.cs-kit__h { margin: var(--cs-space-300) var(--cs-section-inset) var(--cs-space-100); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-muted); }
   .cs-pane { background: var(--cs-color-bg-surface); border-radius: var(--cs-group-radius); padding: var(--cs-space-200); }
-  .cs-swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--cs-space-075); }
-  .cs-swatch { height: 44px; border-radius: var(--cs-radius-150); display: flex; align-items: flex-end; padding: var(--cs-space-050) var(--cs-space-075); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; letter-spacing: 0; }
-  .cs-swatch.is-role { box-shadow: 0 0 0 2px var(--cs-color-bg-surface), 0 0 0 4px var(--cs-color-text-default); }
-  .cs-tokline { display: flex; justify-content: space-between; align-items: center; gap: var(--cs-space-150); min-height: 40px; font-size: var(--cs-font-size-subhead); }
+  .cs-swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--cs-space-100); }
+  .cs-swatch { height: 56px; border-radius: var(--cs-radius-150); display: flex; align-items: flex-start; padding: var(--cs-space-100); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .cs-swatch.is-role { outline: 2px solid var(--cs-color-text-default); outline-offset: 2px; } /* Ring in der halben Lücke (8): 2 Luft, 2 Ring, 4 frei zum Nachbarn */
+  .cs-tokline { display: flex; justify-content: space-between; align-items: center; gap: var(--cs-space-200); min-height: 48px; padding: var(--cs-space-050) 0; font-size: var(--cs-font-size-subhead); }
   .cs-tokline + .cs-tokline { border-top: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
   .cs-tokline code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: var(--cs-font-size-subhead); color: var(--cs-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .cs-tokline b { font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: var(--cs-space-075); white-space: nowrap; }
   .cs-tokline i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 .5px var(--cs-color-border-ring-mark); flex: none; }
+  .cs-tokline--role b { display: grid; grid-template-columns: 14px auto; justify-content: end; column-gap: var(--cs-space-100); row-gap: 2px; align-items: center; text-align: right; white-space: normal; }
+  .cs-tokline--role b span { font-family: 'Geist Mono', ui-monospace, monospace; letter-spacing: 0; }
+  .cs-tokline--role b small { grid-column: 1 / -1; justify-self: end; font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-regular); color: var(--cs-color-text-muted); }
   .cs-accentrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75em, 1fr)); /* bricht um, statt App-Namen zu quetschen */ gap: var(--cs-space-100); }
   .cs-accentrow li { display: flex; flex-direction: column; gap: var(--cs-space-050); min-width: 0; }
   .cs-accentrow .cs-accentrow__solid { min-height: 36px; border-radius: var(--cs-radius-200); display: grid; place-items: center; font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); }
@@ -479,12 +516,13 @@
   @container cs-app (min-width: 900px) {
     .cs-tabbar { display: none; }
     .cs-toast-layer { bottom: calc(var(--cs-space-300) + var(--cs-toast-lift, 0px)); }
+    .cs-sidenav > * { flex-shrink: 0; }
     .cs-sidenav {
       display: flex; flex-direction: column; flex: none; width: var(--cs-sidenav-width); padding: var(--cs-space-150) var(--cs-space-150) var(--cs-space-200); gap: 2px;
       background: var(--cs-color-bg-chrome); box-shadow: var(--cs-border-width-hairline) 0 0 var(--cs-color-border-separator); overflow-y: auto; z-index: var(--cs-z-nav);
       padding-top: calc(var(--cs-safe-top) + var(--cs-space-150));
     }
-    .cs-sidenav__brand { display: flex; align-items: center; gap: var(--cs-space-150); min-height: 44px; padding: 0 var(--cs-space-100); margin-bottom: var(--cs-space-150); font-weight: var(--cs-font-weight-bold); font-size: 1.0625rem; letter-spacing: -0.012em; font-family: var(--cs-font-family-title); }
+    .cs-sidenav__brand { display: flex; align-items: center; gap: var(--cs-space-150); min-height: 44px; padding: 0 var(--cs-space-100); margin-bottom: var(--cs-space-150); font-weight: var(--cs-font-weight-bold); font-size: var(--cs-type-17); letter-spacing: -0.012em; font-family: var(--cs-font-family-title); }
     .cs-sidenav__brand .cs-logo { width: 28px; height: 28px; }
     .cs-sidenav__head { font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-muted); padding: var(--cs-space-200) var(--cs-space-150) var(--cs-space-050); }
     .cs-sidenav__item { display: flex; align-items: center; gap: var(--cs-space-150); min-height: 36px; padding: 0 var(--cs-space-150); border-radius: var(--cs-radius-150); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); color: var(--cs-color-text-muted); transition: background-color var(--cs-motion-duration-release); }
@@ -495,6 +533,8 @@
     .cs-sidenav__me { margin-top: auto; display: flex; align-items: center; gap: var(--cs-space-150); min-height: 44px; padding: 0 var(--cs-space-100); font-size: var(--cs-font-size-subhead); border-radius: var(--cs-radius-150); }
     .cs-topbar .cs-logo, .cs-largetitle .cs-logo { display: none; }
     .cs-topbar__inner, .cs-largetitle { max-width: var(--cs-content-max-dashboard); margin: 0 auto; width: 100%; padding-left: var(--cs-page-margin); padding-right: var(--cs-page-margin); }
+    /* PR 5: Kopf auf der Inhaltsspalte; schmale Seiten (Listen, Paper) haben die Listenbreite */
+    .cs-page:not(:has(.cs-content--wide)) :is(.cs-topbar__inner, .cs-largetitle) { max-width: var(--cs-content-max-list); }
     .cs-content { max-width: var(--cs-content-max-list); margin: 0 auto; width: 100%; }
     .cs-content--wide { max-width: var(--cs-content-max-dashboard); }
     .cs-sticky { padding-left: max(var(--cs-page-margin), calc((100% - var(--cs-content-max-list)) / 2 + var(--cs-page-margin))); padding-right: max(var(--cs-page-margin), calc((100% - var(--cs-content-max-list)) / 2 + var(--cs-page-margin))); }
@@ -593,17 +633,17 @@
   .cs-msghead__who b { font-weight: var(--cs-font-weight-semibold); }
   .cs-msghead__who span { font-size: var(--cs-font-size-subhead); color: var(--cs-color-text-muted); }
   .cs-steps { counter-reset: cs-step; display: grid; gap: var(--cs-space-150); }
-  .cs-steps li { position: relative; padding-left: 40px; min-height: 28px; text-wrap: pretty; }
-  .cs-steps li::before { counter-increment: cs-step; content: counter(cs-step); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; }
+  .cs-steps li { position: relative; padding-left: 28px; min-height: 28px; text-wrap: pretty; }
+  .cs-steps li::before { counter-increment: cs-step; content: counter(cs-step) '.'; position: absolute; left: 0; top: 0; width: 28px; color: var(--cs-color-text-muted); font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; } /* Nummer als Text, kein Kreis (Runde 9) */
   .cs-hero__sub .cs-mark, .cs-hero__sub .cs-i { flex: none; }
   .cs-hero__sub .cs-i { width: 17px; height: 17px; }
 
   .cs-field textarea { min-height: 112px; padding: var(--cs-space-150); line-height: var(--cs-line-height-body); resize: vertical; font-variant-numeric: normal; display: block; }
 
   /* ================= Leisten-Kapsel (eine Hauptaktion) ================= */
-  .cs-capsule { flex: none; min-height: 44px; min-width: 44px; justify-content: center; display: flex; align-items: center; padding: 0 var(--cs-space-050); margin-right: var(--cs-space-100); border-radius: var(--cs-radius-full); }
-  .cs-capsule__pill { display: inline-flex; align-items: center; gap: var(--cs-space-050); min-height: 32px; padding: var(--cs-space-050) var(--cs-space-150) var(--cs-space-050) var(--cs-space-100); border-radius: var(--cs-radius-full); background: color-mix(in srgb, var(--cs-color-bg-accent) 14%, var(--cs-color-bg-surface)); color: var(--cs-color-text-link); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); letter-spacing: 0; white-space: nowrap; transition: transform var(--cs-motion-spring-effects-fast), background-color var(--cs-motion-spring-effects); }
-  .cs-capsule__pill .cs-i { width: 16px; height: 16px; stroke-width: 2.4; color: var(--cs-color-text-accent); } /* Kopfaktion getönt, nie gefüllt */
+  .cs-capsule { flex: none; min-height: 44px; min-width: 44px; justify-content: center; display: flex; align-items: center; padding: 0 var(--cs-space-050) 0 0; margin-right: 0; border-radius: var(--cs-capsule-radius, var(--cs-radius-full)); } /* links kein Hit-Polster: der Titel braucht die 4 px */
+  .cs-capsule__pill { display: inline-flex; align-items: center; gap: var(--cs-space-075); min-height: var(--cs-capsule-height); padding: var(--cs-space-050) var(--cs-capsule-pad-x) var(--cs-space-050) calc(var(--cs-capsule-pad-x) - 2px); border-radius: var(--cs-capsule-radius, var(--cs-radius-full)); background: color-mix(in srgb, var(--cs-color-bg-accent) 14%, var(--cs-color-bg-surface)); color: var(--cs-color-text-link); font-size: var(--cs-font-size-callout); font-weight: var(--cs-font-weight-semibold); letter-spacing: 0; white-space: nowrap; transition: transform var(--cs-motion-spring-effects-fast), background-color var(--cs-motion-spring-effects); }
+  .cs-capsule__pill .cs-i { width: var(--cs-capsule-icon); height: var(--cs-capsule-icon); stroke-width: 2.2; color: var(--cs-color-text-accent); } /* Kopfaktion getönt, nie gefüllt */
   .cs-capsule.is-pressed .cs-capsule__pill { transform: scale(var(--cs-press-scale)); }
   .cs-capsule:focus-visible { outline-offset: -2px; }
   /* Schmal: Kapsel nur mit Symbol, der Titel hat Vorrang. Der Text bleibt als Name für Screenreader. */
@@ -634,7 +674,6 @@
   .cs-suggest-entry { margin-top: var(--cs-space-200); }
   .cs-row__icon { width: 22px; height: 22px; color: var(--cs-color-text-muted); stroke-width: 1.75; }
   .cs-intro { display: flex; gap: var(--cs-space-100); align-items: flex-start; margin-top: var(--cs-space-200); padding: 0 var(--cs-section-inset); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); text-wrap: pretty; }
-  .cs-intro .cs-i { width: 17px; height: 17px; margin-top: 1px; }
   .cs-group--suggest > li:not([hidden]) ~ li::before { left: var(--cs-row-padding-x); }
   .cs-suggest { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--cs-space-100); padding: var(--cs-space-200) var(--cs-row-padding-x); min-width: 0; }
   .cs-suggest__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--cs-row-gap); }
@@ -648,8 +687,9 @@
   .cs-suggest__to { display: inline-flex; align-items: center; gap: var(--cs-space-075); font-weight: var(--cs-font-weight-semibold); min-width: 0; }
   .cs-suggest__to .cs-i--inline { margin-right: 0; width: 16px; height: 16px; color: var(--cs-color-text-muted); }
   .cs-suggest__why { font-size: var(--cs-font-size-subhead); line-height: var(--cs-line-height-subhead); color: var(--cs-color-text-muted); text-wrap: pretty; }
-  .cs-suggest__check { display: inline-flex; align-items: center; gap: var(--cs-space-050); color: var(--cs-color-text-warning); font-weight: var(--cs-font-weight-semibold); }
-  .cs-suggest__check .cs-i { width: 14px; height: 14px; stroke-width: 2.4; }
+  /* KI-Herkunft und Unsicherheit nur als Text (Runde 9): „Vorschlag.“ bzw. „Vorschlag, unsicher, bitte prüfen.“ */
+  .cs-suggest__origin { font-weight: var(--cs-font-weight-semibold); color: var(--cs-color-text-default); }
+  .cs-suggest__check { color: var(--cs-color-text-warning); }
   .cs-suggest__src { display: flex; align-items: center; gap: var(--cs-space-100); min-height: 44px; margin: calc(-1 * var(--cs-space-050)) calc(-1 * var(--cs-space-100)); padding: 0 var(--cs-space-100); border-radius: var(--cs-radius-200); color: var(--cs-color-text-link); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-medium); }
   .cs-suggest__src > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cs-suggest__src > .cs-i:first-child { width: 17px; height: 17px; color: var(--cs-color-text-accent); }
@@ -663,7 +703,6 @@
   .cs-row--danger { display: flex; justify-content: center; gap: var(--cs-space-075); color: var(--cs-color-text-negative); font-weight: var(--cs-font-weight-semibold); }
   .cs-row--danger .cs-i { width: 18px; height: 18px; }
   .cs-footer__hint { display: flex; align-items: center; justify-content: center; gap: var(--cs-space-075); margin: 0 0 var(--cs-space-100); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); }
-  .cs-footer__hint .cs-i { width: 16px; height: 16px; color: var(--cs-color-text-warning); }
   .cs-footnote { margin-top: var(--cs-space-150); text-align: center; color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); }
   .cs-empty .cs-empty__title { color: var(--cs-color-text-default); font-weight: var(--cs-font-weight-semibold); margin-bottom: 0; }
   .cs-empty .cs-empty__title + p { margin-top: var(--cs-space-050); }
@@ -695,8 +734,8 @@
 
   /* ================= Bewegung (Kit) ================= */
   .cs-motiondemo { display: flex; align-items: center; gap: var(--cs-space-200); margin: var(--cs-space-200) 0 var(--cs-space-100); }
-  .cs-motiondemo__track { position: relative; flex: 1; height: 28px; border-radius: 14px; background: var(--cs-color-bg-fill); }
-  .cs-motiondemo__dot { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--cs-color-bg-accent); transition: left var(--cs-motion-duration-spatial-slow) var(--cs-motion-easing-spatial); }
+  .cs-motiondemo__track { position: relative; flex: 1; height: 28px; border-radius: 8px; background: var(--cs-color-bg-fill); }
+  .cs-motiondemo__dot { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 6px; background: var(--cs-color-bg-accent); transition: left var(--cs-motion-duration-spatial-slow) var(--cs-motion-easing-spatial); }
   .cs-motiondemo.is-on .cs-motiondemo__dot { left: calc(100% - 26px); }
   .cs-motiondemo__fade { width: 28px; height: 28px; border-radius: var(--cs-radius-150); background: var(--cs-color-bg-accent); opacity: .2; transition: opacity var(--cs-motion-duration-effects-slow) var(--cs-motion-easing-effects); }
   .cs-motiondemo.is-on .cs-motiondemo__fade { opacity: 1; }
@@ -707,6 +746,7 @@
   /* Bausteine */
   .cs-kit__sec > .cs-pane, .cs-kit__sec > .cs-group, .cs-kit__sec > .cs-stats { margin-top: 0; }
   .cs-swatch span { line-height: 1; }
+  @container style(--cs-v-ios: on) { .cs-swatch { font-size: .8125rem; } } /* D: Subhead 15 passt auf 320 nicht in ein Sechstel */
   .cs-legend--kit { margin-top: 0; }
   .cs-typeramp .cs-tokline { min-height: 44px; }
   .cs-ty-lt { font-family: var(--cs-font-family-title); font-size: var(--cs-font-size-large-title); line-height: var(--cs-line-height-large-title); font-weight: var(--cs-font-weight-bold); letter-spacing: var(--cs-largetitle-tracking, -0.022em); }
@@ -739,32 +779,9 @@
   .cs-swipe__done .cs-i { width: 22px; height: 22px; stroke-width: 2.6; transition: transform var(--cs-motion-spring-effects-fast); }
   .cs-li--swipe.is-armed-done .cs-swipe__done .cs-i { transform: scale(1.2); }
 
-  /* ================= Kalender ================= */
-  .cs-evtime { display: grid; justify-items: end; min-width: 44px; font-variant-numeric: tabular-nums; line-height: 1.2; }
-  .cs-evtime b { font-weight: var(--cs-font-weight-semibold); font-size: var(--cs-font-size-subhead); }
-  .cs-evtime span { color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); }
-  .cs-row--event .cs-row__body { padding-left: var(--cs-space-150); box-shadow: inset 3px 0 0 var(--c); }
-  .cs-row--event .cs-row__subtitle .cs-i { width: 14px; height: 14px; }
-  .cs-agenda { --cs-hour: 3.5rem; position: relative; height: calc(var(--hours) * var(--cs-hour) + var(--cs-space-200)); margin-top: var(--cs-space-100); }
-  .cs-agenda__grid { position: absolute; inset: 0; }
-  .cs-agenda__hour { position: absolute; left: 0; right: 0; top: calc(var(--s) * var(--cs-hour)); border-top: var(--cs-border-width-hairline) solid var(--cs-color-border-separator); }
-  .cs-agenda__hour span { position: absolute; top: -.6em; left: 0; padding-right: var(--cs-space-100); background: var(--cs-color-bg-page); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-variant-numeric: tabular-nums; }
-  .cs-agenda__now { position: absolute; left: 3rem; right: 0; top: calc(var(--s) * var(--cs-hour)); border-top: 2px solid var(--cs-color-indicator-negative); z-index: 2; }
-  .cs-agenda__now span { position: absolute; left: -3rem; top: -.7em; padding: 0 4px; border-radius: 6px; background: var(--cs-color-indicator-negative); color: #fff; font-size: var(--cs-font-size-badge); font-weight: var(--cs-font-weight-semibold); font-variant-numeric: tabular-nums; }
-  .cs-agenda__events { position: absolute; inset: 0 0 0 3.5rem; }
-  .cs-agenda__ev { position: absolute; left: 0; right: 0; top: calc(var(--s) * var(--cs-hour) + 1px); height: calc(var(--d) * var(--cs-hour) - 3px); min-height: 2.75rem; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0 var(--cs-space-150); border-radius: var(--cs-radius-150); background: var(--cs-color-bg-surface); box-shadow: inset 3px 0 0 var(--c), 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator); }
-  .cs-agenda__title { font-weight: var(--cs-font-weight-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cs-agenda__meta { color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  /* ================= Paper: Ablegen-Moment ================= */
-  .cs-stamp { position: absolute; left: 50%; top: 46%; display: grid; justify-items: center; padding: 6px 12px; border: 2.5px solid var(--cs-color-text-accent); border-radius: 8px; color: var(--cs-color-text-accent); background: rgb(255 255 255 / .9); font-size: var(--cs-font-size-subhead); line-height: 1.15; text-transform: uppercase; letter-spacing: .06em; transform: translate(-50%, -50%) rotate(-9deg) scale(1.7); opacity: 0; transition: transform var(--cs-motion-spring-effects), opacity 120ms linear; }
-  .cs-stamp b { font-weight: 800; font-size: 1.1em; }
-  .cs-stamp span { font-size: .78em; letter-spacing: .04em; text-transform: none; font-weight: var(--cs-font-weight-semibold); white-space: nowrap; }
-  .is-stamped .cs-stamp { transform: translate(-50%, -50%) rotate(-9deg) scale(1); opacity: 1; }
   .cs-btn[disabled] { opacity: .5; pointer-events: none; }
   .cs-sheet__lead { color: var(--cs-color-text-muted); margin: 0 0 var(--cs-space-150) var(--cs-section-inset); font-size: var(--cs-font-size-subhead); }
   @media (prefers-reduced-motion: reduce) {
-    .cs-stamp { transform: translate(-50%, -50%) rotate(-9deg); transition: opacity 150ms linear; }
     .cs-li--swipe > .cs-row { transition: none; }
   }
 
@@ -772,9 +789,7 @@
      Das Theme setzt --cs-v-list, --cs-v-chip, --cs-v-stats, --cs-v-paper; gleiche Komponenten und gleiches Markup,
      die Ausprägung wählt eine Style Query. Ohne Unterstützung bleibt die Grundform (A). */
   .cs-ichip { color: var(--cs-ichip-fg); }
-  @container style(--cs-v-chip: tinted) {
-    .cs-ichip { background: color-mix(in srgb, var(--cs-ichip-bg) 15%, var(--cs-color-bg-surface)); color: var(--cs-ichip-glyph, var(--cs-color-text-accent)); }
-  }
+  /* Pastell-Variante (tinted) entfällt seit Runde 9: Icon-Chips gefüllt (filled) oder nur Glyphe (glyph) */
   @container style(--cs-v-chip: glyph) {
     .cs-ichip { background: transparent; color: var(--cs-ichip-glyph, var(--cs-color-text-accent)); }
     .cs-ichip .cs-i { width: var(--cs-icon-chip-size); height: var(--cs-icon-chip-size); stroke-width: 1.75; }
@@ -782,7 +797,7 @@
   }
   @container style(--cs-v-list: flat) {
     .cs-group { background: transparent; box-shadow: inset 0 var(--cs-border-width-hairline) 0 var(--cs-color-border-separator), inset 0 calc(-1 * var(--cs-border-width-hairline)) 0 var(--cs-color-border-separator); }
-    .cs-section { margin-top: var(--cs-space-250); }
+    .cs-section { margin-top: var(--cs-space-400); } /* Abstand zwischen Gruppen 32, auch flach */
     .cs-row.is-pressed { background: var(--cs-color-bg-fill); }
     /* Wischbare Zeilen decken die Aktionen mit dem Seitengrund ab, nicht mit Weiss (sonst weisse Inseln in kräftig) */
     .cs-li--swipe > .cs-row { background: var(--cs-color-bg-page); }
@@ -795,22 +810,16 @@
     .cs-stats > .cs-stat .cs-stat__value { font-size: var(--cs-stat-value-size); letter-spacing: 0; font-variant-numeric: tabular-nums; }
     .cs-stats > .cs-stat .cs-stat__label, .cs-stats > .cs-stat .cs-stat__delta { margin: 0; white-space: nowrap; }
   }
-  @container style(--cs-v-paper: stack) {
-    /* Blatt-Vorschau gestapelt: zwei Blätter versetzt dahinter, nie gedreht */
-    .cs-thumb { overflow: visible; box-shadow: 0 0 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 3px 3px 0 0 var(--cs-color-bg-surface), 3px 3px 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 6px 6px 0 0 var(--cs-color-bg-surface), 6px 6px 0 var(--cs-border-width-hairline) var(--cs-color-border-separator), 0 4px 10px -4px rgb(70 50 20 / .25); }
-    .cs-thumb > svg { border-radius: inherit; }
-    .cs-stamp { padding: 8px 16px; border-width: 3.5px; font-size: var(--cs-font-size-body); font-family: 'Bricolage Grotesque', var(--cs-font-family-text); }
-  }
 
   /* ================= Farbstufen =================
      --cs-v-accent (tokens/base.css, zur Laufzeit über data-cs-farbe):
      zurueckhaltend = Farbe nur in Logo, aktivem Tab, Hauptknopf und Punkten.
      ausgewogen (Standard) = dazu Kennzahlen und Sektionsköpfe in App-Farbe, app-eigene Icon-Chips in der App-Palette,
-       Vorschlags-Zeile getönt, aktiver Tab als getönte Pille.
-     kraeftig = dazu getönter Seiten-, Kopf- und Tab-Grund (Karten bleiben weiss), stärker getönte Kennzahl-Karte,
+       aktiver Tab mit gefülltem Symbol (ohne Pille).
+     kraeftig = dazu getönter Seiten-, Kopf- und Tab-Grund (Karten bleiben weiss), getönte Kennzahl-Karte,
        Links und Chevrons in App-Farbe. Die getönten Gründe kommen aus color.js (feste Chroma, Kontrast geprüft).
-     Kategorien behalten ihre Datenfarben. Geld bestätigen bleibt Tinte. In keiner Stufe: Verläufe, Glas,
-     farbige Kartenränder, dunkle Flächen. Kontrast: Text ≥4.5, Grafik ≥3. */
+     Kategorien behalten ihre Datenfarben. Geld bestätigen bleibt Tinte. A bis C in keiner Stufe: Verläufe, Glas,
+     farbige Kartenränder, dunkle Flächen (D bis F: eigene Regeln, Block „Richtungen D bis F“). Kontrast: Text ≥4.5, Grafik ≥3. */
   .cs-ichip--own { --cs-ichip-bg: var(--cs-own-bg); --cs-ichip-fg: var(--cs-own-fg); --cs-ichip-glyph: var(--cs-own-glyph); }
   @container style(--cs-v-accent: ausgewogen) or style(--cs-v-accent: kraeftig) {
     .cs-app {
@@ -818,13 +827,12 @@
       --cs-color-focus-ring: var(--cs-color-focus-accent);
       --cs-color-text-negative: var(--cs-color-negative-app);
       --cs-color-indicator-negative: var(--cs-color-negative-app);
-      --cs-chip-bg-selected: var(--cs-chip-bg-selected-color, var(--cs-color-bg-accent-soft));
-      --cs-chip-text-selected: var(--cs-chip-text-selected-color, var(--cs-color-text-accent-tint));
+      --cs-chip-bg-selected: var(--cs-chip-bg-selected-color, var(--cs-color-bg-accent));
+      --cs-chip-text-selected: var(--cs-chip-text-selected-color, var(--cs-color-text-on-accent));
       --cs-section-color: var(--cs-color-text-accent-tint);
     }
-    /* Tab-Leiste: aktives Icon gefüllt auf getönter Pille */
+    /* Tab-Leiste: aktives Icon gefüllt (ohne Pille; die getönte Pille bleibt E vorbehalten) */
     .cs-tab[aria-current="page"] .cs-i { fill-opacity: .32; }
-    .cs-tab[aria-current="page"] .cs-tab__icon { background: var(--cs-color-bg-accent-soft); border-radius: 999px; padding: 2px 14px; margin: -2px 0; }
     /* Segmente: gewählter Teil getönt */
     .cs-segment__thumb { background: var(--cs-color-bg-accent-soft); box-shadow: none; }
     .cs-segment button[aria-pressed="true"] { color: var(--cs-color-text-accent-tint); }
@@ -834,14 +842,14 @@
     .cs-btn--tinted, .cs-btn--accept { background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent-tint); }
     .cs-capsule__pill { background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent-tint); }
     .cs-capsule__pill .cs-i { color: var(--cs-color-text-accent-tint); }
-    /* Fortschritt, KI-Symbol, Markierung der ersten Kennzahl */
+    /* Fortschritt */
     .cs-progressbar > span { background: var(--cs-color-indicator-accent); }
-    .cs-suggest-entry .cs-row__icon, .cs-intro > .cs-i { color: var(--cs-color-text-accent); }
-    .cs-stats > .cs-stat:first-child .cs-stat__label::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--cs-color-indicator-accent); vertical-align: 1px; }
-    /* Sektionsköpfe und Kennzahlen in App-Farbe, Vorschlags-Zeile getönt */
+    /* Sektionsköpfe und Kennzahlen in App-Farbe */
     .cs-section h2, .cs-section__head h2 { color: var(--cs-color-text-accent-tint); }
     .cs-stats .cs-stat__value { color: var(--cs-color-text-accent-tint); }
-    .cs-suggest-entry .cs-group { background: var(--cs-color-bg-accent-wash); }
+    /* EI 6: ausgewogen sichtbar anders als zurückhaltend: Vorschlags-Zeile getönt, Zähler neben Titeln in App-Farbe */
+    .cs-suggest-entry .cs-group, .cs-suggest-entry .cs-group > * { background: var(--cs-color-bg-accent-wash); }
+    .cs-largetitle .cs-count, .cs-section .cs-count { color: var(--cs-color-text-accent-tint); }
   }
   @container style(--cs-v-accent: kraeftig) {
     /* Getönter Grund für Seite, Kopf- und Tab-Leiste; Zweittext und Icons auf geprüfte Stufen */
@@ -855,13 +863,82 @@
       --cs-color-text-positive: var(--cs-color-positive-tint);
       background: var(--cs-color-bg-page);
     }
-    /* Kennzahl-Karte und Vorschlags-Zeile stärker getönt */
-    .cs-suggest-entry .cs-group { background: var(--cs-color-bg-accent-card); }
-    .cs-stats { background: var(--cs-color-bg-accent-card); border-radius: max(var(--cs-group-radius), 8px); margin-left: calc(-1 * var(--cs-space-150)); margin-right: calc(-1 * var(--cs-space-150)); padding-left: var(--cs-space-150); padding-right: var(--cs-space-150); box-shadow: none; }
+    /* Kennzahl-Karte getönt */
+    .cs-stats { background: var(--cs-color-bg-accent-card); border-radius: max(var(--cs-group-radius), 8px); margin-left: calc(-1 * var(--cs-space-150)); margin-right: calc(-1 * var(--cs-space-150)); padding: var(--cs-space-150); box-shadow: none; } /* Karte: 12 Luft ringsum */
     /* Links und Chevrons in App-Farbe */
     .cs-row__chev, .cs-suggest__arrow { color: var(--cs-color-link-tint); }
     /* Tab-Leiste: aktives Label in accent-12 */
     .cs-tab[aria-current="page"] .cs-tab__label { color: var(--cs-color-text-accent-strong); }
+  }
+
+  /* ================= Richtungen D bis F (Runde 9) =================
+     Neue Ausprägungen nur über Varianten-Tokens aus themes/<id>.css, gleiches Markup:
+     --cs-v-chrome  glass (D und F) | float (E): Tab-Leiste, Kopfleiste, Sheet;  --cs-v-mix  kombi (F: Abweichungen von D)
+     --cs-v-action  fab (E): Kopfaktion (.cs-capsule) wird schwebender Extended-FAB
+     --cs-v-list    segmented (E);  --cs-v-stats  tiles (E)
+     Die Regel „nie Verläufe, Glas“ gilt für A bis C; D bis F haben eigene Regeln (Kit, Notizen der Richtung).
+     Recherche: artifacts/design-research/round9-{glas,schwebend,kombi}.md */
+
+  /* --- Schwebende Leiste (D und E): Kapsel mit Abstand zum Rand, Inhalt scrollt sichtbar darunter durch. Daneben der
+         Zusatzknopf (.cs-tabbar__acc, Token --cs-v-accessory): D runde Glas-Suche wie iOS 26, E FAB 56/r16 wie M3E. --- */
+  @container style(--cs-v-chrome: glass) or style(--cs-v-chrome: float) {
+    .cs-app > * {
+      --cs-float-bottom: max(var(--cs-float-y), calc(var(--cs-safe-bottom) + var(--cs-float-lift)));
+      --cs-float-clear: calc(var(--cs-tabbar-height) + var(--cs-float-bottom));
+    }
+    .cs-main > .cs-tabbar { position: absolute; }
+    .cs-app .cs-main > .cs-tabbar {
+      --cs-acc-space: 0px;
+      left: max(var(--cs-float-x), var(--cs-safe-left)); right: calc(max(var(--cs-float-x), var(--cs-safe-right)) + var(--cs-acc-space)); bottom: var(--cs-float-bottom);
+      min-height: var(--cs-tabbar-height); border-radius: var(--cs-radius-full);
+      padding: 4px; /* die Kapsel hat keine Display-Ecken zu meiden: Tabs füllen sie bis auf 4 px */
+    }
+    .cs-app .cs-main > .cs-tabbar--acc { --cs-acc-space: calc(var(--cs-acc-size) + var(--cs-acc-gap)); }
+    .cs-tabbar__acc { position: absolute; bottom: 0; right: calc(-1 * var(--cs-acc-space)); width: var(--cs-acc-size); height: var(--cs-acc-size); display: grid; place-items: center; color: var(--cs-color-text-default); -webkit-tap-highlight-color: transparent; }
+    .cs-tabbar__acc .cs-i { width: 24px; height: 24px; }
+    .cs-tabbar__acc-label { display: none; }
+    /* Schmal (320–369): kein Platz für den Zusatzknopf, die Leiste bekommt die ganze Breite und alle Tabs */
+    @container cs-app (max-width: 369px) {
+      .cs-app .cs-main > .cs-tabbar--acc { --cs-acc-space: 0px; }
+      .cs-tabbar__acc { display: none; }
+    }
+    /* Scroll-Kante (iOS 26 scroll edge effect): nur neben und unter der Leiste blendet der Inhalt zur Seitenfarbe aus
+       (Display-Ecken ohne angeschnittenen Text). Hinter der Kapsel selbst bleibt der Inhalt sichtbar: das ist das Glas. */
+    .cs-app .cs-main > .cs-tabbar::before {
+      --l: max(var(--cs-float-x), var(--cs-safe-left)); --r: calc(max(var(--cs-float-x), var(--cs-safe-right)) + var(--cs-acc-space));
+      content: ''; position: absolute; z-index: -1; pointer-events: auto;
+      left: calc(-1 * var(--l)); right: calc(-1 * var(--r));
+      bottom: calc(-1 * var(--cs-float-bottom)); height: calc(var(--cs-float-clear) + var(--cs-space-200));
+      background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--cs-color-bg-page) 88%, transparent) 55%);
+      -webkit-mask: linear-gradient(to right, #000 var(--l), transparent var(--l), transparent calc(100% - var(--r)), #000 calc(100% - var(--r))), linear-gradient(to top, #000 var(--cs-float-bottom), transparent var(--cs-float-bottom));
+      mask: linear-gradient(to right, #000 var(--l), transparent var(--l), transparent calc(100% - var(--r)), #000 calc(100% - var(--r))), linear-gradient(to top, #000 var(--cs-float-bottom), transparent var(--cs-float-bottom));
+    }
+    /* Zwischen Kapsel und Zusatzknopf liegt auch Inhalt: dort ebenfalls ausblenden */
+    .cs-app .cs-main > .cs-tabbar--acc::before {
+      -webkit-mask: linear-gradient(to right, #000 var(--l), transparent var(--l), transparent calc(100% - var(--r)), #000 calc(100% - var(--r)), #000 calc(100% - var(--r) + var(--cs-acc-gap)), transparent calc(100% - var(--r) + var(--cs-acc-gap)), transparent calc(100% - max(var(--cs-float-x), var(--cs-safe-right))), #000 calc(100% - max(var(--cs-float-x), var(--cs-safe-right)))), linear-gradient(to top, #000 var(--cs-float-bottom), transparent var(--cs-float-bottom));
+      mask: linear-gradient(to right, #000 var(--l), transparent var(--l), transparent calc(100% - var(--r)), #000 calc(100% - var(--r)), #000 calc(100% - var(--r) + var(--cs-acc-gap)), transparent calc(100% - var(--r) + var(--cs-acc-gap)), transparent calc(100% - max(var(--cs-float-x), var(--cs-safe-right))), #000 calc(100% - max(var(--cs-float-x), var(--cs-safe-right)))), linear-gradient(to top, #000 var(--cs-float-bottom), transparent var(--cs-float-bottom));
+    }
+    .cs-main > .cs-tabbar .cs-tab { justify-content: center; padding-top: 0; border-radius: var(--cs-radius-full); }
+    .cs-app:not(.cs-app--no-tabbar) .cs-page > .cs-scroll { padding-bottom: calc(var(--cs-float-clear) + var(--cs-space-400)); }
+    .cs-app:not(.cs-app--no-tabbar) .cs-page > .cs-footer { margin-bottom: var(--cs-float-clear); }
+    .cs-toast-layer { bottom: calc(var(--cs-float-clear) + var(--cs-space-150) + var(--cs-toast-lift, 0px)); }
+  }
+
+  /* D Glas: directions/glas.css (Ebene cs.direction) */
+
+  /* E Energy: directions/energy.css (Ebene cs.direction). Gemeinsam bleibt hier nur der KI-Zustand als Text
+     („Vorschläge werden erstellt …“), die Lichtkante zeigt allein E. */
+  .cs-suggest-entry, .cs-ki { position: relative; }
+  .cs-ki-edge { display: none; }
+  /* KI-Ort: Text überall. [data-ki-busy] nur während die KI arbeitet, [data-ki-done] nur danach */
+  .cs-ki.is-thinking [data-ki-done], .cs-ki:not(.is-thinking) [data-ki-busy] { display: none !important; }
+  .cs-suggest-entry.is-thinking .cs-row__title { color: var(--cs-color-text-muted); }
+
+  /* F Kombi: Glas-Navigation von D (glass) plus directions/kombi.css (--cs-v-mix: kombi, Ebene cs.direction) */
+
+  /* --- Farbstufe kräftig in D bis F: getönter Grund oben mit Hue-Shift-Verlauf zum Partner (hell, Text bleibt dunkel) --- */
+  @container (style(--cs-v-chrome: glass) or style(--cs-v-chrome: float)) and style(--cs-v-accent: kraeftig) {
+    .cs-page > .cs-scroll { background-image: linear-gradient(to bottom in oklch, color-mix(in oklch, var(--cs-color-energy-end) 22%, var(--cs-color-bg-page)) 0, var(--cs-color-bg-page) 340px); background-repeat: no-repeat; }
   }
 
   /* ================= Querformat: Safe Areas links und rechts =================
@@ -874,7 +951,7 @@
   /* nur schmal: breit ist das Sheet ein zentrierter Dialog (left 50 %), sonst rutscht er halb aus dem Bild */
   @container cs-app (max-width: 899px) { .cs-sheet { left: max(var(--cs-sheet-inset), var(--cs-safe-left)); right: max(var(--cs-sheet-inset), var(--cs-safe-right)); } }
   /* Plattform-Marke (castillo oder niiku), kommt zur Laufzeit */
-  .cs-platform { display: inline-flex; align-items: center; gap: 6px; margin-right: var(--cs-space-100); padding: 4px 10px 4px 6px; border-radius: 999px; background: var(--cs-color-bg-fill); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); }
+  .cs-platform { display: inline-flex; align-items: center; gap: 6px; margin-right: var(--cs-space-100); padding: 6px 12px 6px 8px; border-radius: var(--cs-radius-control); background: var(--cs-color-bg-fill); color: var(--cs-color-text-muted); font-size: var(--cs-font-size-subhead); font-weight: var(--cs-font-weight-semibold); }
   .cs-platform svg { width: 18px; height: 18px; fill: var(--cs-color-text-default); }
   /* Breites Layout auf dem Telefon im Querformat: Finger statt Maus, Tap-Ziele bleiben 44 px */
   @media (pointer: coarse) {

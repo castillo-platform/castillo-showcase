@@ -1,0 +1,114 @@
+/* Theme F · Kombi (Runde 9): das Beste aus A, C, D und E. Nur Token-Werte; Regeln in directions/kombi.css.
+   Grundhaltung: A als Ruhe (Logo und grosser Titel, kühles Grau, weisse Gruppen r10, Systemschrift), C als Mass (Zeilen
+   48–72, Glyphen statt Icon-Flächen, tabellarische Zahlen), D als Navigation (schwebende Glas-Kapsel, Glas-Sheet,
+   Kopfband beim Scrollen), E als Licht (Kern- und Partnerfarbe der App als Ton der Linse und als KI-Lichtkante, nur solange
+   die KI arbeitet). Eine Suche: im Kopf bzw. als Feld in Listen, keine Suche neben der Kapsel.
+   Ausprägung: --cs-v-chrome: glass (Glas-Regeln aus directions/glas.css) plus --cs-v-mix: kombi (Abweichungen von D).
+   Analyse: artifacts/design-research/round9-kombi.md */
+@layer cs.theme {
+  [data-cs-theme="kombi"] {
+    --cs-theme-topbar-variant: large;
+    --cs-v-list: inset;
+    --cs-v-chip: glyph;      /* C: Glyphe statt farbiger Fläche */
+    --cs-v-stats: columns;
+    --cs-v-paper: plain;
+    --cs-v-chrome: glass;    /* D: Navigation aus Glas */
+    --cs-v-mix: kombi;       /* F: Kopf, Inhalt und Licht nach A, C, E (directions/kombi.css) */
+    --cs-v-action: inline;
+    --cs-v-page: plain;
+    --cs-v-accessory: none;  /* nur eine Suche: im Kopf, nicht neben der Kapsel */
+    --cs-acc-size: 0px;
+    --cs-acc-gap: 0px;
+
+    /* Grundtöne wie A (kühl), Text eine Spur dunkler für Glas-Kontrast */
+    --cs-neutral-page: #f4f5f7;
+    --cs-neutral-surface: #ffffff;
+    --cs-neutral-chrome: #f9fafb;
+    --cs-neutral-fill: rgb(118 118 128 / .12);
+    --cs-neutral-text-1: #121418;
+    --cs-neutral-text-2: #555b65;
+    --cs-neutral-text-3: #80868f;
+    --cs-neutral-separator: #e3e5e9;
+    --cs-neutral-border-input: #7c828b;
+
+    /* Schrift: System (SF Pro auf dem iPhone) wie A, C, D */
+    --cs-font-family-text: var(--cs-font-family-system);
+    --cs-font-family-title: var(--cs-font-family-text);
+    --cs-font-family-hero: var(--cs-font-family-text);
+    --cs-font-feature-text: normal;
+
+    /* Kopf: grosser Titel 34/700 mit App-Logo (A), eingeklappt 17/600 im Glas-Band (D) */
+    --cs-topbar-bg: var(--cs-color-bg-page);
+    --cs-topbar-line: transparent;
+    --cs-title-size: var(--cs-type-17);
+    --cs-title-weight: var(--cs-font-weight-semibold);
+    --cs-title-tracking: -0.01em;
+    --cs-largetitle-tracking: -0.022em;
+    --cs-font-size-large-title: var(--cs-type-34);
+    --cs-line-height-large-title: 2.5625rem;
+
+    /* Abschnittsköpfe: 16/600 in Textfarbe über der Gruppe (D) – Hierarchie über Typo statt Grau */
+    --cs-section-font: var(--cs-font-family-text);
+    --cs-section-size: var(--cs-font-size-callout);
+    --cs-section-weight: var(--cs-font-weight-semibold);
+    --cs-section-color: var(--cs-color-text-default);
+    --cs-section-inset: 0px;  /* PR 13: Abschnittsköpfe auf dem Seitenrand 20 (zwei Kanten: Rand 20, Karteninhalt 36) */
+
+    /* Dichte zwischen A und C: Zeilen 48 / 56 / 64 / 72, Seitenrand 20 */
+    --cs-page-margin: var(--cs-space-250);
+    --cs-row-height-single: 48px;
+    --cs-row-height-double: 56px;
+    --cs-row-height-media: 64px;
+    --cs-row-height-tall: 72px;
+    --cs-row-padding-x: var(--cs-space-200);
+    --cs-row-gap: var(--cs-space-150);
+    --cs-tabbar-height: 62px;
+    --cs-tabbar-icon-size: 24px;
+    --cs-font-size-tab: var(--cs-type-11);
+
+    /* Flächen: r10 Gruppen, r6 Knöpfe und Chips (A); keine Schatten; rund nur Kapsel, Avatar, Badge, Schalter */
+    --cs-group-radius: var(--cs-radius-surface);
+    --cs-group-border: transparent;
+    --cs-group-shadow: none;
+    --cs-icon-chip-size: 28px;
+    --cs-icon-chip-radius: 6px;
+    --cs-thumb-radius: var(--cs-radius-tag);
+    --cs-cover-radius: var(--cs-radius-surface);
+    --cs-button-radius: var(--cs-radius-control);
+    --cs-search-radius: var(--cs-radius-control);
+    --cs-segment-radius: 8px;
+    --cs-sheet-radius: var(--cs-radius-sheet-top);
+    --cs-toast-radius: var(--cs-radius-surface);
+    --cs-press-scale: .97;
+
+    /* Kennzahlen ohne Fläche in einer Zeile (A/C), Hero fett wie D */
+    --cs-stat-bg: transparent;
+    --cs-stat-radius: 0;
+    --cs-stat-padding-y: var(--cs-space-050);
+    --cs-stat-line: var(--cs-color-border-separator);
+    --cs-stat-value-size: var(--cs-font-size-stat);
+    --cs-hero-size: var(--cs-font-size-hero);
+    --cs-hero-weight: var(--cs-font-weight-bold);
+
+    /* Chips: weiss mit Haarlinie, gewählt in Tinte (A) */
+    --cs-chip-radius: var(--cs-radius-control);
+    --cs-chip-bg: var(--cs-color-bg-surface);
+    --cs-chip-border: var(--cs-color-border-separator);
+    --cs-chip-text: var(--cs-color-text-default);
+    --cs-chip-bg-selected: var(--cs-color-text-default);
+    --cs-chip-text-selected: var(--cs-color-bg-surface);
+
+    /* Glas (D, iOS-27-Standardstellung), eine Stufe dichter: Blur 14, Tönung 72 % (directions/kombi.css) */
+    --cs-glass-blur: 14px;
+    --cs-glass-solid: #fafafc;
+    --cs-glass-edge: inset 0 1px 0 0 rgb(255 255 255 / .95), inset 0 -1px 0 0 rgb(255 255 255 / .5), inset 0 0 0 .5px rgb(255 255 255 / .5), 0 0 0 .5px rgb(0 0 0 / .14);
+    --cs-glass-shadow: 0 12px 28px -12px rgb(0 0 0 / .32), 0 2px 6px -2px rgb(0 0 0 / .12);
+    --cs-glass-ink-2: #3c3c43;
+    --cs-glass-ink-tab: #1d1d1f;
+    --cs-float-x: 20px;      /* Seitenrand 20 wie der Inhalt: Kapsel fluchtet mit den Gruppen */
+    --cs-float-y: 12px;
+    --cs-float-lift: -13px;
+    --cs-motion-easing-ios: cubic-bezier(.32, .72, 0, 1);
+    --cs-capsule-radius: var(--cs-radius-control);
+  }
+}

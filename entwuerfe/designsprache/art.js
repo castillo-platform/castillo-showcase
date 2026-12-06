@@ -11,7 +11,7 @@ const Art = (() => {
     brandt: { bg: '#4f5866', name: 'Hausverwaltung Brandt', g: '<path d="M5.5 11.5 12 6l6.5 5.5V18h-13z" fill="#fff"/><path d="M10.5 18v-3.5h3V18" fill="#4f5866"/>' },
     nordlicht: { bg: '#24527c', name: 'Nordlicht Versicherung', g: '<path d="M4.5 14c2.5-3 5-3 7.5 0s5 3 7.5 0" stroke="#7fe0c8" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M4.5 10c2.5-3 5-3 7.5 0s5 3 7.5 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>' },
     werkhaus: { bg: '#36443a', name: 'Werkhaus Nord', g: '<rect x="6" y="6" width="5" height="5" rx="1" fill="#fff"/><rect x="13" y="6" width="5" height="5" rx="1" fill="#e9c46a"/><rect x="6" y="13" width="5" height="5" rx="1" fill="#e9c46a"/><rect x="13" y="13" width="5" height="5" rx="1" fill="#fff"/>' },
-    albers: { bg: '#b23a5a', name: 'Praxis Dr. Albers', g: '<path d="M10 5.5h4v4.5h4.5v4H14v4.5h-4V14H5.5v-4H10z" fill="#fff"/>' },
+    albers: { bg: '#b23a5a', name: 'Kanzlei Albers', g: '<path d="M12 5 18.5 8v1.5h-13V8zM7 10.5h2V16H7zm4 0h2V16h-2zm4 0h2V16h-2zM5.5 17h13v1.5h-13z" fill="#fff"/>' },
     talbach: { bg: '#c27c0e', name: 'Stadtwerke Talbach', g: '<path d="M13 4.5 7 13.5h4.5l-1 6 6-9h-4.5z" fill="#fff"/>' },
     finanzamt: { bg: '#4a4f57', name: 'Finanzamt Talbach', g: '<path d="M5 9.5 12 5.5l7 4z" fill="#fff"/><path d="M7 11v5.5M10.3 11v5.5M13.7 11v5.5M17 11v5.5M5.5 18.5h13" stroke="#fff" stroke-width="1.6"/>' },
     schule: { bg: '#2f7d6b', name: 'Schule am Weiher', g: '<path d="M4.5 10 12 6.5l7.5 3.5L12 13.5z" fill="#fff"/><path d="M8 12v3.5c2.5 1.6 5.5 1.6 8 0V12" stroke="#fff" stroke-width="1.6" fill="none"/>' },

@@ -3,7 +3,7 @@
   :root, [data-cs-theme="ruhig"] {
     --cs-theme-topbar-variant: large;   /* default | large: von der Shell gelesen */
     --cs-v-list: inset;      /* inset | flat */
-    --cs-v-chip: tinted;     /* filled | tinted | glyph */
+    --cs-v-chip: filled;     /* filled | tinted | glyph */
     --cs-v-stats: columns;   /* columns | line */
     --cs-v-paper: plain;     /* plain | stack */
 
@@ -19,10 +19,10 @@
     --cs-neutral-border-input: #80868f;
 
     /* Schriften */
-    --cs-font-family-text: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --cs-font-family-text: var(--cs-font-family-system);
     --cs-font-family-title: var(--cs-font-family-text);
     --cs-font-family-hero: var(--cs-font-family-text);
-    --cs-font-feature-text: 'cv11' 1, 'ss03' 1;
+    --cs-font-feature-text: normal;
 
     /* Kopf */
     --cs-topbar-bg: var(--cs-color-bg-page);
@@ -37,46 +37,48 @@
     --cs-section-size: var(--cs-font-size-subhead);
     --cs-section-weight: var(--cs-font-weight-medium);
     --cs-section-color: var(--cs-color-text-muted);
-    --cs-section-inset: var(--cs-space-050);
+    --cs-section-inset: 0px;  /* PR 13: Abschnittsköpfe auf dem Seitenrand 20 (zwei Kanten: Rand 20, Karteninhalt 36) */
 
     /* Dichte */
-    --cs-page-margin: var(--cs-space-200);
-    --cs-row-height-single: 48px;
-    --cs-row-height-double: 56px;
-    --cs-row-height-media: 64px;
-    --cs-row-height-tall: 76px;
+    --cs-page-margin: var(--cs-space-250);   /* mindestens 20 (iOS-Proportion, Runde 9) */
+    --cs-row-height-single: 60px;   /* iOS-Proportion (Runde 9): 60–64 */
+    --cs-row-height-double: 64px;
+    --cs-row-height-media: 72px;
+    --cs-row-height-tall: 80px;
     --cs-row-padding-x: var(--cs-space-200);
     --cs-row-gap: var(--cs-space-150);
 
     /* Flächen und Radien */
-    --cs-group-radius: var(--cs-radius-300);
+    --cs-group-radius: var(--cs-radius-surface);
     --cs-group-border: transparent;
     --cs-group-shadow: none;
     --cs-icon-chip-size: 32px;
-    --cs-icon-chip-radius: 9px;
-    --cs-thumb-radius: var(--cs-radius-150);
-    --cs-cover-radius: var(--cs-radius-300);
-    --cs-button-radius: var(--cs-radius-250);
-    --cs-search-radius: var(--cs-radius-200);
-    --cs-segment-radius: 9px;
-    --cs-sheet-radius: var(--cs-radius-400);
-    --cs-toast-radius: 24px; /* Kapsel bei einer Zeile (Display-Ecken-Regel) */
+    --cs-icon-chip-radius: 6px;
+    --cs-thumb-radius: var(--cs-radius-tag);
+    --cs-cover-radius: var(--cs-radius-surface);
+    --cs-button-radius: var(--cs-radius-control);
+    --cs-search-radius: var(--cs-radius-control);
+    --cs-segment-radius: 8px;
+    --cs-sheet-radius: var(--cs-radius-sheet-top);
+    --cs-toast-radius: var(--cs-radius-surface); /* Kapsel bei einer Zeile (Display-Ecken-Regel) */
 
     /* Kennzahlen und Hero */
     --cs-stat-bg: transparent;
     --cs-stat-radius: 0;
     --cs-stat-padding-y: var(--cs-space-050);
     --cs-stat-line: var(--cs-color-border-separator);
-    --cs-stat-value-size: 1.625rem;
-    --cs-hero-size: 2.75rem;
+    --cs-stat-value-size: var(--cs-font-size-stat);
+    --cs-hero-size: var(--cs-font-size-hero);
     --cs-hero-weight: var(--cs-font-weight-semibold);
 
     /* Chips */
-    --cs-chip-radius: var(--cs-radius-full);
+    --cs-chip-radius: var(--cs-radius-control);
     --cs-chip-bg: var(--cs-color-bg-surface);
     --cs-chip-border: var(--cs-color-border-separator);
     --cs-chip-text: var(--cs-color-text-default);
     --cs-chip-bg-selected: var(--cs-color-text-default);
     --cs-chip-text-selected: var(--cs-color-bg-surface);
+    /* Radien straff (Rückmeldung Nik, Runde 9): Flächen ≤ 12, Knöpfe statt Pillen; rund nur Avatar, Badge, Schalter */
+    --cs-capsule-radius: var(--cs-radius-control);
   }
 }

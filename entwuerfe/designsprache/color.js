@@ -123,36 +123,65 @@
   const darkHue = (h) => (h >= 80 && h <= 115 ? h - (h - 74) * 0.55 : h);
 
   /* ---------- Skala ---------- */
-  function scale(seedIn, grounds) {
+  /* Hue-Shift (Googles „Energy“, Runde 9 Phase C): helle Stufen werden nicht nur heller, sie drehen zur Partnerfarbe
+     (Rot → Pink, Blau → Periwinkel, Gelb → Pfirsich/Rosa). Ohne Hand-Werte wird der Partner geschätzt. */
+  function lerpHue(a, b, t) { let d = ((b - a + 540) % 360) - 180; return (a + d * t + 360) % 360; }
+  function autoHand(seed) {
+    const warm = seed.h < 120 || seed.h > 330;
+    const p = clamp({ l: 0.8, c: Math.max(0.09, seed.c * 0.75), h: (seed.h + (warm ? -28 : 16) + 360) % 360 });
+    return { partner: [hex(p)], third: hex(clamp({ l: 0.74, c: Math.max(0.1, seed.c * 0.85), h: (seed.h + (warm ? -40 : 24) + 360) % 360 })) };
+  }
+  /* Hand-Text-Ton: gilt, solange er 4.5 gegen die Gründe und gegen die graue Knopf-Fläche (Fill 12 % auf Weiss) hält;
+     sonst im selben Ton und Chroma minimal dunkler (Omni #9a6200 auf dem grauen Knopf: 4.3 → nachgedunkelt) */
+  const FILL_ON_SURFACE = '#efeff0';
+  function handTextOn(hx, grounds) {
+    const g = [...grounds, FILL_ON_SURFACE], o = parse(hx);
+    return minContrast(hx.toLowerCase(), g) >= 4.5 ? { ...o, hex: hx.toLowerCase() } : darkenTo(o, 4.5, g);
+  }
+  function scale(seedIn, grounds, hand) {
     const seed = clamp(parse(seedIn));
     const steps = [];
-    for (let i = 0; i < 8; i++) steps.push(clamp({ l: LIGHT_L[i], c: seed.c * LIGHT_C[i], h: seed.h }));
+    const cont = hand && hand.container ? parse(hand.container) : null;
+    const partner = parse(((hand && hand.partner) || autoHand(seed).partner)[0]);
+    for (let i = 0; i < 8; i++) {
+      if (cont && i === 2) { steps.push(cont); continue; }
+      /* Stufen 1–3 im Ton der Fläche, 4–8 wandern zum Partner (Ton und Chroma), Helligkeit bleibt Ziel */
+      const t = i < 3 ? 0 : (i - 2) / 6;
+      const h0 = cont ? cont.h : seed.h;
+      steps.push(clamp({ l: LIGHT_L[i], c: Math.max(seed.c * LIGHT_C[i], t * partner.c), h: lerpHue(h0, partner.h, t * 0.6) }));
+    }
     steps.push(seed);
     const hd = darkHue(seed.h);
     const s10 = clamp({ l: Math.max(0.16, seed.l - 0.05), c: seed.c, h: (seed.h + hd) / 2 });
     steps.push(s10);
-    const s11 = darkenTo({ l: Math.min(0.56, s10.l - 0.03), c: Math.min(seed.c, 0.17), h: hd }, TARGET.text, grounds);
+    let s11 = darkenTo({ l: Math.min(0.56, s10.l - 0.03), c: Math.min(seed.c, 0.17), h: hd }, TARGET.text, grounds);
+    /* Hand-Text-Ton gilt, solange er WCAG AA (4.5) gegen die Gründe hält */
+    if (hand && hand.text) s11 = handTextOn(hand.text, grounds);
     steps.push(clamp(s11));
     steps.push(clamp({ l: Math.max(0.1, Math.min(0.3, s11.l - 0.12)), c: seed.c * 0.55, h: hd }));
-    return steps.map((o) => ({ ...o, hex: hex(o) }));
+    return steps.map((o) => ({ ...o, hex: o.hex || hex(o) }));
   }
 
   /* ---------- Rollen ---------- */
-  function roles(seedIn, ground) {
+  function roles(seedIn, ground, handIn) {
     const grounds = [ground.surface, ground.page];
     const seed = clamp(parse(seedIn));
-    const s = scale(seed, grounds);
+    const hand = handIn || null;
+    const s = scale(seed, grounds, hand);
+    s[8] = { ...s[8], hex: s[8].hex.toLowerCase() };
     const white = '#ffffff';
     let solid = s[8], on = white;
     const cw = contrast(white, solid.hex);
-    if (cw < TARGET.onAccent) {
+    if (hand && hand.on && contrast(hand.on, solid.hex) >= TARGET.onAccent) on = hand.on;
+    else if (cw < TARGET.onAccent) {
       if (cw < 3 && contrast(s[11].hex, solid.hex) >= TARGET.onAccent) on = s[11].hex;
       else solid = darkenTo(seed, TARGET.onAccent, [white]);
     }
     const hoverL = on === white ? solid.l - 0.04 : solid.l - 0.03;
     let hover = { ...solid, l: hoverL, hex: hex({ ...solid, l: hoverL }) };
     if (contrast(on, hover.hex) < TARGET.onAccent) hover = solid;
-    const text = minContrast(s[8].hex, grounds) >= TARGET.text ? s[8] : s[10];
+    const handText = hand && hand.text ? handTextOn(hand.text, grounds) : null;
+    const text = handText || (minContrast(s[8].hex, grounds) >= TARGET.text ? s[8] : s[10]);
     const indicator = minContrast(s[8].hex, grounds) >= TARGET.graphic ? s[8] : darkenTo(seed, TARGET.graphic, grounds);
     const nearNegative = deltaE(seed, NEGATIVE) < 0.08 || (seed.h >= 15 && seed.h <= 40 && seed.c > 0.1);
     /* Farbstufen (--cs-v-accent): getönte Flächen accent-3/accent-2 mit Text ≥4.5, kräftiges Label accent-12,
@@ -161,8 +190,14 @@
        wash = Vorschlags-Zeile (ausgewogen), page = Seiten-, Kopf- und Tab-Grund (kräftig, Karten bleiben weiss),
        card = Kennzahl-Karte (kräftig). Helligkeit folgt dem Seitengrund des Themes. */
     const pageL = Math.min(parse(ground.page).l, 0.962);
-    const tone = (l, c) => { const o = clamp({ l, c, h: seed.h }); return { ...o, hex: hex(o) }; };
-    const wash = tone(0.962, 0.032), page = tone(pageL, 0.042), card = tone(pageL - 0.05, 0.07);
+    /* Getönte Flächen mit Hue-Shift: Ton der Hand-Fläche, Seite leicht zum Partner gedreht (nicht kreidig) */
+    const pHand = hand || autoHand(seed);
+    const pH = parse(pHand.partner[pHand.partner.length - 1]).h;
+    const h0 = hand && hand.container ? parse(hand.container).h : seed.h;
+    const tone = (l, c, t = 0) => { const o = clamp({ l, c, h: lerpHue(h0, pH, t) }); return { ...o, hex: hex(o) }; };
+    /* EI 7: Seitengrund in „kräftig“ im Ton der Fläche (ohne Drehung zum Partner) und etwas sättiger, damit Paper (rot)
+       und Omni (gelb) sich unterscheiden (ΔE ≥ 3, Ton ≥ 45°) */
+    const wash = tone(0.962, 0.032), page = tone(pageL, 0.046, 0), card = tone(pageL - 0.05, 0.066, 0.1);
     const tintGrounds = [s[2].hex, s[1].hex, wash.hex, page.hex, card.hex, ...grounds];
     const tint = darkenTo({ l: s[10].l, c: s[10].c, h: s[10].h }, TARGET.dataText, tintGrounds);
     /* Neutraler Zweittext und Icons auf den getönten Gründen: Text ≥4.5, Grafik ≥3 */
@@ -185,8 +220,10 @@
         if (minContrast(hx, [page.hex, card.hex, ...grounds]) >= TARGET.dataText && deltaE(hx, text.hex) >= 0.091 && deltaE(hx, tint.hex) >= 0.091) { negative = hx; break search; }
       }
     }
+    const partners = pHand.partner.map((x) => x.toLowerCase());
+    const energy = { core: solid.hex, p1: partners[0], p2: (pHand.branch || partners[partners.length - 1]).toLowerCase(), end: partners[partners.length - 1], third: (pHand.third || partners[0]).toLowerCase(), list: partners };
     return {
-      seed, steps: s,
+      seed, steps: s, energy,
       bgAccent: solid.hex, bgAccentHover: hover.hex, textOnAccent: on,
       textAccent: text.hex, indicator: indicator.hex, border: indicator.hex,
       soft: s[2].hex, focusRing: text.hex, nearNegative,
@@ -248,8 +285,17 @@
 
   /* ---------- CSS ---------- */
   function accentCss(app, themeId, ground) {
-    const r = roles(app.seed, ground);
+    const r = roles(app.seed, ground, app.hand);
+    const e = r.energy;
+    /* Verlauf „Kernfarbe mit leuchtendem Ende“: Kern bis 55 %, dann in oklch zum Partner (keine graue Mitte) */
+    const stops = e.list.length > 1 ? `${e.core} 55%, ${e.list[0]} 80%, ${e.list[1]}` : `${e.core} 55%, ${e.list[0]}`;
     const lines = [
+      `--cs-color-energy-core: ${e.core};`,
+      `--cs-color-energy-1: ${e.p1};`,
+      `--cs-color-energy-2: ${e.p2};`,
+      `--cs-color-energy-end: ${e.end};`,
+      `--cs-color-energy-third: ${e.third};`,
+      `--cs-energy-stops: ${stops};`,
       `--cs-color-bg-accent: ${r.bgAccent};`,
       `--cs-color-bg-accent-hover: ${r.bgAccentHover};`,
       `--cs-color-bg-accent-soft: ${r.soft};`,
@@ -316,7 +362,8 @@
       console.log(head + themes.map((t) => accentCss(app, t.id, t.ground)).join('\n') + '\n}');
     } else if (args[0] === 'roles') {
       const t = themes[0];
-      const r = roles(args[1], t.ground);
+      const app = APPS.find((a) => a.id === args[1]);
+      const r = roles(app ? app.seed : args[1], t.ground, app && app.hand);
       console.log(JSON.stringify({ seed: oklchString(r.seed), steps: r.steps.map((x) => x.hex), bgAccent: r.bgAccent, textOnAccent: r.textOnAccent, textAccent: r.textAccent, indicator: r.indicator, nearNegative: r.nearNegative, tintText: r.tintText, strongText: r.strongText, focusAccent: r.focusAccent, negative: r.negative, washBg: r.washBg, pageBg: r.pageBg, cardBg: r.cardBg, mutedTint: r.mutedTint, subtleTint: r.subtleTint, linkTint: r.linkTint, checks: r.checks }, null, 2));
     } else {
       console.log('node color.js build | accent <app> | roles "<seed>"');

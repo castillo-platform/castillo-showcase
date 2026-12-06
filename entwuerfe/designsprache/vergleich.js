@@ -1,6 +1,6 @@
-/* Vergleichsseite: Karten je Richtung (aus brand.js) und Matrix 3 Richtungen × 3 Apps.
+/* Vergleichsseite: Karten je Richtung (aus brand.js) und Matrix 6 Richtungen × 3 Apps.
    Die Matrix zeigt statische Bilder (tools/assets.js); erst ein Tipp startet den Prototyp als iframe, höchstens einer gleichzeitig.
-   Unter 720 px: App-Umschalter und die drei Richtungen nebeneinander per Scroll-Snap. */
+   Unter 720 px: App-Umschalter und die sechs Richtungen nebeneinander per Scroll-Snap. */
 (() => {
   'use strict';
   const THEMES = window.CsBrand.THEMES;
@@ -14,25 +14,33 @@
     suggest: { paper: 'paper/home/suggest:paper', finance: 'finance/home/suggest:finance', omni: 'omni/home/suggest:omni' },
   };
   const LABEL = { start: 'Start', list: 'Liste', detail: 'Detail', sheet: 'Mehr-Menü', suggest: 'KI-Vorschlag' };
-  const V = '?v=9';
+  const V = '?v=11';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const full = '<svg class="vg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
   const play = '<svg class="vg-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>';
 
-  /* Karten */
-  document.getElementById('vgCards').innerHTML = THEMES.map((t) => `<li class="vg-card">
-    <img class="vg-card__hero" src="img/hero-${t.key}.jpg${V}" width="390" height="520" alt="Richtung ${t.key.toUpperCase()} ${esc(t.name)}: Paper-Eingang auf dem iPhone">
+  /* Karten: A bis C in #vgCards, D und E (set 2, Runde 9) in #vgCards2, F Kombi (set 3) in #vgCards3 */
+  const card = (t) => `<li class="vg-card">
+    <img class="vg-card__hero" src="img/hero-${t.key}.jpg${V}" width="390" height="520" alt="Richtung ${t.key.toUpperCase()} ${esc(t.name)}: Paper-Start auf dem iPhone">
     <div class="vg-card__body">
       <h3><span class="vg-badge">${t.key.toUpperCase()}</span> ${esc(t.name)}</h3>
+      ${t.model ? `<p class="vg-card__model">${t.set === 3 ? 'Herkunft' : 'Vorbild'}: ${esc(t.model)}</p>` : ''}
       <p>${esc(t.character)}</p>
       <ul class="vg-points">${t.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-      <figure class="vg-detail"><img src="img/detail-${t.key}.png${V}" width="760" height="654" alt="Ausschnitt bei 2×: Titel, Zeile und Knopf in Richtung ${t.key.toUpperCase()}" loading="lazy"><figcaption>Titel, Zeile, Knopf bei 2×</figcaption></figure>
+      ${t.origin ? `<dl class="vg-origin">${t.origin.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="vg-origin__left">${esc(t.left)}</p>` : ''}
+      <figure class="vg-detail"><img src="img/detail-${t.key}.png${V}" width="760" height="756" alt="Ausschnitt bei 2×: Titel, Zeile und Knopf in Richtung ${t.key.toUpperCase()}" loading="lazy"><figcaption>Titel, Zeile, Knopf bei 2×</figcaption></figure>
       <div class="vg-card__actions">
         <div class="vg-try"><a class="vg-btn" href="${t.key}/index.html">${full}Ausprobieren</a><p class="vg-try__hint">Auf dem iPhone: Teilen → Zum Home-Bildschirm.</p></div>
         <img class="vg-qr" src="img/qr-${t.key}.svg" width="88" height="88" alt="QR-Code zu Richtung ${t.key.toUpperCase()} fürs iPhone">
       </div>
     </div>
-  </li>`).join('');
+  </li>`;
+  document.getElementById('vgCards').innerHTML = THEMES.filter((t) => !t.set).map(card).join('');
+  const more = document.getElementById('vgCards2');
+  if (more) more.innerHTML = THEMES.filter((t) => t.set === 2).map(card).join('');
+  /* F Kombi (set 3): eigene breite Karte als Mischung, mit Herkunft je Eigenschaft */
+  const kombi = document.getElementById('vgCards3');
+  if (kombi) kombi.innerHTML = THEMES.filter((t) => t.set === 3).map(card).join('');
 
   /* Matrix */
   const box = document.getElementById('vgMatrix');

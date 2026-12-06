@@ -1,0 +1,336 @@
+/* Richtung E · Energy (Google 2026: Material 3 Expressive als Komponentenbasis plus Googles „Energy“). Nur Regeln, die
+   E allein betreffen (--cs-v-chrome: float, --cs-v-action: fab, --cs-v-list: segmented, --cs-v-stats: tiles); gemeinsame
+   Regeln für die schwebende Leiste (glass oder float) bleiben in components.css. Ebene cs.direction: nach cs.components,
+   vor cs.app. Recherche: artifacts/design-research/round9-schwebend.md, round9-google-neu.md */
+@layer cs.direction {
+  /* --- E Energy (Google 2026: Material 3 Expressive + „Energy“): schwebende Werkzeugleiste 64 mit FAB 56/r16 daneben,
+         Google Sans Flex mit Achsen (wght, wdth, opsz, ROND), Listen als Segmente (aussen 20, innen 4, 2 px Lücke),
+         Kennzahlen als tonale Kacheln r24, Avatar und KI-Zeichen in M3-Formen (Cookie, Sunny, Morph per clip-path),
+         Federn per linear(). Flächen neutral mit einem Hauch Partnerfarbe; App-Farbe in Icon, FAB, aktivem Tab.
+         KI: Lichtkante in Googles vier Partnerfarben nur, solange die KI arbeitet (.is-thinking). Kein Ripple. --- */
+  @container style(--cs-v-chrome: float) {
+    .cs-app > * {
+      /* neutral (DE 2): Ton statt Linie, aber ohne Partnerfarbe */
+      --cs-tonal-c-low: #f7f8fa;
+      --cs-tonal-c: #edf0f6;
+      --cs-tonal-c-high: #e6e9ef;
+      --cs-e3: 0 1px 3px rgb(0 0 0 / .18), 0 6px 14px 2px rgb(0 0 0 / .1);
+      --cs-e1: 0 1px 2px rgb(0 0 0 / .2), 0 1px 3px 1px rgb(0 0 0 / .1);
+    }
+    /* Werkzeugleiste: surface-container, Schatten e3, Elemente 4 px Abstand, aktiver Tab als Indikator-Pille 56×32 */
+    .cs-app .cs-main > .cs-tabbar { padding: 0 8px; gap: 4px; background: var(--cs-tonal-c); box-shadow: var(--cs-e3); }
+    @container cs-app (max-width: 359px) { .cs-app .cs-main > .cs-tabbar { padding: 0 4px; gap: 0; } } /* 320 px: „Dokumente“ passt ungekürzt */
+    .cs-main > .cs-tabbar .cs-tab { gap: 4px; color: var(--cs-color-text-muted); }
+    .cs-main > .cs-tabbar .cs-tab__label { font-size: var(--cs-type-12, .75rem); font-weight: 500; letter-spacing: .01em; }
+    .cs-main > .cs-tabbar .cs-tab__icon { color: var(--cs-color-text-muted); width: 56px; height: 32px; place-items: center; margin: 0; padding: 0; border-radius: var(--cs-radius-full); transition: background-color var(--cs-motion-spring-effects), transform var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial); }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-tab__icon { background: var(--cs-color-bg-accent-soft); color: var(--cs-color-text-accent-tint, var(--cs-color-text-accent)); padding: 0; margin: 0; }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-i { fill-opacity: .22; }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-tab__label { color: var(--cs-color-text-default); font-weight: 700; }
+    .cs-main > .cs-tabbar .cs-tab.is-pressed .cs-tab__icon { transform: scale(.92); }
+    .cs-main > .cs-tabbar .cs-badge { left: 30px; top: -2px; box-shadow: 0 0 0 2px var(--cs-tonal-c); }
+    /* Mit FAB daneben: schmalere Schrift über die wdth-Achse von Google Sans Flex statt gekürzter Beschriftung */
+    .cs-app .cs-main > .cs-tabbar--acc { padding: 0 4px; gap: 0; }
+    .cs-main > .cs-tabbar--acc .cs-tab__label { font-size: 11px; font-stretch: 88%; letter-spacing: 0; }
+    .cs-main > .cs-tabbar--acc .cs-tab[aria-current="page"] .cs-tab__label { font-weight: 600; }
+    /* Den Tab, den der FAB abdeckt (Paper: Scannen), zeigt nur die schmale Leiste ohne FAB */
+    @container cs-app (min-width: 370px) { .cs-main > .cs-tabbar .cs-tab[data-dup] { display: none; } }
+    /* FAB 56, Ecke 16 (gedrückt 12), primary-container = Kernfarbe, Schatten e3, 8 px neben der Leiste */
+    .cs-tabbar__acc { bottom: 4px; border-radius: 16px; background: var(--cs-color-bg-accent); color: var(--cs-color-text-on-accent); box-shadow: var(--cs-e3);
+      transition: border-radius var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial), transform var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial); }
+    .cs-tabbar__acc .cs-i { width: 24px; height: 24px; stroke-width: 2.1; }
+    .cs-tabbar__acc.is-pressed { border-radius: 12px; transform: scale(.96); }
+    /* Kopfleiste: in Ruhe surface, beim Scrollen surface-container ohne Schatten (Ton statt Linie) */
+    .cs-page.is-scrolled:not(.cs-page--large) > .cs-topbar, .cs-page--large.is-collapsed > .cs-topbar { background: var(--cs-tonal-c-low); box-shadow: none; }
+    .cs-page--large > .cs-topbar { --cs-topbar-bg: var(--cs-tonal-c-low); }
+    .cs-page--large > .cs-topbar::before { background: var(--cs-color-bg-page); }
+    .cs-page.is-collapsed > .cs-topbar::before { background: transparent; }
+    /* Fliesstext mit fester optischer Grösse 18 (Standard der Schrift): auto würde Text unter 18 px weiter sperren
+       und Zeilen umbrechen, die in Phase B passten. Nur Titel nutzen die opsz-Achse. */
+    .cs-app > * { font-optical-sizing: none; font-stretch: 96%; } /* wdth 96: Zeilenlängen wie mit dem Schnitt aus Phase B */
+    /* Listen-Titel wie M3 (Body Large 400, Text-Rolle statt Gewicht): Google Sans Flex läuft bei 500 rund 8 % breiter
+       als der Schnitt aus Phase B und bräche sonst Zeilen um */
+    .cs-row__title { font-weight: var(--cs-font-weight-regular, 400); }
+    /* Titel: Headline Large in Google Sans Flex, Gewicht 500 statt Fett, runde Enden (ROND 100), optische Grösse */
+    .cs-largetitle h1, .cs-topbar__title { font-weight: 500; font-variation-settings: "ROND" 100; font-optical-sizing: auto; letter-spacing: -0.01em; }
+    .cs-section h2 { font-variation-settings: "ROND" 60; }
+    /* Kopfknöpfe: tonale Kreise (filled tonal icon button), Avatar als Cookie-9 aus dem M3-Formenset */
+    .cs-largetitle .cs-icon-button, .cs-topbar__actions .cs-icon-button { border-radius: var(--cs-radius-full); }
+    .cs-largetitle .cs-icon-button:not(:has(.cs-avatar)), .cs-topbar__actions .cs-icon-button:not(:has(.cs-avatar)) { background: var(--cs-tonal-c); }
+    /* Avatar rund (weniger Google-Imitat: keine Cookie-Form) */
+    .cs-avatar { background: var(--cs-color-bg-accent-soft); }
+    .cs-icon-button:has(.cs-avatar).is-pressed { background: none; }
+    /* Icon-Chips und Kennungen rund wie in Googles Apps (Kreis statt Squircle), eigene Objekte in Kernfarbe */
+    .cs-ichip { border-radius: var(--cs-radius-full); }
+    /* Sheet: container-low, oben r28, Griff 32×4, Schatten e1 */
+    .cs-sheet { --cs-sheet-radius-top: 28px; background: var(--cs-tonal-c-low); box-shadow: var(--cs-e1); transition-timing-function: var(--cs-motion-easing-enter); }
+    .cs-sheet::after { background: var(--cs-tonal-c-low) !important; }
+    .cs-sheet__grab span { width: 32px; height: 4px; background: var(--cs-color-text-muted); opacity: .4; }
+    .cs-sheet .cs-group { background: var(--cs-color-bg-surface); }
+    .cs-scrim { background: rgb(0 0 0 / .32); }
+    /* Knöpfe: Radius 12 (Radius-Skala, Rückmeldung Nik), beim Drücken eckiger (Form-Morph 12 → 6) und federt zurück; Zustands-Layer statt Ripple */
+    .cs-btn { border-radius: var(--cs-button-radius); transition: transform var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial), border-radius var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial), background-color var(--cs-motion-spring-effects); }
+    .cs-btn.is-pressed { border-radius: 6px; transform: scale(.97); }
+    .cs-chip.is-pressed .cs-chip__pill { border-radius: var(--cs-radius-tag); }
+    .cs-tile { border-radius: var(--cs-radius-max); }
+    .cs-tile.is-pressed { border-radius: 6px; }
+    .cs-switch span { transition: transform var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial); }
+    .cs-btn--primary { box-shadow: none; }
+    .cs-capsule__pill { border-radius: var(--cs-capsule-radius); }
+    /* Zahlen: Google Sans Flex etwas schmaler (wdth 94) und mit runden Enden, tabellarisch */
+    .cs-stat__value, .cs-hero__amount { font-stretch: 94%; font-variation-settings: "ROND" 100; }
+  }
+  @container style(--cs-v-chrome: float) and style(--cs-v-accent: zurueckhaltend) {
+    /* zurückhaltend: FAB tonal (Container der App), Indikator neutral */
+    .cs-tabbar__acc { background: var(--cs-e-tone); color: var(--cs-color-text-accent); }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-tab__icon { background: color-mix(in oklch, var(--cs-color-text-default) 9%, transparent); color: var(--cs-color-text-default); }
+  }
+  @container style(--cs-v-chrome: float) and style(--cs-v-accent: zurueckhaltend) {
+    /* getönte Knöpfe: neutrale Füllung 8 % auf Weiss; Text im dunkleren Tint-Ton der App (≥ 4.5, axe) */
+    .cs-btn--tinted { color: var(--cs-color-text-accent-tint, var(--cs-color-text-accent)); }
+  }
+  @container style(--cs-v-chrome: float) {
+    /* Omni-Zeitachse: Zeitspalte 80 px; „Ganztägig“ bei Textgrösse +2 über die wdth-Achse schmaler statt Überlauf */
+    .om-tl__at { font-stretch: 88%; }
+  }
+  @container style(--cs-v-chrome: float) and style(--cs-v-accent: kraeftig) {
+    /* kräftig: FAB im Energy-Verlauf (Kernfarbe bis 55 %, dann Partner, in oklch) */
+    .cs-tabbar__acc { background: linear-gradient(150deg in oklch, var(--cs-energy-stops)); }
+  }
+  /* Extended-FAB 56 hoch, r16 (gedrückt r12), rechts über der Werkzeugleiste wie in Gmail; nur Telefon */
+  @container cs-app (max-width: 899px) {
+    @container style(--cs-v-action: fab) {
+      .cs-largetitle .cs-capsule { position: fixed; right: max(var(--cs-float-x), var(--cs-safe-right)); bottom: calc(var(--cs-float-clear) + var(--cs-space-200)); z-index: var(--cs-z-nav); margin: 0; padding: 0; min-height: 56px; border-radius: 16px; }
+      .cs-largetitle .cs-capsule .cs-capsule__pill {
+        min-height: 56px; padding: 0 20px 0 16px; gap: 8px; border-radius: 16px;
+        background: var(--cs-e-tone); color: var(--cs-color-text-accent-tint, var(--cs-color-text-accent));
+        font-size: var(--cs-font-size-body); font-weight: 600; letter-spacing: .006em; font-variation-settings: "ROND" 100;
+        box-shadow: var(--cs-e3, 0 4px 10px rgb(0 0 0 / .2));
+        transition: transform var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial), border-radius var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial);
+      }
+      .cs-largetitle .cs-capsule .cs-capsule__pill > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+      .cs-largetitle .cs-capsule .cs-capsule__pill .cs-i { width: 24px; height: 24px; color: currentColor; }
+      .cs-largetitle .cs-capsule.is-pressed .cs-capsule__pill { border-radius: 12px; transform: scale(.96); }
+      .cs-app .cs-page > .cs-scroll:has(.cs-largetitle .cs-capsule) { padding-bottom: calc(var(--cs-float-clear) + 56px + var(--cs-space-600)); }
+    }
+  }
+  /* Segmentierte Liste (Android 16): jede Zeile ein weisses Segment, aussen r12 (Radius-Skala), innen r4, 2 px Lücke */
+  @container style(--cs-v-list: segmented) {
+    .cs-group { display: grid; gap: 2px; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+    .cs-group > * { background: var(--cs-color-bg-surface); border-radius: 4px; overflow: hidden; }
+    .cs-group > :first-child { border-top-left-radius: var(--cs-group-radius); border-top-right-radius: var(--cs-group-radius); }
+    .cs-group > :last-child { border-bottom-left-radius: var(--cs-group-radius); border-bottom-right-radius: var(--cs-group-radius); }
+    .cs-group > li:not([hidden]) ~ li::before, .cs-group > li::before { display: none; }
+    .cs-row { transition: background-color var(--cs-motion-spring-effects); }
+    .cs-row.is-pressed { background: color-mix(in srgb, var(--cs-color-text-default) 10%, var(--cs-color-bg-surface)); }
+    .cs-sheet .cs-group > * { background: var(--cs-color-bg-surface); }
+    .cs-suggest-entry :where(.cs-group) { background: var(--cs-color-bg-surface); border-radius: var(--cs-group-radius); overflow: hidden; }
+    .cs-suggest-entry .cs-group > * { background: transparent; }
+  }
+  /* Kennzahlen als Kacheln r12: die erste in primary-container (Fläche der App), die anderen weiss */
+  @container style(--cs-v-stats: tiles) {
+    .cs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cs-space-100); padding: 0; margin: 0; background: none; box-shadow: none; border-radius: 0; }
+    .cs-stats > .cs-stat:nth-child(n) { grid-column: auto; flex-direction: column; padding: var(--cs-space-150) var(--cs-space-200) var(--cs-space-200); border: 0; border-radius: var(--cs-radius-max); background: var(--cs-color-bg-surface); }
+    .cs-stats > .cs-stat:nth-child(n)::before { display: none; }
+    .cs-stats > .cs-stat:nth-child(n) .cs-stat__label, .cs-stats > .cs-stat:nth-child(n) .cs-stat__delta { margin-top: var(--cs-space-025); }
+    .cs-stats > .cs-stat .cs-stat__value { font-size: min(var(--cs-stat-value-size), 7.4cqi); font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+    .cs-stats > .cs-stat:first-child .cs-stat__label::before { display: none; }
+    @container cs-app (max-width: 599px) { /* Breite der App, nicht des Fensters: Kit zeigt E im iPhone-Rahmen bei 1440 */
+      .cs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cs-stats > .cs-stat:nth-child(n):first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+      .cs-stats > .cs-stat .cs-stat__value { font-size: min(var(--cs-stat-value-size), 8.8cqi); }
+      .cs-stats > .cs-stat:first-child:nth-last-child(odd) .cs-stat__value { font-size: max(34px, var(--cs-e-display, 34px)); } /* gleiche Stufe wie der Titel */
+    }
+  }
+  @container style(--cs-v-stats: tiles) and (style(--cs-v-accent: ausgewogen) or style(--cs-v-accent: kraeftig)) {
+    .cs-stats > .cs-stat:first-child { background: var(--cs-e-tone); }
+    [data-cs-app="omni"] .cs-stats > .cs-stat:first-child { background: var(--cs-e-surface); } /* Omni: Amber als Fläche wirkt creme; nur die Zahl trägt die Farbe */
+    .cs-stats > .cs-stat:first-child :is(.cs-stat__value, .cs-stat__label, .cs-stat__delta, .cs-unit) { color: var(--cs-color-text-accent-tint); }
+  }
+
+  /* --- KI-Signal „Energy“ (Runde 9 Phase C). Text überall („Vorschläge werden erstellt …“, „Vorschlag“). Nur E zeigt
+         dazu eine Lichtkante in Googles vier Partnerfarben (conic-gradient, @property, weichgezeichnet) und ein
+         M3-Ladezeichen, das durch Formen morpht – nur solange .is-thinking gilt, nie dauerhaft.
+         Choreografie nach Google („gathering presence … receding the moment an answer is ready“): Licht sammelt sich in
+         300 ms, läuft einmal um die Karte (Glut darunter wie die Agent-Karte), weicht beim Ergebnis in 700 ms zurück.
+         Die Kante bleibt im DOM und pausiert in Ruhe (keine Arbeit ohne KI-Zustand). --- */
+  @container style(--cs-v-chrome: float) {
+    .cs-ki { --cs-ki-ring: 2px; }
+    .cs-ki > :not(.cs-ki-edge) { position: relative; z-index: 1; }
+    .cs-ki .cs-ki-edge {
+      display: block; position: absolute; inset: calc(-1 * var(--cs-ki-ring)); z-index: 2; pointer-events: none;
+      border-radius: calc(var(--cs-ki-radius, var(--cs-group-radius)) + var(--cs-ki-ring));
+      /* Ring: Kern hell (Partnerfarben), dazwischen weiss, damit es leuchtet statt bunt wirkt */
+      padding: var(--cs-ki-ring);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      opacity: 0; visibility: hidden; transition: opacity 700ms cubic-bezier(.3, 0, .8, .15), visibility 0s 700ms;
+      overflow: hidden;
+    }
+    /* Der Verlauf selbst ist ein Quadrat hinter der Ringmaske, das per transform rotiert (Compositor). Gemessen
+       (accept.js --only=jank, WebKit): die Drehung über die registrierte Eigenschaft --cs-ki-a malte den Ring in jedem
+       Frame neu und kostete beim Scrollen während des Zustands ~40 Frames über 20 ms. */
+    .cs-ki .cs-ki-edge::before {
+      content: ''; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%;
+      background: conic-gradient(from var(--cs-ki-a), var(--cs-ki-1), var(--cs-ki-2) 22%, #fff 34%, var(--cs-ki-3) 48%, var(--cs-ki-4) 64%, #fff 80%, var(--cs-ki-1));
+      animation: cs-ki-spin 2.6s linear infinite paused;
+    }
+    .cs-ki.is-thinking .cs-ki-edge::before { animation-play-state: running; }
+    /* Glut: weichgezeichnete Kopie hinter der Karte, nach unten versetzt (Agent-Karte, Frame 013) und oben rechts
+       ein Lichtsaum (Gemini hell, Frame 015) */
+    .cs-ki::before {
+      content: ''; position: absolute; inset: 2px 6px -4px; z-index: 0; pointer-events: none; border-radius: var(--cs-ki-radius, var(--cs-group-radius));
+      /* stehender Verlauf (einmal gerastert, dann nur Deckkraft im Compositor); nur der 2-px-Ring läuft um */
+      background: linear-gradient(100deg, var(--cs-ki-4), var(--cs-ki-1) 30%, var(--cs-ki-2) 60%, var(--cs-ki-3));
+      filter: blur(14px); will-change: opacity; opacity: 0; visibility: hidden; translate: 0 4px;
+      transition: opacity 700ms cubic-bezier(.3, 0, .8, .15), visibility 0s 700ms; /* in Ruhe nicht gemalt */
+    }
+    .cs-ki.is-thinking .cs-ki-edge, .cs-ki.is-thinking::before {
+      visibility: visible; transition: opacity 300ms cubic-bezier(.05, .7, .1, 1), visibility 0s;
+    }
+    .cs-ki.is-thinking .cs-ki-edge { opacity: 1; }
+    .cs-ki.is-thinking::before { opacity: .7; }
+    /* M3-Ladezeichen (Loading Indicator, 28 in der Zeile): morpht durch SoftBurst, Cookie9, Pentagon, Oval, Sunny,
+       Cookie4 und dreht dabei; Farbe der App (Indikator-Ton, Grafik-Kontrast ≥ 3) */
+    .cs-suggest-entry.is-thinking .cs-row__chev { opacity: 0; }
+    .cs-suggest-entry.is-thinking .cs-row::after {
+      content: ''; position: absolute; right: var(--cs-row-padding-x); top: 50%; width: 28px; height: 28px; margin-top: -14px;
+      background: var(--cs-color-indicator-accent); clip-path: var(--cs-shape-softburst);
+      animation: cs-ki-morph 2.4s var(--cs-motion-easing-spatial) infinite, cs-ki-spin 2.4s linear infinite;
+    }
+    /* Fertig: die Zahl federt einmal herein (Expressive fast), das Licht weicht zurück */
+    .cs-suggest-entry.is-ready .cs-row__title { animation: cs-ki-ready var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial) both; }
+  }
+  @keyframes cs-ki-spin { to { rotate: 360deg; } }
+  @keyframes cs-ki-ready { from { opacity: .4; translate: 0 4px; } }
+  @keyframes cs-ki-morph {
+    0%, 100% { clip-path: var(--cs-shape-softburst); }
+    16% { clip-path: var(--cs-shape-cookie9); }
+    32% { clip-path: var(--cs-shape-pentagon); }
+    48% { clip-path: var(--cs-shape-oval); }
+    64% { clip-path: var(--cs-shape-sunny); }
+    80% { clip-path: var(--cs-shape-cookie4); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* stehendes Licht statt Lauf, Ladezeichen steht, Ein- und Ausblenden ohne Feder */
+    .cs-ki .cs-ki-edge::before, .cs-suggest-entry .cs-row::after, .cs-suggest-entry .cs-row__title { animation: none !important; }
+  }
+}
+
+/* ================= E Energy, Gestalt (Runde 9 Phase C, Owner: „deutlich unterscheiden, ruhig kreativer“) =================
+   Ziel: ein Screenshot ist ohne Beschriftung „Google“. Mittel: Google Sans Flex gross und weich (wdth/ROND/opsz),
+   tonale Flächen in der App-Palette statt weisser Karten auf Grau (M3 surface-container), M3-Formen an Logo, Avatar,
+   Kalenderblatt, Haken und Kennzahl, Pillen-Knöpfe, Toolbar mit FAB im Energy-Verlauf. Flächen bleiben überwiegend
+   tonal-neutral (Farbanteil klein), Text nur auf hellen Tönen (AA). Gleiche Inhalte, Reihenfolge und Wörter. */
+@layer cs.direction {
+  @container style(--cs-v-chrome: float) {
+    .cs-app > * {
+      /* Tonale Rollen aus der App-Palette (Kern- und Partnerfarbe), hell genug für Text-2 und Akzent-Text (AA) */
+      /* Tonale Rollen aus dem HELLEN PARTNER (Hue-Shift) auf kühlem Grau, nicht aus der Kernfarbe: Omni-Amber ergäbe
+         Creme/Beige (die „Claude“-Anmutung, Rückmeldung Nik). Die Kernfarbe bleibt Formen, Haken, FAB und Logo. */
+      /* Runde 9 Korrektur (Owner, EI 1, AK 5, DE 2): Flächen neutral. Segmente und Karten weiss auf #F3F4F7, hoher
+         Container #EDF0F6; Container der App (Indikator, gewählte Kachel) aus der Kernfarbe, nie aus dem Partner */
+      --cs-e-surface: var(--cs-color-bg-surface);   /* surface-container-lowest */
+      --cs-e-surface-high: #edf0f6;                 /* container-high */
+      --cs-e-tone: var(--cs-color-bg-accent-soft);  /* primary-container (Kernfarbe hell) */
+      --cs-e-neutral-btn: #e6e9ef;                  /* tonaler Knopf neutral */
+      --cs-e-display: 30px; --cs-e-wdth: 100%; --cs-e-wdth-count: 88%;   /* Titel: 34 (PR 11), 320 px 30 */
+    }
+    @container cs-app (min-width: 370px) { .cs-app > * { --cs-e-display: 34px; --cs-e-wdth: 104%; --cs-e-wdth-count: 94%; } }
+    @container cs-app (min-width: 900px) { .cs-app > * { --cs-e-display: 34px; --cs-e-wdth-count: 104%; } }
+    .cs-app > * {
+    }
+    /* Segmente tonal statt weiss: die ganze Liste liegt in der App-Tönung, Zeilen durch 2 px Lücke (Seitengrund) */
+    .cs-group > *, .cs-suggest-entry :where(.cs-group) { background: var(--cs-e-surface); }
+    .cs-row.is-pressed { background: color-mix(in oklch, var(--cs-color-text-default) 8%, var(--cs-e-surface)); }
+    .cs-sheet .cs-group > * { background: var(--cs-color-bg-surface); }
+    /* Titel: Display Small/Medium in Google Sans Flex, breiter (wdth 106) und runde Enden, wächst mit der Breite */
+    .cs-largetitle h1 { font-size: var(--cs-e-display); line-height: 1.15; font-weight: 480; font-stretch: var(--cs-e-wdth); letter-spacing: -0.015em; }
+    .cs-largetitle h1:has(.cs-count) { font-stretch: var(--cs-e-wdth-count); }
+    @container cs-app (max-width: 369px) { .cs-largetitle h1:has(.cs-count) { font-size: 26px; } } /* 320: wdth-Achse endet bei 88 */ /* Titel mit Zähler: schmaler über die wdth-Achse statt Überlauf */
+    .cs-section h2 { font-stretch: 104%; font-variation-settings: "ROND" 100; }
+    /* App-Logo 40 (PR 11, DE 12/13) mit eigener Silhouette je App (EI 9: Google trägt die Marke über die Form):
+       Paper Blatt mit Eselsohr, Finance Kreis (Münze), Omni Sonne (M3-Form Sunny). Motiv 55 % der Fläche. */
+    .cs-largetitle .cs-logo { width: 40px; height: 40px; border-radius: 12px; }
+    .cs-largetitle .cs-logo svg { width: 22px; height: 22px; }
+    [data-cs-app="paper"] .cs-largetitle .cs-logo { border-radius: 10px; clip-path: polygon(0 0, 68% 0, 100% 32%, 100% 100%, 0 100%); }
+    [data-cs-app="finance"] .cs-largetitle .cs-logo { border-radius: 50%; }
+    [data-cs-app="omni"] .cs-largetitle .cs-logo { border-radius: 0; clip-path: var(--cs-shape-sunny); width: 44px; height: 44px; margin: -2px; }
+    .cs-largetitle .cs-icon-button:not(:has(.cs-avatar)), .cs-topbar__actions .cs-icon-button:not(:has(.cs-avatar)) { background: var(--cs-e-surface-high); }
+    /* Haken: Kreis wie M3, ohne Cookie-Form (DE: keine Formen-Spielerei an Haken) */
+    /* Knöpfe als Pillen (M3 Expressive: rund in Ruhe, gedrückt eckiger) */
+    .cs-btn { border-radius: var(--cs-radius-full); }
+    .cs-btn.is-pressed { border-radius: 12px; }
+    .cs-btn--ink { background: var(--cs-color-bg-accent); color: var(--cs-color-text-on-accent); }
+    .cs-btn--secondary { background: var(--cs-e-neutral-btn); box-shadow: none; }
+    .cs-btn--tinted { background: var(--cs-e-tone); }
+    /* Chips: Filter-Chips r8 (M3); gewählt gefüllt in Tinte ohne Haken (AK 12/13) */
+    .cs-chip__pill { border-radius: 8px; }
+    /* Werkzeugleiste und FAB: Leiste im hohen Container-Ton, FAB im Energy-Verlauf (Kern bis 55 %, dann Partner) */
+    .cs-app .cs-main > .cs-tabbar { background: var(--cs-e-surface-high); will-change: transform; } /* eigene Ebene: Schatten und Kante nicht bei jedem Scrollschritt neu malen */
+    .cs-tabbar__acc { will-change: transform; }
+    .cs-main > .cs-tabbar .cs-badge { box-shadow: 0 0 0 2px var(--cs-e-surface-high); }
+    .cs-main > .cs-tabbar .cs-tab[aria-current="page"] .cs-tab__icon { background: var(--cs-e-tone); }
+    /* DE 10 Expressive Motion: der Indikator wächst beim Tab-Wechsel mit der Feder aus der Mitte (scale-x) */
+    .cs-main > .cs-tabbar .cs-tab.is-selecting .cs-tab__icon { animation: cs-e-indicator var(--cs-motion-duration-spatial) var(--cs-motion-easing-spatial) both; }
+    .cs-tabbar__acc { background: var(--cs-color-bg-accent); }
+  }
+  @container style(--cs-v-chrome: float) and style(--cs-v-accent: zurueckhaltend) {
+    .cs-app > * { --cs-e-tone: #e4e5eb; }
+    .cs-tabbar__acc { background: var(--cs-e-tone); }
+  }
+  @keyframes cs-e-indicator { from { transform: scaleX(.4); } }
+  @media (prefers-reduced-motion: reduce) { .cs-main > .cs-tabbar .cs-tab.is-selecting .cs-tab__icon { animation: none; } }
+}
+/* App-Bausteine in E (Ebene cs.app, gleiche Ebene wie apps/*.css; Spezifität per .cs-app vorn) */
+@layer cs.app {
+  @container style(--cs-v-chrome: float) {
+    /* Paper: Zahlenband als tonale Kacheln, Zahl gross und breit (wdth 110, ROND 100); erste Kachel mit Energy-Hauch */
+    .cs-app .cs-pp-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; margin-top: var(--cs-space-100); }
+    .cs-app .cs-pp-figure, .cs-app .cs-pp-figure + .cs-pp-figure { border: 0; padding: 12px 12px 14px; border-radius: 24px; background: var(--cs-e-surface); }
+    .cs-app .cs-pp-figure:first-child { background: var(--cs-e-tone); }
+    .cs-app .cs-pp-figure dd { font-size: max(34px, var(--cs-e-display)); /* gleiche Stufe wie der Titel (höchstens 4 Grössen) */ line-height: 1.1; font-weight: 450; font-stretch: 110%; font-variation-settings: "ROND" 100; letter-spacing: 0; }
+    .cs-app .cs-pp-figure dt { text-wrap: balance; hyphens: manual; }
+    /* Paper: Kalenderblatt als M3-Karte r12 im neutralen Container (keine Cookie-Form, DE), Monat in Akzent-Text */
+    .cs-app .cs-pp-cal { border: 0; border-radius: 12px; background: var(--cs-e-surface-high); width: var(--cs-e-cal-w, 48px); height: var(--cs-e-cal, 52px); min-width: var(--cs-e-cal-w, 48px); padding: 0; justify-content: center; gap: 2px; }
+    .cs-app .cs-pp-cal__m { font-size: 13px; }
+    .cs-app .cs-pp-cal__d { font-stretch: 110%; font-variation-settings: "ROND" 100; }
+    .cs-app .cs-pp-duegroup { --cs-e-cal: max(52px, 1.96rem + 21px); --cs-e-cal-w: max(48px, 1.96rem + 17px); --cs-row-lead-size: var(--cs-e-cal-w); } /* wächst mit der Textgrösse */
+    /* Finance: Kennzahl gross (Display, wdth 112), Fläche tonal mit Energy-Ende */
+    /* DE 11: Hero-Zahl proportional (Display Small 36 statt bis 56), Fläche weiss (neutral) */
+    /* Omni: Panels tonal mit grossem Radius, Kopf breit und weich */
+    .cs-app .om-pn { background: var(--cs-e-surface); border-radius: 24px; box-shadow: none; }
+    .cs-app .om-pn .cs-group > * { background: transparent; }
+    .cs-app .om-pn__t { font-stretch: 106%; font-variation-settings: "ROND" 100; }
+  }
+}
+/* Startwinkel der Lichtkante als registrierte Eigenschaft (Safari 16.4+): typisiert und animierbar; gedreht wird per transform (siehe oben) */
+@property --cs-ki-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@layer cs.app {
+  /* zurückhaltend: keine Verläufe ausser am Logo (Owner-Regel), Kennzahl-Kachel und Kennzahl-Fläche tonal */
+  @container style(--cs-v-chrome: float) and style(--cs-v-accent: zurueckhaltend) {
+    .cs-app .cs-pp-figure:first-child { background: var(--cs-e-tone); }
+  }
+}
+@layer cs.app {
+  /* Paper in E: Fristen-Titel brechen auf 2 Zeilen um wie in den anderen Richtungen statt früh „…“ zu zeigen.
+     Mittel: wdth 92 für Titel und Absender (Google Sans Flex läuft sonst rund 8 % breiter), Kalenderform etwas kleiner. */
+  @container style(--cs-v-chrome: float) {
+    .cs-app .cs-pp-due .cs-row__title, .cs-app .cs-pp-due .cs-row__subtitle { font-stretch: 90%; }
+  }
+}
+/* Finance-Bausteine in E: eigene Unterebene vor cs.app.finance, damit apps/finance.css (FINANCE) sie übersteuern kann */
+@layer cs.app.e-finance, cs.app.finance;
+@layer cs.app.e-finance {
+  @container style(--cs-v-chrome: float) {
+    /* DE 11: Hero-Zahl proportional (Display Small 36), Fläche weiss (neutral) */
+    .cs-app .cs-fin-kpi:not(.cs-fin-kpi--small) { border-radius: 28px; padding: 20px var(--cs-section-inset) 16px; background: var(--cs-e-surface); }
+    .cs-app .cs-fin-kpi:not(.cs-fin-kpi--small) .cs-fin-kpi__value { font-size: 36px; line-height: 44px; font-weight: 450; font-stretch: 104%; font-variation-settings: "ROND" 100; letter-spacing: -0.01em; }
+    .cs-app .cs-fin-kpi:not(.cs-fin-kpi--small) .cs-fin-kpi__value .cs-unit { font-size: 22px; font-weight: 400; }
+    .cs-app .cs-fin-kpi:not(.cs-fin-kpi--small) .cs-fin-kpi__label, .cs-app .cs-fin-kpi:not(.cs-fin-kpi--small) .cs-fin-picker { font-size: var(--cs-font-size-body); } /* 16 wie Zeilen: höchstens 4 Grössen */
+    .cs-app .cs-fin-kpi:not(.cs-fin-kpi--small) .cs-fin-picker { background: var(--cs-color-bg-surface); }
+    .cs-app .cs-fin-kpi .cs-fin-spark__line { stroke-width: 3; stroke-linecap: round; }
+  }
+  @container style(--cs-v-chrome: float) and style(--cs-v-accent: zurueckhaltend) {
+    .cs-app .cs-fin-kpi:not(.cs-fin-kpi--small) { background: var(--cs-e-tone); }
+  }
+}
