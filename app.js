@@ -4,6 +4,20 @@
   const D = window.CASTILLO;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Text in an app colour: darken the colour towards the ink until it reaches the contrast ratio on the
+  // page beige (#f6f3ee, the darker of the two backgrounds). 4.6 for small text, 3.2 for the big
+  // bold figures (large text). Icons and bars keep the bright colour.
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const PAGE = lum('#f6f3ee');
+  const inkFor = (hex, min = 4.6) => {
+    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return hex;
+    const from = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), to = [0x1d, 0x24, 0x33];
+    for (let t = 0; t <= 1; t += 0.02) {
+      const out = '#' + from.map((v, i) => Math.round(v + (to[i] - v) * t).toString(16).padStart(2, '0')).join('');
+      if ((PAGE + 0.05) / (lum(out) + 0.05) >= min) return out;
+    }
+    return '#1d2433';
+  };
 
   // Line icons (24 grid, stroke), drawn for this page.
   const ICONS = {
@@ -69,7 +83,7 @@
   // Figures that describe the page come from the page's own data
   const shown = { apps: D.groups.reduce((n, g) => n + (g.apps || []).filter((a) => a.views?.length).length + (g.games || []).length, 0), sites: D.groups.reduce((n, g) => n + (g.tiles || []).length, 0) };
   D.stats = D.stats.map((s) => (s.from ? { ...s, n: String(shown[s.from]) } : s)).filter((s) => s.n !== '0');
-  $('#stats').innerHTML = D.stats.map((s) => `<div class="stat reveal" style="${s.color ? `--c:${s.color}` : ''}"><b data-n="${esc(s.n)}">${esc(s.n)}</b><span>${esc(s.label)}</span></div>`).join('');
+  $('#stats').innerHTML = D.stats.map((s) => `<div class="stat reveal" style="${s.color ? `--c:${s.color};--ct:${inkFor(s.color, 3.2)}` : ''}"><b data-n="${esc(s.n)}">${esc(s.n)}</b><span>${esc(s.label)}</span></div>`).join('');
   const countUp = (el) => {
     const target = Number(el.dataset.n);
     if (!Number.isFinite(target) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -209,8 +223,10 @@
         <div class="caption" role="tabpanel" id="${esc(a.id)}-panel">${V.map((v, k) => `<p class="${k ? '' : 'on'}" data-v="${k}">${esc(v.text)}</p>`).join('')}</div>
       </div>`;
   };
-  const appHTML = (a) => `
-    <article class="app reveal${a.views?.length ? ' has-views' : ''}" id="${esc(a.id)}" style="--c:${a.color}">
+  // In an explorer with several apps the inner div is the tab panel (role tabpanel is not allowed on article)
+  const appHTML = (a, panel = false) => `
+    <article class="app reveal${a.views?.length ? ' has-views' : ''}" id="${esc(a.id)}" style="--c:${a.color};--ct:${inkFor(a.color)}">
+      <div class="app-in"${panel ? ` role="tabpanel" id="${esc(a.id)}-app" aria-labelledby="tab-${esc(a.id)}"` : ''}>
       <div class="app-text">
         <div class="app-head"><span class="icon">${icon(a.icon)}</span><div><h3>${esc(a.name)}</h3><div class="who">${esc(a.who || '')}</div></div></div>
         <p class="pitch">${esc(a.pitch)}</p>
@@ -218,16 +234,17 @@
         <div class="tags">${(a.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
       </div>
       ${views3(a)}
+      </div>
     </article>`;
   // Explorer: the group's apps as tabs over one shared stage
   const explorer = (list, noun = 'Apps', one = 'App', nextWord = 'Nächste App') => `
       <div class="explorer reveal">
         ${list.length > 1 ? `
         <div class="ex-bar">
-          <div class="picker-wrap"><div class="picker" role="tablist" aria-label="${noun}">${list.map((a, k) => `<button type="button" role="tab" id="tab-${esc(a.id)}" aria-controls="${esc(a.id)}" data-app="${esc(a.id)}" class="${k ? '' : 'on'}" aria-selected="${!k}" style="--c:${a.color}"><i>${icon(a.icon)}</i><b>${esc(a.name)}</b></button>`).join('')}</div></div>
+          <div class="picker-wrap"><div class="picker" role="tablist" aria-label="${noun}">${list.map((a, k) => `<button type="button" role="tab" id="tab-${esc(a.id)}" aria-controls="${esc(a.id)}-app" data-app="${esc(a.id)}" class="${k ? '' : 'on'}" aria-selected="${!k}" style="--c:${a.color}"><i>${icon(a.icon)}</i><b>${esc(a.name)}</b></button>`).join('')}</div></div>
           <div class="ex-nav"><button type="button" class="ex-step" data-step="-1" aria-label="Vorherige ${one}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="ex-count">1 / ${list.length}</span><button type="button" class="ex-step" data-step="1" aria-label="${nextWord}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         </div>` : ''}
-        <div class="panels">${list.map((a, k) => appHTML(a).replace('class="app reveal', `${list.length > 1 ? `role="tabpanel" aria-labelledby="tab-${esc(a.id)}" ` : ''}class="app${k ? '' : ' on'}`)).join('')}</div>
+        <div class="panels">${list.map((a, k) => appHTML(a, list.length > 1).replace('class="app reveal', `class="app${k ? '' : ' on'}`)).join('')}</div>
         ${list.length > 1 ? `<div class="ex-foot"><button type="button" class="ex-next" data-step="1">${nextWord}: <i></i><b></b><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>` : ''}
       </div>`;
   // Small sites: a tile with the first view's desktop shot
@@ -297,7 +314,7 @@
   // Platform: figures, the architecture with its flows, the delivery conveyor and the stack
   const P = D.platform;
   $('#platform-lead').textContent = P.lead;
-  $('#figs').innerHTML = P.figures.map((f, k) => `<div class="fig reveal" style="--c:${f.color};--k:${k}"><b data-n="${esc(f.n)}">${esc(f.n)}</b><span>${esc(f.label)}</span></div>`).join('');
+  $('#figs').innerHTML = P.figures.map((f, k) => `<div class="fig reveal" style="--c:${f.color};--ct:${inkFor(f.color, 3.2)};--k:${k}"><b data-n="${esc(f.n)}">${esc(f.n)}</b><span>${esc(f.label)}</span></div>`).join('');
   document.querySelectorAll('.fig').forEach((el) => counted.observe(el));
 
   // Architecture
@@ -402,7 +419,7 @@
         </svg>
         ${L.map((n, k) => { const [x, y] = pos(k); return `<div class="lnode" style="--c:${n.c};--x:${(x / 6).toFixed(2)}%;--y:${(y / 5.4).toFixed(2)}%;--d:${(k / L.length * dur).toFixed(2)}s;--dur:${dur}s"><i>${icon(n.i)}</i><b>${esc(n.t)}</b><span>${esc(n.s)}</span></div>`; }).join('')}
       </div>
-      <div class="loop-figs">${H.cards.map((c, k) => `<div class="fig reveal" style="--c:${c.color};--k:${k}"><b data-n="${esc(c.big)}">${esc(c.big)}</b><span>${esc(c.title)}</span></div>`).join('')}</div>`;
+      <div class="loop-figs">${H.cards.map((c, k) => `<div class="fig reveal" style="--c:${c.color};--ct:${inkFor(c.color, 3.2)};--k:${k}"><b data-n="${esc(c.big)}">${esc(c.big)}</b><span>${esc(c.title)}</span></div>`).join('')}</div>`;
     document.querySelectorAll('.loop-figs .fig').forEach((el) => counted.observe(el));
   }
 
@@ -640,6 +657,7 @@
   $('.close', box).onclick = () => box.close();
   $('.prev', box).onclick = () => show(at - 1);
   $('.next', box).onclick = () => show(at + 1);
-  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  // closedby="any" closes on a backdrop click; browsers without it (Safari before 27.3) get the same by hand
+  if (!('closedBy' in HTMLDialogElement.prototype)) box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
   box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
 })();
