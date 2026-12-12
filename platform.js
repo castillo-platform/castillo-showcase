@@ -94,12 +94,12 @@ window.CASTILLO_PLATFORM = {
     ],
     cards: [
       { big: '16', title: 'Skills', color: '#5b6cf0' },
-      { big: '19', title: 'Seiten im Brain', color: '#2fb380' },
-      { big: '2382', title: 'Commits in drei Wochen', color: '#e0477c' },
+      { big: '150', title: 'Seiten im Brain', color: '#2fb380' },
+      { big: '5265', title: 'Commits in sechs Wochen', color: '#e0477c' },
       { big: '2', title: 'Plattformen, ein Upstream', color: '#f2a93b' },
     ],
-    // Commits per day over every repo of both organisations, each commit counted once (git log, 2026-11-17).
-    commits: [["2026-10-28", 152], ["2026-10-29", 84], ["2026-10-30", 50], ["2026-10-31", 359], ["2026-11-01", 318], ["2026-11-02", 61], ["2026-11-03", 1], ["2026-11-04", 11], ["2026-11-05", 0], ["2026-11-06", 13], ["2026-11-07", 149], ["2026-11-08", 89], ["2026-11-09", 111], ["2026-11-10", 47], ["2026-11-11", 37], ["2026-11-12", 486], ["2026-11-13", 155], ["2026-11-14", 103], ["2026-11-15", 34], ["2026-11-16", 122]],
+    // Commits per day over every repo of both organisations, each commit counted once (git log, 2026-12-12).
+    commits: [["2026-10-28", 156], ["2026-10-29", 60], ["2026-10-30", 119], ["2026-10-31", 370], ["2026-11-01", 318], ["2026-11-02", 61], ["2026-11-03", 1], ["2026-11-04", 11], ["2026-11-05", 0], ["2026-11-06", 13], ["2026-11-07", 149], ["2026-11-08", 125], ["2026-11-09", 160], ["2026-11-10", 49], ["2026-11-11", 37], ["2026-11-12", 527], ["2026-11-13", 164], ["2026-11-14", 112], ["2026-11-15", 23], ["2026-11-16", 210], ["2026-11-17", 156], ["2026-11-18", 85], ["2026-11-19", 22], ["2026-11-20", 113], ["2026-11-21", 206], ["2026-11-22", 177], ["2026-11-23", 265], ["2026-11-24", 26], ["2026-11-25", 1], ["2026-11-26", 2], ["2026-11-27", 0], ["2026-11-28", 99], ["2026-11-29", 60], ["2026-11-30", 160], ["2026-12-01", 3], ["2026-12-02", 4], ["2026-12-03", 2], ["2026-12-04", 0], ["2026-12-05", 112], ["2026-12-06", 162], ["2026-12-07", 378], ["2026-12-08", 326], ["2026-12-09", 148], ["2026-12-10", 38], ["2026-12-11", 55]],
     timeline: [
       { date: '28.10.2026', short: 'Castillo startet', i: 'castle', text: 'Castillo entsteht aus der Codebasis einer befreundeten Plattform, mit eigener Organisation und eigenem Server.' },
       { date: '31.10.2026', short: 'Gemeinsamer Upstream', i: 'git', text: 'Der gemeinsame Upstream startet mit Directory, Console, Paper und Memory. Die erste Kinder-App geht live.' },
@@ -109,6 +109,12 @@ window.CASTILLO_PLATFORM = {
       { date: '12.11.2026', short: 'Eigene CI, Bot live', i: 'rocket', text: 'Prüfen und Ausliefern übernimmt die eigene CI statt GitHub Actions. Der Plattform-Bot geht live.' },
       { date: '13.11.2026', short: 'App an einem Tag', i: 'sparkle', text: 'Eine neue App geht am selben Tag vom ersten Entwurf bis in die Produktion.' },
       { date: '14.11.2026', short: 'Brain lernt selbst', i: 'brain', text: 'Das Brain schreibt selbst nach, was eine Session gelernt hat, und räumt jede Nacht auf.' },
+      { date: '18.11.2026', short: 'Sticker-Album', i: 'star', text: 'Ein eigenes Sticker-Album mit Druckbögen geht live.' },
+      { date: '28.11.2026', short: 'Das Haus als Modell', i: 'house', text: 'Die Haus-App zeigt das ganze Haus als Modell: jede Lampe, jeder Taster, jedes Kabel.' },
+      { date: '07.12.2026', short: 'Eine Designsprache', i: 'layers', text: 'Alle Apps bekommen ein gemeinsames Fundament mit einer Designsprache und neuen App-Icons. Pro App ändern sich nur Farbe und Logo.' },
+      { date: '08.12.2026', short: 'Eigener Build-Server', i: 'server', text: 'Ist ein zweiter Rechner an, baut die CI dort. Der Server zu Hause bleibt frei für die Apps.' },
+      { date: '10.12.2026', short: 'Alle Apps gleich', i: 'check', text: 'Jede App mit Oberfläche läuft auf derselben Version des Fundaments.' },
+      { date: '12.12.2026', short: 'Pizzeria', i: 'pizza', text: 'Ein neues Spiel: Die Kinder backen mit Koch Luigi Pizza, vom Teig bis zum Holzofen.' },
     ],
   },
 };

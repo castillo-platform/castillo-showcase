@@ -728,3 +728,8 @@ table.sr { display: block; position: absolute; width: 1px; height: 1px; overflow
   .ex-bar .picker button b { font-size: 14px; }
 }
 @media (max-width: 640px) { .belt .token { display: none; } }
+
+/* App icons from the repos (icons/<id>.svg): the file brings its own field, so the box only clips it */
+:is(.icon, .picker button i, .nc-top i, .track a i, .ex-next i, .bt .ai, .game h4 i):has(> img.logo) { background: none; overflow: hidden; padding: 0; }
+.icon:has(> img.logo) { box-shadow: var(--shadow); }
+img.logo { display: block; width: 100%; height: 100%; border-radius: inherit; }

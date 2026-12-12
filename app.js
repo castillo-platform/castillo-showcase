@@ -21,6 +21,9 @@
 
   // Line icons (24 grid, stroke), drawn for this page.
   const ICONS = {
+    house: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    pizza: '<path d="M12 21 3.5 6.5a14 14 0 0 1 17 0z"/><path d="M5.2 9.4a11 11 0 0 1 13.6 0"/><circle cx="10" cy="12" r="1.2"/><circle cx="14" cy="14.5" r="1.2"/>',
+    album: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="10" cy="10" r="2.5"/><path d="m14 14 2.5 3M7 17l3-3 2 2"/>',
     wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/>',
     paper: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/>',
     console: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="m7 9 3 2.5L7 14M12.5 14H17M9 21h6"/>',
@@ -74,6 +77,8 @@
     sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   };
   const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ICONS.sparkle}</svg>`;
+  // The app's own icon (icons/<id>.svg, copied from its repo); services without one keep a line icon
+  const mark = (a) => (a.logo ? `<img class="logo" src="${esc(a.logo)}" alt="" width="64" height="64" decoding="async">` : icon(a.icon));
 
   // Every screenshot in page order, for the lightbox's previous/next.
   const gallery = [];
@@ -100,10 +105,10 @@
   // New on Castillo: dated cards, newest first, each opens its app
   const byId = Object.fromEntries(apps.map((a) => [a.id, a]));
   $('#neu').innerHTML = `<div class="news-head"><b>Neu auf Castillo</b><span>die letzten Änderungen</span></div>
-    <div class="news-row">${(D.news || []).filter((n) => byId[n.app]).map((n, k) => { const a = byId[n.app]; return `<a class="news-card" href="#${esc(a.id)}" style="--c:${a.color};--k:${k}"><span class="nc-top"><i>${icon(a.icon)}</i><b>${esc(a.name)}</b><time>${esc(n.date)}</time></span><span class="nc-text">${esc(n.text)}</span></a>`; }).join('')}</div>`;
+    <div class="news-row">${(D.news || []).filter((n) => byId[n.app]).map((n, k) => { const a = byId[n.app]; return `<a class="news-card" href="#${esc(a.id)}" style="--c:${a.color};--k:${k}"><span class="nc-top"><i>${mark(a)}</i><b>${esc(a.name)}</b><time>${esc(n.date)}</time></span><span class="nc-text">${esc(n.text)}</span></a>`; }).join('')}</div>`;
 
   // Marquee: every app as a chip, twice so the loop is seamless
-  const chip = (a) => `<a href="#${esc(a.id)}" tabindex="-1" style="--c:${a.color}"><i>${icon(a.icon)}</i>${esc(a.name)}</a>`;
+  const chip = (a) => `<a href="#${esc(a.id)}" tabindex="-1" style="--c:${a.color}"><i>${mark(a)}</i>${esc(a.name)}</a>`;
   $('#marquee').innerHTML = apps.map(chip).join('') + apps.map(chip).join('');
   const back = [...apps].reverse();
   $('#marquee2').innerHTML = back.map(chip).join('') + back.map(chip).join('');
@@ -228,7 +233,7 @@
     <article class="app reveal${a.views?.length ? ' has-views' : ''}" id="${esc(a.id)}" style="--c:${a.color};--ct:${inkFor(a.color)}">
       <div class="app-in"${panel ? ` role="tabpanel" id="${esc(a.id)}-app" aria-labelledby="tab-${esc(a.id)}"` : ''}>
       <div class="app-text">
-        <div class="app-head"><span class="icon">${icon(a.icon)}</span><div><h3>${esc(a.name)}</h3><div class="who">${esc(a.who || '')}</div></div></div>
+        <div class="app-head"><span class="icon">${mark(a)}</span><div><h3>${esc(a.name)}</h3><div class="who">${esc(a.who || '')}</div></div></div>
         <p class="pitch">${esc(a.pitch)}</p>
         <ul class="feats">${(a.features || []).slice(0, 3).map((f, k) => `<li style="--k:${k}">${esc(f)}</li>`).join('')}</ul>
         <div class="tags">${(a.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
@@ -241,7 +246,7 @@
       <div class="explorer reveal">
         ${list.length > 1 ? `
         <div class="ex-bar">
-          <div class="picker-wrap"><div class="picker" role="tablist" aria-label="${noun}">${list.map((a, k) => `<button type="button" role="tab" id="tab-${esc(a.id)}" aria-controls="${esc(a.id)}-app" data-app="${esc(a.id)}" class="${k ? '' : 'on'}" aria-selected="${!k}" style="--c:${a.color}"><i>${icon(a.icon)}</i><b>${esc(a.name)}</b></button>`).join('')}</div></div>
+          <div class="picker-wrap"><div class="picker" role="tablist" aria-label="${noun}">${list.map((a, k) => `<button type="button" role="tab" id="tab-${esc(a.id)}" aria-controls="${esc(a.id)}-app" data-app="${esc(a.id)}" class="${k ? '' : 'on'}" aria-selected="${!k}" style="--c:${a.color}"><i>${mark(a)}</i><b>${esc(a.name)}</b></button>`).join('')}</div></div>
           <div class="ex-nav"><button type="button" class="ex-step" data-step="-1" aria-label="Vorherige ${one}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="ex-count">1 / ${list.length}</span><button type="button" class="ex-step" data-step="1" aria-label="${nextWord}"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         </div>` : ''}
         <div class="panels">${list.map((a, k) => appHTML(a, list.length > 1).replace('class="app reveal', `class="app${k ? '' : ' on'}`)).join('')}</div>
@@ -258,7 +263,7 @@
   // Services without a screen of their own: a compact card with icon, pitch and what they do
   const serviceHTML = (a) => `
     <article class="service reveal" id="${esc(a.id)}" style="--c:${a.color}">
-      <div class="app-head"><span class="icon">${icon(a.icon)}</span><div><h3>${esc(a.name)}</h3><div class="who">${esc(a.who || '')}</div></div></div>
+      <div class="app-head"><span class="icon">${mark(a)}</span><div><h3>${esc(a.name)}</h3><div class="who">${esc(a.who || '')}</div></div></div>
       <p>${esc(a.pitch)}</p>
       <ul class="feats">${(a.features || []).map((f, k) => `<li style="--k:${k}">${esc(f)}</li>`).join('')}</ul>
       <div class="tags">${(a.tags || []).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
@@ -277,7 +282,7 @@
       ${list.some((g) => !g.feature) ? `<div class="games-grid">${list.filter((g) => !g.feature).map((g) => `
         <article class="game reveal" id="${esc(g.id)}" style="--c:${g.color}">
           ${gameShot(g, 'shot')}
-          <h4><i>${icon(g.icon)}</i>${esc(g.name)}<small>${esc(g.who || '')}</small></h4>
+          <h4><i>${mark(g)}</i>${esc(g.name)}<small>${esc(g.who || '')}</small></h4>
           <p>${esc(g.pitch)}</p>
         </article>`).join('')}</div>` : ''}`;
   // A small castle in every group head: this group's towers in colour, the others grey
@@ -388,7 +393,7 @@
     </div>`;
 
   // Stack, built from the ground up; the cloud services beside it
-  const appIcons = D.groups.flatMap((g) => [...(g.apps || []), ...(g.games || [])]).map((a) => `<span class="ai" style="--c:${a.color}" title="${esc(a.name)}">${icon(a.icon)}</span>`).join('');
+  const appIcons = D.groups.flatMap((g) => [...(g.apps || []), ...(g.games || [])]).map((a) => `<span class="ai" style="--c:${a.color}" title="${esc(a.name)}">${mark(a)}</span>`).join('');
   $('#stack').innerHTML = `
     <span class="abb">Abb. 3</span><div class="viz-head"><h3>Der Stapel</h3><p>vom Mini-PC bis zur App, daneben was aus der Cloud kommt</p></div>
     <div class="stack-grid">

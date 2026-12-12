@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#d8402f"/>
+  <path d="M0 360 Q256 300 512 360 V512 H0Z" fill="#b8321f" opacity=".5"/>
+  <circle cx="256" cy="300" r="176" fill="#e6b96e"/>
+  <circle cx="256" cy="300" r="176" fill="none" stroke="#c98a3c" stroke-width="6"/>
+  <circle cx="256" cy="300" r="146" fill="#d8402f"/>
+  <circle cx="200" cy="262" r="34" fill="#fff8ee"/><circle cx="310" cy="250" r="30" fill="#fff8ee"/>
+  <circle cx="290" cy="350" r="36" fill="#fff8ee"/><circle cx="198" cy="356" r="28" fill="#fff8ee"/>
+  <path d="M240 300c18-26 46-30 62-20-14 22-40 32-62 20z" fill="#2f8a3c"/>
+  <path d="M338 300c8-22 30-30 46-24-10 20-28 30-46 24z" fill="#2f8a3c"/>
+  <path d="M150 318c10-20 32-26 46-18-10 18-30 26-46 18z" fill="#2f8a3c"/>
+  <circle cx="160" cy="224" r="4" fill="#5a2a14" opacity=".55"/><circle cx="352" cy="216" r="4" fill="#5a2a14" opacity=".55"/>
+  <circle cx="380" cy="330" r="5" fill="#5a2a14" opacity=".5"/><circle cx="134" cy="368" r="4" fill="#5a2a14" opacity=".5"/>
+  <!-- Luigi's toque -->
+  <path d="M170 150c-34-8-44-58-8-74 10-40 64-50 86-20 22-30 76-22 84 16 38 8 38 70-6 78z" fill="#fff" stroke="#3a2116" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="170" y="140" width="156" height="42" rx="10" fill="#fff" stroke="#3a2116" stroke-width="8"/>
+</svg>

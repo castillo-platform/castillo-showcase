@@ -3,28 +3,28 @@ window.CASTILLO_VIEWS = {
  "finance": [
   {
    "title": "Übersicht",
-   "text": "Zeigt die Buchungen seit dem letzten Besuch, das Nettovermögen über zwölf Monate, was im November noch frei ist und die nächsten drei Abbuchungen.",
+   "text": "Listet die Alltagskonten mit Saldo und markiert neue Buchungen mit einem Punkt, daneben stehen das noch freie Geld im Dezember und die nächsten drei Zahlungen.",
    "desktop": "shots/finance-overview-desktop.webp",
    "tablet": "shots/finance-overview-tablet.webp",
    "phone": "shots/finance-overview-phone.webp"
   },
   {
    "title": "Vermögen",
-   "text": "Teilt das Vermögen nach Anlageart auf und zeigt die Entwicklung Quartal für Quartal seit 2023.",
+   "text": "Zeigt Nettovermögen, Restschuld und sofort verfügbares Geld und stapelt das Vermögen nach Anlageart Quartal für Quartal über drei Jahre.",
    "desktop": "shots/finance-wealth-desktop.webp",
    "tablet": "shots/finance-wealth-tablet.webp",
    "phone": "shots/finance-wealth-phone.webp"
   },
   {
    "title": "Ausgaben",
-   "text": "Stellt Einnahmen, Konsum, Steuern und Kredite pro Monat gegenüber und listet darunter, welche Kategorie wie viel kostet.",
+   "text": "Stellt Einnahmen, Konsum, Steuern und Kredite für jeden der letzten zwölf Monate gegenüber und zeigt darunter, wohin der Konsum geht.",
    "desktop": "shots/finance-expenses-desktop.webp",
    "tablet": "shots/finance-expenses-tablet.webp",
    "phone": "shots/finance-expenses-phone.webp"
   },
   {
    "title": "Depot",
-   "text": "Vergleicht Depotwert und Einstand seit 2023 und zeigt Kursgewinn, Ausschüttungen sowie die Aufteilung nach Anlageart und Währung.",
+   "text": "Vergleicht Depotwert und Einstand seit Dezember 2023, nennt offenen Kursgewinn, realisierte Gewinne und Zinsfuss und teilt das Depot nach Art und Währung auf.",
    "desktop": "shots/finance-investments-desktop.webp",
    "tablet": "shots/finance-investments-tablet.webp",
    "phone": "shots/finance-investments-phone.webp"
@@ -33,21 +33,21 @@ window.CASTILLO_VIEWS = {
  "paper": [
   {
    "title": "Start",
-   "text": "Zeigt neue Post wie die Stromrechnung mit Ablagevorschlag und meldet, dass Acme Telecom 10 % teurer wurde und die Velo-Garantie am 5. Dezember endet.",
+   "text": "Zeigt neue Post wie die Stromrechnung mit Ablagevorschlag, was diese Woche fällig ist und was Paper aufgefallen ist, etwa dass Acme Telecom 10 % teurer wird.",
    "desktop": "shots/paper-desk-desktop.webp",
    "tablet": "shots/paper-desk-tablet.webp",
    "phone": "shots/paper-desk-phone.webp"
   },
   {
    "title": "Ablage",
-   "text": "Ordnet alle Papiere nach Person und Bereich und findet sie über Suchen wie „Rechnungen über 100 dieses Jahr“.",
+   "text": "Ordnet 43 Papiere nach Person und Bereich, mit gespeicherten Suchen wie „Steuern 2025“ und einer Suche in ganzen Sätzen.",
    "desktop": "shots/paper-documents-desktop.webp",
    "tablet": "shots/paper-documents-tablet.webp",
    "phone": "shots/paper-documents-phone.webp"
   },
   {
    "title": "Dokument",
-   "text": "Zeigt die aus der Hausratpolice gelesenen Angaben wie Jahresprämie, Policennummer, Kündigungsfrist und den letzten Kündigungstag.",
+   "text": "Zeigt die Angaben, die Paper aus einer Hausratpolice gelesen hat, darunter Absender, Datum, Jahresprämie und Kündigungsfrist.",
    "desktop": "shots/paper-document-desktop.webp",
    "tablet": "shots/paper-document-tablet.webp",
    "phone": "shots/paper-document-phone.webp"
@@ -60,355 +60,463 @@ window.CASTILLO_VIEWS = {
    "phone": "shots/paper-contracts-phone.webp"
   }
  ],
- "console": [
-  {
-   "title": "Zeitpläne",
-   "text": "Legt alle geplanten Jobs auf eine Tagesachse und warnt, wenn ein langer Lauf in den nächsten Job hineinreicht.",
-   "desktop": "shots/console-schedules-desktop.webp",
-   "phone": "shots/console-schedules-phone.webp"
-  },
-  {
-   "title": "Updates",
-   "text": "Listet die automatisch eingespielten Updates und die, bei denen ein Mensch entscheiden muss, etwa wegen einer inkompatiblen Änderung.",
-   "desktop": "shots/console-train-desktop.webp",
-   "phone": "shots/console-train-phone.webp"
-  }
- ],
- "directory": [
-  {
-   "title": "Start",
-   "text": "Zeigt die Apps der Familie als Kacheln und meldet offene Warnungen zum Zugangsschutz.",
-   "desktop": "shots/directory-start-desktop.webp",
-   "tablet": "shots/directory-start-tablet.webp",
-   "phone": "shots/directory-start-phone.webp"
-  },
-  {
-   "title": "Personen",
-   "text": "Gruppiert alle Personen nach Owner, Familie, Gäste und Kinder, jeweils mit den Apps, die sie öffnen dürfen.",
-   "desktop": "shots/directory-people-desktop.webp",
-   "tablet": "shots/directory-people-tablet.webp",
-   "phone": "shots/directory-people-phone.webp"
-  },
-  {
-   "title": "Zugriffe",
-   "text": "Stellt jede Person jeder App gegenüber und zeigt, ob der Zugriff eigen, über die Familie oder befristet vergeben ist.",
-   "desktop": "shots/directory-matrix-desktop.webp",
-   "tablet": "shots/directory-matrix-tablet.webp",
-   "phone": "shots/directory-matrix-phone.webp"
-  },
-  {
-   "title": "Von aussen erreichbar",
-   "text": "Prüft alle von aussen erreichbaren Adressen und stuft jene ohne Login als hoch, mittel oder tief ein.",
-   "desktop": "shots/directory-exposure-desktop.webp",
-   "tablet": "shots/directory-exposure-tablet.webp",
-   "phone": "shots/directory-exposure-phone.webp"
-  }
- ],
- "cook": [
-  {
-   "title": "Startseite",
-   "text": "Oben wählt man, wer mitisst, darunter stehen offene Einkäufe, Vorräte, Rezepte und die zwei geplanten Gerichte mit dem Knopf „Gekocht“.",
-   "desktop": "shots/cook-kochen-desktop.webp",
-   "tablet": "shots/cook-kochen-tablet.webp",
-   "phone": "shots/cook-kochen-phone.webp"
-  },
-  {
-   "title": "Einkaufsliste",
-   "text": "Sortiert neue Artikel selbst in Ladenbereiche wie Obst & Gemüse, Kühlregal und Vorratsschrank, jeweils mit Menge.",
-   "desktop": "shots/cook-einkauf-desktop.webp",
-   "tablet": "shots/cook-einkauf-tablet.webp",
-   "phone": "shots/cook-einkauf-phone.webp"
-  },
-  {
-   "title": "Vorräte",
-   "text": "Zeigt den Bestand nach Kühlschrank, Vorratsschrank und Tiefkühlfach, mit Haltbarkeitsdatum und dem Hinweis „Menge unbekannt“.",
-   "desktop": "shots/cook-vorraete-desktop.webp",
-   "tablet": "shots/cook-vorraete-tablet.webp",
-   "phone": "shots/cook-vorraete-phone.webp"
-  },
-  {
-   "title": "Rezept",
-   "text": "Rechnet die Zutaten für die gewählte Portionenzahl um und prüft mit „Zutaten prüfen“, was im Vorrat fehlt.",
-   "desktop": "shots/cook-rezept-desktop.webp",
-   "tablet": "shots/cook-rezept-tablet.webp",
-   "phone": "shots/cook-rezept-phone.webp"
-  }
- ],
- "read": [
-  {
-   "title": "Tagesausgabe",
-   "text": "Listet die ausgewählten Geschichten des Tages mit Quelle, Bild und dem Hinweis „2 Quellen“, wenn mehrere Medien berichten.",
-   "desktop": "shots/read-heute-desktop.webp",
-   "tablet": "shots/read-heute-tablet.webp",
-   "phone": "shots/read-heute-phone.webp"
-  },
-  {
-   "title": "Artikel",
-   "text": "Fasst einen Artikel über Herbstlaub im Garten in einem Satz und drei beschrifteten Punkten zusammen und führt mit „Erledigt“ zur nächsten Geschichte.",
-   "desktop": "shots/read-story-desktop.webp",
-   "tablet": "shots/read-story-tablet.webp"
-  },
-  {
-   "title": "Bibliothek",
-   "text": "Ordnet gespeicherte Links nach Themen wie Coding & Agenten oder Reisen und holt unter „Wiederentdecken“ ältere Links zurück.",
-   "desktop": "shots/read-bibliothek-desktop.webp",
-   "tablet": "shots/read-bibliothek-tablet.webp",
-   "phone": "shots/read-bibliothek-phone.webp"
-  },
-  {
-   "title": "Leseliste",
-   "text": "Sammelt Artikel für später, durchsuchbar. Daumen hoch oder runter steuert, was Read künftig auswählt.",
-   "desktop": "shots/read-leseliste-desktop.webp",
-   "tablet": "shots/read-leseliste-tablet.webp",
-   "phone": "shots/read-leseliste-phone.webp"
-  }
- ],
- "listen": [
-  {
-   "title": "Startseite",
-   "text": "Zeigt oben das zuletzt gehörte Hörspiel mit Kapitel und Restzeit, darunter die freigegebenen Künstler mit der Zahl ihrer Alben.",
-   "desktop": "shots/listen-kuenstler-desktop.webp",
-   "tablet": "shots/listen-kuenstler-tablet.webp",
-   "phone": "shots/listen-kuenstler-phone.webp"
-  },
-  {
-   "title": "Hörwelten",
-   "text": "Trennt Hörspiele, Hörbücher und Wissen von der Musik, mit einem Filter pro Art.",
-   "desktop": "shots/listen-hoerwelten-desktop.webp",
-   "tablet": "shots/listen-hoerwelten-tablet.webp",
-   "phone": "shots/listen-hoerwelten-phone.webp"
-  },
-  {
-   "title": "Hörspiel",
-   "text": "Listet die vier Kapitel mit Dauer und startet mit „Jetzt hören“, ein Herz legt das Hörspiel zu den Lieblingen.",
-   "desktop": "shots/listen-album-desktop.webp",
-   "tablet": "shots/listen-album-tablet.webp",
-   "phone": "shots/listen-album-phone.webp"
-  },
-  {
-   "title": "Musik",
-   "text": "Zeigt nur die von den Eltern freigegebenen Alben, nach Künstler oder als Liste aller Lieder.",
-   "desktop": "shots/listen-musik-desktop.webp",
-   "tablet": "shots/listen-musik-tablet.webp",
-   "phone": "shots/listen-musik-phone.webp"
-  }
- ],
- "chat": [
-  {
-   "title": "Neue Unterhaltung",
-   "text": "Bietet drei Einstiege an: durchdenken, ein Dokument oder Foto mitbringen, im Web nachschlagen.",
-   "desktop": "shots/chat-start-desktop.webp",
-   "tablet": "shots/chat-start-tablet.webp",
-   "phone": "shots/chat-start-phone.webp"
-  },
-  {
-   "title": "Unterhaltung",
-   "text": "Beantwortet die Frage nach dem Sauerteig-Zeitplan mit einer Tabelle von Freitag 9 Uhr bis Samstag 11.30 Uhr, der Denkweg lässt sich aufklappen.",
-   "desktop": "shots/chat-unterhaltung-desktop.webp",
-   "tablet": "shots/chat-unterhaltung-tablet.webp",
-   "phone": "shots/chat-unterhaltung-phone.webp"
-  },
-  {
-   "title": "Canvas",
-   "text": "Öffnet die Antwort neben dem Chat zum Bearbeiten, Kopieren und Herunterladen, „Im Chat verwenden“ hängt sie an die nächste Nachricht.",
-   "desktop": "shots/chat-canvas-desktop.webp",
-   "tablet": "shots/chat-canvas-tablet.webp",
-   "phone": "shots/chat-canvas-phone.webp"
-  }
- ],
- "zuhause": [
-  {
-   "title": "Tagesliste",
-   "text": "Trennt Überfälliges, Heutiges und offene Aufgaben, die jemand mit „Mach ich“ übernehmen kann, und erinnert an den Geburtstag von Opa Fritz.",
-   "desktop": "shots/familien-todo-heute-desktop.webp",
-   "tablet": "shots/familien-todo-heute-tablet.webp",
-   "phone": "shots/familien-todo-heute-phone.webp"
-  },
-  {
-   "title": "Schnelleingabe",
-   "text": "Macht aus „Rasen mähen jeden Sa @Sabine“ eine Routine für jeden Samstag, die Sabine zugewiesen ist.",
-   "desktop": "shots/familien-todo-schnelleingabe-desktop.webp",
-   "tablet": "shots/familien-todo-schnelleingabe-tablet.webp",
-   "phone": "shots/familien-todo-schnelleingabe-phone.webp"
-  },
-  {
-   "title": "Wochenübersicht",
-   "text": "Zeigt die nächsten Tage mit Wochenleiste, Punkte im Tag stehen für fällige Aufgaben.",
-   "desktop": "shots/familien-todo-anstehend-desktop.webp",
-   "tablet": "shots/familien-todo-anstehend-tablet.webp",
-   "phone": "shots/familien-todo-anstehend-phone.webp"
-  },
-  {
-   "title": "Einkaufsliste",
-   "text": "Gruppiert die gemeinsame Liste nach Ladenbereichen, zeigt, wer etwas eingetragen hat, und schlägt oft Gekauftes vor.",
-   "desktop": "shots/familien-todo-einkauf-desktop.webp",
-   "tablet": "shots/familien-todo-einkauf-tablet.webp",
-   "phone": "shots/familien-todo-einkauf-phone.webp"
-  }
- ],
- "ferien": [
-  {
-   "title": "Übersicht",
-   "text": "Zählt die Tage bis zur nächsten Reise, zeigt das Ferienkonto für beide Eltern und schlägt Brückentage vor, etwa 1 Ferientag für 5 freie Tage an Weihnachten.",
-   "desktop": "shots/ferien-uebersicht-desktop.webp",
-   "tablet": "shots/ferien-uebersicht-tablet.webp",
-   "phone": "shots/ferien-uebersicht-phone.webp"
-  },
-  {
-   "title": "Jahreskalender",
-   "text": "Markiert Reisen, Feiertage und Brückentag-Tipps im ganzen Jahr, zwei Tage antippen legt eine neue Reise an.",
-   "desktop": "shots/ferien-kalender-desktop.webp",
-   "tablet": "shots/ferien-kalender-tablet.webp",
-   "phone": "shots/ferien-kalender-phone.webp"
-  },
-  {
-   "title": "Reise",
-   "text": "Führt eine Reise mit Status von Idee bis Erlebt, Nächten, Ferientagen, Mitreisenden und Reitern für Plan, Packliste und To-dos.",
-   "desktop": "shots/ferien-reise-desktop.webp",
-   "tablet": "shots/ferien-reise-tablet.webp",
-   "phone": "shots/ferien-reise-phone.webp"
-  },
-  {
-   "title": "Reisekosten",
-   "text": "Vergleicht Ausgaben mit dem Budget, teilt sie nach Unterkunft, Aktivitäten und Essen auf und rechnet die Kosten pro Nacht aus.",
-   "desktop": "shots/ferien-kosten-desktop.webp",
-   "tablet": "shots/ferien-kosten-tablet.webp",
-   "phone": "shots/ferien-kosten-phone.webp"
-  }
- ],
- "fit": [
-  {
-   "title": "Tagesansicht",
-   "text": "Zeigt Level, Serie, die Schritte bis zum Tagesziel und den Tages-Check mit drei Ja-Nein-Fragen.",
-   "desktop": "shots/fit-heute-desktop.webp",
-   "tablet": "shots/fit-heute-tablet.webp",
-   "phone": "shots/fit-heute-phone.webp"
-  },
-  {
-   "title": "Essen",
-   "text": "Trägt Mahlzeiten mit einem Tipp aus Vorlagen ein und rechnet Kalorien, Protein und das übrige Knabber-Budget mit.",
-   "desktop": "shots/fit-essen-desktop.webp",
-   "tablet": "shots/fit-essen-tablet.webp",
-   "phone": "shots/fit-essen-phone.webp"
-  },
-  {
-   "title": "Gewichtskurve",
-   "text": "Vergleicht das gemessene Gewicht mit einer Planlinie bis zum Zieldatum.",
-   "desktop": "shots/fit-fortschritt-desktop.webp",
-   "tablet": "shots/fit-fortschritt-tablet.webp",
-   "phone": "shots/fit-fortschritt-phone.webp"
-  },
-  {
-   "title": "Erfolge",
-   "text": "Zählt XP, Serie und Joker und hakt ab, welche der fünf Tagesziele heute erreicht sind.",
-   "desktop": "shots/fit-erfolge-desktop.webp",
-   "tablet": "shots/fit-erfolge-tablet.webp",
-   "phone": "shots/fit-erfolge-phone.webp"
-  }
- ],
- "color": [
-  {
-   "title": "Themenübersicht",
-   "text": "28 Themen von Bauernhof bis Weltraum, jedes mit Zeichenanleitungen, Ausmalbildern und Mal-Ideen.",
-   "desktop": "shots/color-themes-desktop.webp",
-   "tablet": "shots/color-themes-tablet.webp",
-   "phone": "shots/color-themes-phone.webp"
-  },
-  {
-   "title": "Schritt für Schritt",
-   "text": "Jede Anleitung baut ein Bild aus einfachen Formen auf, ein neuer Teil pro Schritt, gezeichnet wird auf Papier.",
-   "desktop": "shots/color-step-desktop.webp",
-   "tablet": "shots/color-step-tablet.webp",
-   "phone": "shots/color-step-phone.webp"
-  }
- ],
- "baustelle": [
-  {
-   "title": "Neue Baustelle",
-   "text": "Auf einer leeren Wiese steckt der Polier die erste Grube ab und eine Spur zeigt, wohin der Bagger fahren soll.",
-   "desktop": "shots/baustelle-site-desktop.webp",
-   "tablet": "shots/baustelle-site-tablet.webp",
-   "phone": "shots/baustelle-site-phone.webp"
-  },
-  {
-   "title": "Bagger",
-   "text": "Ein grosser Knopf macht immer den nächsten Schritt: hinfahren, baggern, abladen, bis die Grube fertig ist.",
-   "desktop": "shots/baustelle-dig-desktop.webp",
-   "tablet": "shots/baustelle-dig-tablet.webp",
-   "phone": "shots/baustelle-dig-phone.webp"
-  }
- ],
- "sandburg": [
-  {
-   "title": "Burgen",
-   "text": "Die Startseite zeigt die gebauten Burgen, die Sterne und die Baupläne, die mit Sternen aufgehen.",
-   "desktop": "shots/sandburg-home-desktop.webp",
-   "tablet": "shots/sandburg-home-tablet.webp",
-   "phone": "shots/sandburg-home-phone.webp"
-  },
-  {
-   "title": "Sandburg",
-   "text": "Mauern ziehen sich mit dem Finger und schliessen sich von selbst, dazu kommen Bergfried, Häuser und Brunnen.",
-   "desktop": "shots/sandburg-castle-desktop.webp",
-   "tablet": "shots/sandburg-castle-tablet.webp",
-   "phone": "shots/sandburg-castle-phone.webp"
-  },
-  {
-   "title": "Burgfest",
-   "text": "Nach der Flut wird es Nacht, und jedes Tippen in den Himmel schiesst eine Rakete ab.",
-   "desktop": "shots/sandburg-fireworks-desktop.webp",
-   "phone": "shots/sandburg-fireworks-phone.webp"
-  }
- ],
- "garage": [
-  {
-   "title": "Werkstatt",
-   "text": "Vier Fahrzeuge stehen bereit, aus Teilen lassen sich weitere bauen, auch ein Feuerwehr-Traktor.",
-   "phone": "shots/garage-workshop-phone.webp"
-  },
-  {
-   "title": "Insel",
-   "text": "Mit dem gebauten Fahrzeug fährt das Kind über die Insel zu 58 kleinen Aufgaben.",
-   "desktop": "shots/garage-island-desktop.webp",
-   "tablet": "shots/garage-island-tablet.webp",
-   "phone": "shots/garage-island-phone.webp"
-  },
-  {
-   "title": "Waschanlage",
-   "text": "Schäumen, bürsten, spritzen, föhnen, polieren: Der Schlamm geht dort weg, wo der Finger reibt.",
-   "desktop": "shots/garage-wash-desktop.webp",
-   "tablet": "shots/garage-wash-tablet.webp",
-   "phone": "shots/garage-wash-phone.webp"
-  }
- ],
  "omni": [
   {
    "title": "Inbox",
-   "text": "Sammelt Mails, Hinweise aus Finance und Paper und Karten der Agenten in einer Liste, jede Zeile mit einer Zusammenfassung in einem Satz.",
+   "text": "Sammelt Mails, Bahnmeldungen und Karten der Agenten in einer Liste, jede Zeile mit einem Satz Zusammenfassung.",
    "desktop": "shots/omni-inbox-desktop.webp",
    "tablet": "shots/omni-inbox-tablet.webp",
    "phone": "shots/omni-inbox-phone.webp"
   },
   {
    "title": "Agenten-Karte",
-   "text": "Ein Agent fragt, wer zum Elternabend der Kita geht, und die Antwort kommt mit einem Tipp auf „Ich gehe“, „Sabine geht“ oder „Wir sagen ab“.",
+   "text": "Ein Agent fragt, wo die letzte Heizungswartung war, und die Antwort ist ein Tipp auf „Heizungsfirma Oberholzer“ oder „Hauswart“.",
    "desktop": "shots/omni-ki-desktop.webp",
    "tablet": "shots/omni-ki-tablet.webp",
    "phone": "shots/omni-ki-phone.webp"
   },
   {
    "title": "Aufgaben",
-   "text": "Zeigt die drei Fokus-Aufgaben der Woche mit ihrem nächsten Schritt, darunter die Aufgaben dieser Woche mit Fälligkeit, Priorität und Liste.",
+   "text": "Zeigt die drei Fokus-Aufgaben der Woche mit ihrem nächsten Schritt, darunter die Aufgaben dieser Woche mit Termin und Liste.",
    "desktop": "shots/omni-aufgaben-desktop.webp",
    "tablet": "shots/omni-aufgaben-tablet.webp",
    "phone": "shots/omni-aufgaben-phone.webp"
   },
   {
-   "title": "Wochenfokus",
-   "text": "Ein Agent hat für die Steuererklärung den nächsten Schritt vorbereitet: drei von vier Unterlagen liegen bereit, dazu ein freier Abend am Freitag.",
-   "desktop": "shots/omni-fokus-desktop.webp",
-   "tablet": "shots/omni-fokus-tablet.webp",
-   "phone": "shots/omni-fokus-phone.webp"
+   "title": "Wochenplan",
+   "text": "Ein Agent schlägt für die Woche vier Einträge vor, von der Steuererklärung am Donnerstagabend bis zum Elternabend am Samstag, und jeder lässt sich behalten oder verwerfen.",
+   "desktop": "shots/omni-plan-desktop.webp",
+   "tablet": "shots/omni-plan-tablet.webp",
+   "phone": "shots/omni-plan-phone.webp"
+  }
+ ],
+ "console": [
+  {
+   "title": "Updates",
+   "text": "Listet die automatisch eingespielten Updates und die, bei denen ein Mensch entscheiden muss, etwa cert-manager wegen einer inkompatiblen API-Änderung.",
+   "desktop": "shots/console-train-desktop.webp",
+   "tablet": "shots/console-train-tablet.webp",
+   "phone": "shots/console-train-phone.webp"
+  },
+  {
+   "title": "Zeitpläne",
+   "text": "Legt alle geplanten Jobs auf eine Tagesachse und warnt, wenn ein langer Lauf in den nächsten Job hineinreicht.",
+   "desktop": "shots/console-schedules-desktop.webp",
+   "tablet": "shots/console-schedules-tablet.webp",
+   "phone": "shots/console-schedules-phone.webp"
+  },
+  {
+   "title": "Sprachmodell",
+   "text": "Zeigt das lokale Sprachmodell mit Tokens pro Sekunde, GPU-Last und belegtem Speicher, dazu die Generierung der letzten fünf Minuten.",
+   "desktop": "shots/console-inference-desktop.webp",
+   "tablet": "shots/console-inference-tablet.webp",
+   "phone": "shots/console-inference-phone.webp"
+  },
+  {
+   "title": "Host",
+   "text": "Zeigt, welche Dienste des Servers synchron sind, welche warten und welcher fehlgeschlagen ist, jeweils mit einem Knopf zum Anwenden.",
+   "desktop": "shots/console-host-desktop.webp",
+   "tablet": "shots/console-host-tablet.webp",
+   "phone": "shots/console-host-phone.webp"
+  }
+ ],
+ "directory": [
+  {
+   "title": "Start",
+   "text": "Zeigt die Apps der Familie als Kacheln, den Stand des Abgleichs mit Cloudflare und zwei Punkte, die einen Blick brauchen.",
+   "desktop": "shots/directory-start-desktop.webp",
+   "tablet": "shots/directory-start-tablet.webp",
+   "phone": "shots/directory-start-phone.webp"
+  },
+  {
+   "title": "Personen",
+   "text": "Gruppiert alle Personen nach Besitzer, Familie, Gäste und Kinder, jeweils mit den Apps, die sie öffnen dürfen.",
+   "desktop": "shots/directory-people-desktop.webp",
+   "tablet": "shots/directory-people-tablet.webp",
+   "phone": "shots/directory-people-phone.webp"
+  },
+  {
+   "title": "Zugriffe",
+   "text": "Stellt jede Person jeder App gegenüber und zeigt, ob der Zugriff eigen, über die Familie oder für alle Angemeldeten gilt.",
+   "desktop": "shots/directory-matrix-desktop.webp",
+   "tablet": "shots/directory-matrix-tablet.webp",
+   "phone": "shots/directory-matrix-phone.webp"
+  },
+  {
+   "title": "Von aussen erreichbar",
+   "text": "Prüft alle von aussen erreichbaren Adressen, zählt 3 hohe und 2 mittlere Risiken und schlägt für jede Warnung einen Schritt vor.",
+   "desktop": "shots/directory-exposure-desktop.webp",
+   "tablet": "shots/directory-exposure-tablet.webp",
+   "phone": "shots/directory-exposure-phone.webp"
+  }
+ ],
+ "read": [
+  {
+   "title": "Tagesausgabe",
+   "text": "Listet die neun Geschichten der heutigen Ausgabe mit Quelle, Alter und Bild, die Geschichte über Laub im Garten trägt den Hinweis „2 Quellen“.",
+   "desktop": "shots/read-heute-desktop.webp",
+   "tablet": "shots/read-heute-tablet.webp",
+   "phone": "shots/read-heute-phone.webp"
+  },
+  {
+   "title": "Artikel",
+   "text": "Fasst einen Artikel über einen Texteditor ohne Server in einem Satz und drei beschrifteten Punkten zusammen, unten stehen „Später“ und „Erledigt“.",
+   "desktop": "shots/read-story-desktop.webp",
+   "tablet": "shots/read-story-tablet.webp",
+   "phone": "shots/read-story-phone.webp"
+  },
+  {
+   "title": "Bibliothek",
+   "text": "Holt unter „Wiederentdecken“ drei ältere Links zurück und ordnet die gespeicherten Links nach Themen wie Coding & Agenten.",
+   "desktop": "shots/read-bibliothek-desktop.webp",
+   "tablet": "shots/read-bibliothek-tablet.webp",
+   "phone": "shots/read-bibliothek-phone.webp"
+  },
+  {
+   "title": "Suche",
+   "text": "Findet zu „Winter“ sechs Treffer aus Bibliothek, Ausgaben und Leseliste, mit Reitern je Bereich und einem Schalter für die KI-Suche.",
+   "desktop": "shots/read-suche-desktop.webp",
+   "tablet": "shots/read-suche-tablet.webp",
+   "phone": "shots/read-suche-phone.webp"
+  }
+ ],
+ "listen": [
+  {
+   "title": "Startseite",
+   "text": "Oben steht das angefangene Hörspiel mit Kapitel, Restzeit und „Weiterhören“, darunter die Reihen „Angefangen“ und „Zuletzt gehört“.",
+   "desktop": "shots/listen-kuenstler-desktop.webp",
+   "tablet": "shots/listen-kuenstler-tablet.webp",
+   "phone": "shots/listen-kuenstler-phone.webp"
+  },
+  {
+   "title": "Hörwelten",
+   "text": "Zeigt Hörspiele, Hörbücher und Wissenstitel getrennt von der Musik, mit Filtern für Hörspiele und Wissen und dem Hinweis „Neu“ bei frisch freigegebenen Titeln.",
+   "desktop": "shots/listen-hoerwelten-desktop.webp",
+   "tablet": "shots/listen-hoerwelten-tablet.webp",
+   "phone": "shots/listen-hoerwelten-phone.webp"
+  },
+  {
+   "title": "Hörspiel",
+   "text": "Listet vier Kapitel mit Dauer, merkt sich die Stelle in Kapitel 2 und bietet „Weiterhören“, „Von vorn“ und ein Herz für die Lieblinge.",
+   "desktop": "shots/listen-album-desktop.webp",
+   "tablet": "shots/listen-album-tablet.webp",
+   "phone": "shots/listen-album-phone.webp"
+  },
+  {
+   "title": "Lieblinge",
+   "text": "Zeigt die eigenen Playlists „Zum Einschlafen“ und „Autofahrt“ und darunter alles, was ein Herz bekommen hat.",
+   "desktop": "shots/listen-lieblinge-desktop.webp",
+   "tablet": "shots/listen-lieblinge-tablet.webp",
+   "phone": "shots/listen-lieblinge-phone.webp"
+  }
+ ],
+ "chat": [
+  {
+   "title": "Neue Unterhaltung",
+   "text": "Bietet drei Einstiege an: durchdenken, ein Dokument oder Foto mitbringen, im Web nachschlagen. Darunter das Eingabefeld mit Anhängen, Suche und Antwortlänge.",
+   "desktop": "shots/chat-start-desktop.webp",
+   "tablet": "shots/chat-start-tablet.webp",
+   "phone": "shots/chat-start-phone.webp"
+  },
+  {
+   "title": "Unterhaltung",
+   "text": "Beantwortet die Frage nach dem Sauerteig-Zeitplan mit einer Tabelle von Freitag 9 Uhr bis Samstag 10.30 Uhr, der Gedankengang lässt sich aufklappen.",
+   "desktop": "shots/chat-unterhaltung-desktop.webp",
+   "tablet": "shots/chat-unterhaltung-tablet.webp",
+   "phone": "shots/chat-unterhaltung-phone.webp"
+  },
+  {
+   "title": "Canvas",
+   "text": "Öffnet die Einladung zum Hoffest neben dem Chat als Vorschau oder Quelltext zum Bearbeiten, „Im Chat verwenden“ hängt sie an die nächste Nachricht.",
+   "desktop": "shots/chat-canvas-desktop.webp",
+   "tablet": "shots/chat-canvas-tablet.webp",
+   "phone": "shots/chat-canvas-phone.webp"
+  },
+  {
+   "title": "Verlauf",
+   "text": "Listet alle 14 Unterhaltungen nach Heute, Gestern, Diese Woche und Früher, mit Suche über die Titel.",
+   "desktop": "shots/chat-verlauf-desktop.webp",
+   "tablet": "shots/chat-verlauf-tablet.webp",
+   "phone": "shots/chat-verlauf-phone.webp"
+  }
+ ],
+ "cook": [
+  {
+   "title": "Startseite",
+   "text": "Oben wählt man, wer mitisst, darunter stehen Einkauf, Vorräte, Rezepte und Cook fragen mit ihren Zahlen und die zwei geplanten Gerichte mit Tag, Personen, Portionen und dem Knopf „Gekocht“.",
+   "desktop": "shots/cook-kochen-desktop.webp",
+   "tablet": "shots/cook-kochen-tablet.webp",
+   "phone": "shots/cook-kochen-phone.webp"
+  },
+  {
+   "title": "Einkaufsliste",
+   "text": "Ordnet die 15 Artikel nach Ladenbereichen wie Obst & Gemüse, Brot & Backwaren und Kühlregal, jeweils mit Menge, neue Artikel kommen über das Eingabefeld oben dazu.",
+   "desktop": "shots/cook-einkauf-desktop.webp",
+   "tablet": "shots/cook-einkauf-tablet.webp",
+   "phone": "shots/cook-einkauf-phone.webp"
+  },
+  {
+   "title": "Vorräte",
+   "text": "Zeigt den Bestand nach Kühlschrank, Vorratsschrank und Tiefkühlfach mit Haltbarkeitsdatum, Filtern für jeden Lagerort und „Zu prüfen“, unklare Mengen tragen den Hinweis „Menge unbekannt“.",
+   "desktop": "shots/cook-vorraete-desktop.webp",
+   "tablet": "shots/cook-vorraete-tablet.webp",
+   "phone": "shots/cook-vorraete-phone.webp"
+  },
+  {
+   "title": "Rezept",
+   "text": "Rechnet die Zutaten für ein Gemüse-Risotto auf die gewählte Portionenzahl um, listet die Schritte zum Abhaken und bietet „Einplanen“ und „Zutaten prüfen“ an, auf dem Desktop daneben die Rückmeldung pro Person.",
+   "desktop": "shots/cook-rezept-desktop.webp",
+   "tablet": "shots/cook-rezept-tablet.webp",
+   "phone": "shots/cook-rezept-phone.webp"
+  }
+ ],
+ "ferien": [
+  {
+   "title": "Übersicht",
+   "text": "Zählt 63 Tage bis zur Skiwoche, zeigt das Ferienkonto 2027 mit gebuchten und geplanten Tagen und schlägt vor, mit 1 Ferientag 5 Tage an Weihnachten frei zu haben.",
+   "desktop": "shots/ferien-uebersicht-desktop.webp",
+   "tablet": "shots/ferien-uebersicht-tablet.webp",
+   "phone": "shots/ferien-uebersicht-phone.webp"
+  },
+  {
+   "title": "Jahreskalender",
+   "text": "Zeigt das Jahr 2027 mit Reisen, Feiertagen und Brückentag-Tipps, dazu wie viele Ferientage noch frei sind.",
+   "desktop": "shots/ferien-kalender-desktop.webp",
+   "tablet": "shots/ferien-kalender-tablet.webp",
+   "phone": "shots/ferien-kalender-phone.webp"
+  },
+  {
+   "title": "Tagesplan",
+   "text": "Plant die Skiwoche Tag für Tag mit Uhrzeit, Ort und Notiz, freie Tage bekommen einen Knopf für einen neuen Programmpunkt.",
+   "desktop": "shots/ferien-reise-desktop.webp",
+   "tablet": "shots/ferien-reise-tablet.webp",
+   "phone": "shots/ferien-reise-phone.webp"
+  },
+  {
+   "title": "Reisekosten",
+   "text": "Vergleicht die Ausgaben mit dem Budget, rechnet die Kosten pro Nacht aus und teilt sie nach Unterkunft, Aktivitäten, Essen und Reise auf.",
+   "desktop": "shots/ferien-kosten-desktop.webp",
+   "tablet": "shots/ferien-kosten-tablet.webp",
+   "phone": "shots/ferien-kosten-phone.webp"
+  }
+ ],
+ "zuhause": [
+  {
+   "title": "Tagesliste",
+   "text": "Fasst den Tag in einer Zeile zusammen, erinnert an Jahrestag und Geburtstag und trennt eigene Aufgaben von offenen, die jemand mit „Mach ich“ übernimmt.",
+   "desktop": "shots/familien-todo-heute-desktop.webp",
+   "tablet": "shots/familien-todo-heute-tablet.webp",
+   "phone": "shots/familien-todo-heute-phone.webp"
+  },
+  {
+   "title": "Wochenübersicht",
+   "text": "Zeigt die nächsten sieben Tage als Leiste mit Punkten pro Person, darunter Überfälliges und die Aufgaben von heute.",
+   "desktop": "shots/familien-todo-anstehend-desktop.webp",
+   "tablet": "shots/familien-todo-anstehend-tablet.webp",
+   "phone": "shots/familien-todo-anstehend-phone.webp"
+  },
+  {
+   "title": "Einkaufsliste",
+   "text": "Sortiert die gemeinsame Liste nach Ladenbereichen, zeigt, wer etwas eingetragen hat, und bietet oft Gekauftes mit einem Tipp an.",
+   "desktop": "shots/familien-todo-einkauf-desktop.webp",
+   "tablet": "shots/familien-todo-einkauf-tablet.webp",
+   "phone": "shots/familien-todo-einkauf-phone.webp"
+  },
+  {
+   "title": "Schnelleingabe",
+   "text": "Erkennt in „Rasen mähen jeden Sa @Sabine“ den Rhythmus und die Person und legt daraus eine Routine für Sabine an.",
+   "desktop": "shots/familien-todo-schnelleingabe-desktop.webp",
+   "tablet": "shots/familien-todo-schnelleingabe-tablet.webp",
+   "phone": "shots/familien-todo-schnelleingabe-phone.webp"
+  }
+ ],
+ "haus": [
+  {
+   "title": "Grundriss",
+   "text": "Zeichnet Erdgeschoss und Untergeschoss mit Räumen, Flächen, Lampen, Steckdosen und Schaltschrank, Filter blenden einzelne Gewerke ein und aus.",
+   "desktop": "shots/haus-grundriss-desktop.webp",
+   "tablet": "shots/haus-grundriss-tablet.webp",
+   "phone": "shots/haus-grundriss-phone.webp"
+  },
+  {
+   "title": "3D-Modell",
+   "text": "Zeigt das Haus als offenes 3D-Modell mit Möbeln, darunter die Live-Leiste mit Solarstrom und Verbrauch und das Bautagebuch.",
+   "desktop": "shots/haus-3d-desktop.webp",
+   "tablet": "shots/haus-3d-tablet.webp",
+   "phone": "shots/haus-3d-phone.webp"
+  },
+  {
+   "title": "Schaltschrank",
+   "text": "Zeichnet den geöffneten Verteiler mit Klemmen, Fehlerstromschalter, Sicherungen und KNX-Aktoren und zählt FI, LS und Stromkreise.",
+   "desktop": "shots/haus-schrank-desktop.webp",
+   "tablet": "shots/haus-schrank-tablet.webp",
+   "phone": "shots/haus-schrank-phone.webp"
+  },
+  {
+   "title": "Lampe im Detail",
+   "text": "Zeigt zu einer Deckenleuchte den Weg der Leitung im Plan, Aktor, Kanal, Klemme, Gruppenadresse und den Taster, der sie schaltet.",
+   "desktop": "shots/haus-element-desktop.webp",
+   "tablet": "shots/haus-element-tablet.webp",
+   "phone": "shots/haus-element-phone.webp"
+  }
+ ],
+ "sticker": [
+  {
+   "title": "Seite mit Lücken",
+   "text": "Zeigt eine Albumseite mit nummerierten Lücken, die Kinder mit den passenden Stickern füllen, und die Werkzeuge zum Antippen oder Umranden.",
+   "desktop": "shots/sticker-editor-desktop.webp",
+   "tablet": "shots/sticker-editor-tablet.webp",
+   "phone": "shots/sticker-editor-phone.webp"
+  },
+  {
+   "title": "Sticker",
+   "text": "Listet die Sticker des Albums mit Name und Grösse in Millimetern, oben ein Filter nach Art des Stickers.",
+   "desktop": "shots/sticker-sticker-desktop.webp",
+   "tablet": "shots/sticker-sticker-tablet.webp",
+   "phone": "shots/sticker-sticker-phone.webp"
+  },
+  {
+   "title": "Stil",
+   "text": "Legt für das ganze Album fest, wie die Seiten aussehen und welche Form die Sticker haben, mit Vorschau für jede Wahl.",
+   "desktop": "shots/sticker-stil-desktop.webp",
+   "tablet": "shots/sticker-stil-tablet.webp",
+   "phone": "shots/sticker-stil-phone.webp"
+  },
+  {
+   "title": "Druck",
+   "text": "Prüft vor der Bestellung Seitenzahl, Auflösung und fertige Sticker und nennt Druckereien für das Heft und die Stickerbögen mit Preisen.",
+   "desktop": "shots/sticker-druck-desktop.webp",
+   "tablet": "shots/sticker-druck-tablet.webp",
+   "phone": "shots/sticker-druck-phone.webp"
+  }
+ ],
+ "baustelle": [
+  {
+   "title": "Neue Baustelle",
+   "text": "Auf der leeren Wiese ist die erste Grube abgesteckt, Pfeile zeigen dem Bagger den Weg dorthin.",
+   "desktop": "shots/baustelle-site-desktop.webp",
+   "tablet": "shots/baustelle-site-tablet.webp",
+   "phone": "shots/baustelle-site-phone.webp"
+  },
+  {
+   "title": "Bagger",
+   "text": "Der Bagger hebt die Grube aus und lädt auf den Kipplaster, der Polier meldet: zu 37 % fertig.",
+   "desktop": "shots/baustelle-dig-desktop.webp",
+   "tablet": "shots/baustelle-dig-tablet.webp",
+   "phone": "shots/baustelle-dig-phone.webp"
+  },
+  {
+   "title": "Stadt",
+   "text": "Die Kartenansicht zeigt die ganze Insel mit den ersten fertigen Häusern, der nächsten Grube und dem Fuhrpark am Lagerplatz.",
+   "desktop": "shots/baustelle-stadt-desktop.webp",
+   "tablet": "shots/baustelle-stadt-tablet.webp",
+   "phone": "shots/baustelle-stadt-phone.webp"
+  }
+ ],
+ "sandburg": [
+  {
+   "title": "Burgen",
+   "text": "Die Startseite mit Neue Burg und Weiterbauen, dem Sternebalken und den Bauplänen, die mit Sternen aufgehen.",
+   "desktop": "shots/sandburg-home-desktop.webp",
+   "tablet": "shots/sandburg-home-tablet.webp",
+   "phone": "shots/sandburg-home-phone.webp"
+  },
+  {
+   "title": "Sandburg",
+   "text": "Eine Mauer rundherum, in der Mitte Bergfried, Haus und Brunnen, unten die Werkzeuge und die Deko vom Ritter bis zur Badeente.",
+   "desktop": "shots/sandburg-castle-desktop.webp",
+   "tablet": "shots/sandburg-castle-tablet.webp",
+   "phone": "shots/sandburg-castle-phone.webp"
+  },
+  {
+   "title": "Burgfest",
+   "text": "Beim Burgfest wird es Nacht, und jedes Tippen in den Himmel schiesst eine Rakete ab, als Blume, Herz oder Kreis.",
+   "desktop": "shots/sandburg-fireworks-desktop.webp",
+   "tablet": "shots/sandburg-fireworks-tablet.webp",
+   "phone": "shots/sandburg-fireworks-phone.webp"
+  }
+ ],
+ "garage": [
+  {
+   "title": "Garage",
+   "text": "Das Feuerwehrauto steht auf der Drehscheibe, rechts die vier Fahrzeuge, unten die Tore Bauen, Fahren und Waschen.",
+   "desktop": "shots/garage-workshop-desktop.webp",
+   "tablet": "shots/garage-workshop-tablet.webp",
+   "phone": "shots/garage-workshop-phone.webp"
+  },
+  {
+   "title": "Werkstatt",
+   "text": "In der Werkstatt tauscht das Kind Fahrzeug, Räder, Aufbau und Anhänger, dazu kommen Farbe und Deko.",
+   "desktop": "shots/garage-bauen-desktop.webp",
+   "tablet": "shots/garage-bauen-tablet.webp",
+   "phone": "shots/garage-bauen-phone.webp"
+  },
+  {
+   "title": "Insel",
+   "text": "Mit dem Feuerwehrauto geht es von der Garage über die Insel, Kreise am Weg markieren die Aufgaben.",
+   "desktop": "shots/garage-island-desktop.webp",
+   "tablet": "shots/garage-island-tablet.webp",
+   "phone": "shots/garage-island-phone.webp"
+  },
+  {
+   "title": "Waschanlage",
+   "text": "Schaum, Bürsten, Spritzen, Föhnen, Polieren: Die Punkte zeigen, wo der Schaum hin soll.",
+   "desktop": "shots/garage-wash-desktop.webp",
+   "tablet": "shots/garage-wash-tablet.webp",
+   "phone": "shots/garage-wash-phone.webp"
+  }
+ ],
+ "color": [
+  {
+   "title": "Themenübersicht",
+   "text": "28 Themen von Bauernhof bis Bäckerei, oben die neuen Bilder.",
+   "desktop": "shots/color-themes-desktop.webp",
+   "tablet": "shots/color-themes-tablet.webp",
+   "phone": "shots/color-themes-phone.webp"
+  },
+  {
+   "title": "Schritt für Schritt",
+   "text": "Schritt 5 von 8 beim Bagger: Der neue Teil ist schwarz, der Rest schon grau, gezeichnet wird auf Papier.",
+   "desktop": "shots/color-step-desktop.webp",
+   "tablet": "shots/color-step-tablet.webp",
+   "phone": "shots/color-step-phone.webp"
+  },
+  {
+   "title": "Grosse Szenen",
+   "text": "109 grosse Szenen für ein A4-Blatt quer, bunt als Vorlage oder zum Ausmalen, einzeln oder alle als PDF.",
+   "desktop": "shots/color-szenen-desktop.webp",
+   "tablet": "shots/color-szenen-tablet.webp",
+   "phone": "shots/color-szenen-phone.webp"
+  }
+ ],
+ "pizzeria": [
+  {
+   "title": "Speisekarte",
+   "text": "Die Bestellungen der Gäste und darunter die eigenen Pizzen, jede mit Luigis Sternen.",
+   "desktop": "shots/pizzeria-speisekarte-desktop.webp",
+   "tablet": "shots/pizzeria-speisekarte-tablet.webp",
+   "phone": "shots/pizzeria-speisekarte-phone.webp"
+  },
+  {
+   "title": "Belegen",
+   "text": "Auf den ausgezogenen Teig kommen Tomatensauce, Mozzarella und Salami, unten liegen die Zutaten in Schalen.",
+   "desktop": "shots/pizzeria-belegen-desktop.webp",
+   "tablet": "shots/pizzeria-belegen-tablet.webp",
+   "phone": "shots/pizzeria-belegen-phone.webp"
+  },
+  {
+   "title": "Holzofen",
+   "text": "Die Pizza backt neben dem Feuer im Holzofen, der Ring unten zeigt, wie weit sie ist.",
+   "desktop": "shots/pizzeria-ofen-desktop.webp",
+   "tablet": "shots/pizzeria-ofen-tablet.webp",
+   "phone": "shots/pizzeria-ofen-phone.webp"
+  },
+  {
+   "title": "Luigis Urteil",
+   "text": "Auf dem Tisch probiert Luigi und vergibt drei Sterne, die Pizza kommt auf die Speisekarte.",
+   "desktop": "shots/pizzeria-urteil-desktop.webp",
+   "tablet": "shots/pizzeria-urteil-tablet.webp",
+   "phone": "shots/pizzeria-urteil-phone.webp"
   }
  ]
 };

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0ec"/><stop offset="1" stop-color="#c8ecfb"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#s)"/>
+  <circle cx="400" cy="110" r="50" fill="#ffe27a"/>
+  <path d="M0 330 q64 -26 128 0 t128 0 t128 0 t128 0 V512 H0 Z" fill="#48b9d9"/>
+  <path d="M0 380 Q256 330 512 380 V512 H0 Z" fill="#f3d9a4"/>
+  <g stroke="#5a3e1b" stroke-width="10" stroke-linejoin="round" fill="#e8c88a">
+    <rect x="120" y="230" width="272" height="150"/>
+    <rect x="120" y="196" width="40" height="34"/><rect x="192" y="196" width="40" height="34"/><rect x="280" y="196" width="40" height="34"/><rect x="352" y="196" width="40" height="34"/>
+    <rect x="200" y="140" width="112" height="110"/>
+    <rect x="200" y="108" width="28" height="32"/><rect x="242" y="108" width="28" height="32"/><rect x="284" y="108" width="28" height="32"/>
+    <path d="M226 380 v-60 a30 30 0 0 1 60 0 v60 Z" fill="#8a5a2b"/>
+  </g>
+  <path d="M256 108 v-68" stroke="#5a3e1b" stroke-width="8"/>
+  <path d="M256 42 l62 20 l-62 20 Z" fill="#e63946" stroke="#5a3e1b" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M60 440 l14 -8 l2 -16 l8 14 l16 2 l-12 10 l4 16 l-14 -8 l-14 8 l2 -16 Z" fill="#ff7b54"/>
+  <path d="M440 456 q16 -40 46 -12 q-4 14 -22 14 Z" fill="#ffc8d6" stroke="#5a3e1b" stroke-width="4"/>
+</svg>
