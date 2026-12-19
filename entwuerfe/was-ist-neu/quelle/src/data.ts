@@ -43,7 +43,7 @@ export const APPS: Record<AppId, AppDef> = {
         id: 't214', label: 'Version 2.14', date: '18. Dezember',
         title: 'Höhenprofil beim Planen und Karten fürs Funkloch',
         features: [
-          { icon: 'mountain', title: 'Höhenprofil beim Planen', text: 'Während du die Route zeichnest, siehst du darunter Aufstieg, Abstieg und das Profil. Ein Tipp aufs Profil zeigt die Stelle auf der Karte.', visual: 'elevation', from: ['4e1a9c2', '9b07d13'] },
+          { icon: 'mountain', title: 'Höhenprofil beim Planen', text: 'Beim Zeichnen siehst du Aufstieg, Abstieg und Profil. Ein Tipp aufs Profil zeigt die Stelle auf der Karte.', visual: 'elevation', from: ['4e1a9c2', '9b07d13'] },
           { icon: 'download', title: 'Karten fürs Funkloch', text: 'Lade die Karte einer Tour vorab aufs Handy und sieh vorher, wie viel Platz sie braucht.', visual: 'offline', from: ['c3f5e80', '17ad4b9'] },
           { icon: 'cloudLightning', title: 'Gewitterwarnung am Tourtag', text: 'Ist für den Tag einer geplanten Tour ein Gewitter angesagt, meldet sich Touren um 7:00.', from: ['e6b2f41'] },
           { icon: 'zap', title: 'Schnellerer Start', text: 'Die Startseite ist nach 0.4 statt 1.2 Sekunden da, schon geöffnete Karten laden sofort.', from: ['5d90a17', 'f08c3e2'] },

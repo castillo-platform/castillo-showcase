@@ -137,3 +137,4 @@
 .wn-news .wn-visual, .wn-fillbox .wn-visual { background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
 .wn-fillbox { margin-bottom: var(--ds-space-8); }
 .wn-ba__frame { padding: 0; background: none; }
+.wn-features { --ds-row-subtitle-lines: 4; }
