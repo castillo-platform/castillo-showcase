@@ -43,14 +43,14 @@ export const APPS: Record<AppId, AppDef> = {
         id: 't214', label: 'Version 2.14', date: '18. Dezember',
         title: 'Höhenprofil beim Planen und Karten fürs Funkloch',
         features: [
-          { icon: 'mountain', title: 'Höhenprofil beim Planen', text: 'Während du die Route zeichnest, zeigt Touren darunter Aufstieg, Abstieg und das Profil.', visual: 'elevation', from: ['4e1a9c2', '9b07d13'] },
-          { icon: 'download', title: 'Karten fürs Funkloch', text: 'Lade die Karte einer Tour vorab aufs Handy. 15 Kilometer brauchen rund 38 MB.', visual: 'offline', from: ['c3f5e80', '17ad4b9'] },
-          { icon: 'cloudLightning', title: 'Gewitterwarnung am Tourtag', text: 'Zieht am geplanten Tag ein Gewitter auf, meldet sich Touren um 7:00.', from: ['e6b2f41'] },
-          { icon: 'zap', title: 'Startet schneller', text: 'Die Startseite steht nach 0.4 statt 1.2 Sekunden, Karten laden beim zweiten Mal sofort.', from: ['5d90a17', 'f08c3e2'] },
+          { icon: 'mountain', title: 'Höhenprofil beim Planen', text: 'Während du die Route zeichnest, siehst du darunter Aufstieg, Abstieg und das Profil. Ein Tipp aufs Profil zeigt die Stelle auf der Karte.', visual: 'elevation', from: ['4e1a9c2', '9b07d13'] },
+          { icon: 'download', title: 'Karten fürs Funkloch', text: 'Lade die Karte einer Tour vorab aufs Handy und sieh vorher, wie viel Platz sie braucht.', visual: 'offline', from: ['c3f5e80', '17ad4b9'] },
+          { icon: 'cloudLightning', title: 'Gewitterwarnung am Tourtag', text: 'Ist für den Tag einer geplanten Tour ein Gewitter angesagt, meldet sich Touren um 7:00.', from: ['e6b2f41'] },
+          { icon: 'zap', title: 'Schnellerer Start', text: 'Die Startseite ist nach 0.4 statt 1.2 Sekunden da, schon geöffnete Karten laden sofort.', from: ['5d90a17', 'f08c3e2'] },
         ],
         fixes: [
-          'Die Gehzeit rechnet Abstiege realistischer (500 statt 300 Höhenmeter pro Stunde)',
-          'Wegpunkte verschiebst du mit langem Drücken',
+          'Die Gehzeit rechnet im Abstieg mit 500 statt 300 Höhenmetern pro Stunde',
+          'Wegpunkte verschiebst du jetzt mit langem Drücken statt mit Doppeltipp',
           'Hochkant-Fotos stehen wieder aufrecht',
           'GPX-Dateien mit Routen statt Tracks lassen sich öffnen',
           'VoiceOver liest die Kartenknöpfe vor',
@@ -71,7 +71,7 @@ export const APPS: Record<AppId, AppDef> = {
         features: [
           { icon: 'image', title: 'Fotos auf der Route', text: 'Fotos einer Tour liegen als Punkte dort auf der Karte, wo du sie gemacht hast.', visual: 'photos' },
         ],
-        fixes: ['Lange Tournamen werden nicht mehr abgeschnitten', 'Das Höhenmodell lädt im Hintergrund', 'Abmelden löscht auch die Offline-Daten'],
+        fixes: ['Lange Tournamen werden nicht mehr abgeschnitten', 'Die Karte bleibt bedienbar, während das Höhenmodell lädt', 'Abmelden löscht auch die Offline-Daten'],
       },
     ],
   },
@@ -86,8 +86,8 @@ export const APPS: Record<AppId, AppDef> = {
         title: 'Füllstand statt Ja oder Nein',
         beforeAfter: 'fill',
         features: [
-          { icon: 'scale', title: 'Füllstand pro Vorrat', text: 'Mehl, Reis und Öl zeigen, wie viel noch da ist, nicht nur, ob etwas da ist.', visual: 'fill' },
-          { icon: 'cart', title: 'Einkaufsliste füllt sich selbst', text: 'Fällt ein Vorrat unter ein Viertel, steht er auf der Liste.' },
+          { icon: 'scale', title: 'Füllstand pro Vorrat', text: 'Mehl, Reis und Öl zeigen, wie viel noch da ist, zum Beispiel 1.2 von 2 kg.', visual: 'fill' },
+          { icon: 'cart', title: 'Automatische Einkaufsliste', text: 'Fällt ein Vorrat unter ein Viertel, steht er auf der Liste.' },
           { icon: 'users', title: 'Gemeinsam einkaufen', text: 'Was jemand im Laden abhakt, verschwindet bei allen anderen sofort.' },
         ],
         fixes: ['Mengen mit Komma werden richtig gelesen', 'Der Scanner erkennt auch kleine Strichcodes', 'Leere Kategorien verschwinden aus der Liste'],
@@ -112,17 +112,17 @@ export const APPS: Record<AppId, AppDef> = {
         id: 'f51', label: 'Woche 51', date: '14. bis 18. Dezember',
         title: 'Alben gemeinsam füllen',
         features: [
-          { icon: 'users', title: 'Gemeinsame Alben', text: 'Lade die Familie ein, alle legen ihre Fotos ins selbe Album.', visual: 'album', from: ['a71c0d3', '2be9f54', '8c4d1aa'] },
-          { icon: 'layers', title: 'Serienbilder als Stapel', text: 'Zehn fast gleiche Fotos liegen als ein Stapel, das schärfste oben.', visual: 'stack', from: ['d5e2b07', '61fa9c8'] },
-          { icon: 'book', title: 'Album als Fotobuch-PDF', text: 'Aus einem Album wird ein druckfertiges Buch mit 24 bis 60 Seiten.', from: ['0e3b7f6'] },
+          { icon: 'users', title: 'Gemeinsame Alben', text: 'Lade die Familie per Link ein. Alle legen ihre Fotos ins selbe Album, an jedem Bild stehen die Initialen.', visual: 'album', from: ['a71c0d3', '2be9f54', '8c4d1aa'] },
+          { icon: 'layers', title: 'Serienbilder als Stapel', text: 'Fast gleiche Fotos aus derselben Minute liegen als ein Stapel, das schärfste oben.', visual: 'stack', from: ['d5e2b07', '61fa9c8'] },
+          { icon: 'book', title: 'Album als Fotobuch-PDF', text: 'Aus einem Album wird ein druckfertiges PDF im A4-Querformat mit 24 bis 60 Seiten.', from: ['0e3b7f6'] },
         ],
-        fixes: ['Videos spielen wieder mit Ton', 'Das Aufnahmedatum kommt auch aus WhatsApp-Bildern'],
+        fixes: ['Videos vom iPhone haben wieder Ton', 'Das Aufnahmedatum kommt auch aus WhatsApp-Bildern'],
       },
       {
         id: 'f49', label: 'Woche 49', date: '30. November bis 4. Dezember',
         title: 'Schneller blättern',
         features: [
-          { icon: 'zap', title: 'Alben öffnen sofort', text: 'Vorschaubilder kommen in der Grösse des Handys, ein Album mit 400 Fotos steht nach einer halben Sekunde.' },
+          { icon: 'zap', title: 'Alben ohne Wartezeit', text: 'Ein Album mit 400 Fotos ist nach einer halben Sekunde offen.' },
         ],
         fixes: ['Querformat-Fotos füllen die Seite', 'Die Suche nach Monat zeigt das richtige Jahr'],
       },
@@ -133,19 +133,19 @@ export const APPS: Record<AppId, AppDef> = {
 // ------------------------------------------------------------------ English (Touren 2.14 only)
 // Shared apps follow the profile language (directory profile: de | en); the pipeline writes both.
 export const TOUREN_214_EN: Pick<Release, 'title' | 'features' | 'fixes'> = {
-  title: 'Elevation while planning, maps for dead zones',
+  title: 'Elevation profiles while planning, offline maps',
   features: [
-    { icon: 'mountain', title: 'Elevation while planning', text: 'As you draw a route, Touren shows the climb, the descent and the profile below it.', visual: 'elevation' },
-    { icon: 'download', title: 'Maps for dead zones', text: 'Save a tour’s map to your phone in advance. 15 kilometres take about 38 MB.', visual: 'offline' },
-    { icon: 'cloudLightning', title: 'Storm warning on the day', text: 'If a thunderstorm is forecast for a planned tour, Touren tells you at 7:00.' },
-    { icon: 'zap', title: 'Starts faster', text: 'The start page is ready after 0.4 instead of 1.2 seconds; maps load at once the second time.' },
+    { icon: 'mountain', title: 'Elevation while planning', text: 'As you draw a route, you see the climb, the descent and the profile below it. Tap the profile to find the spot on the map.', visual: 'elevation' },
+    { icon: 'download', title: 'Offline maps', text: 'Save a tour’s map to your phone before you go and see first how much space it needs.', visual: 'offline' },
+    { icon: 'cloudLightning', title: 'Storm warning on the day', text: 'If a thunderstorm is forecast on the day of a planned tour, Touren alerts you at 7:00.' },
+    { icon: 'zap', title: 'Faster start', text: 'The home screen appears in 0.4 seconds instead of 1.2, and maps you’ve opened before load instantly.' },
   ],
   fixes: [
-    'Walking time treats descents more realistically (500 instead of 300 metres per hour)',
-    'Move waypoints with a long press',
+    'Walking times assume 500 m of descent per hour instead of 300',
+    'Move waypoints with a long press instead of a double tap',
     'Portrait photos stand upright again',
-    'GPX files with routes instead of tracks open',
-    'VoiceOver reads the map buttons',
+    'GPX files that contain routes rather than tracks now open',
+    'VoiceOver now reads out the map buttons',
   ],
 };
 
@@ -177,8 +177,8 @@ export const TEXT_CASES: TextCase[] = [
       { hash: 'c3f5e80', kind: 'feature', to: 'Karten fürs Funkloch', subject: 'offline: Kartenkacheln je Tour als Paket laden (z10–z15, Cache Storage, Fortschritt im Sheet)', body: 'Release: minor' },
       { hash: '17ad4b9', kind: 'feature', to: 'Karten fürs Funkloch', subject: 'offline: Paketgrösse vorab schätzen, Abbruch löscht den Teil-Download' },
       { hash: 'e6b2f41', kind: 'feature', to: 'Gewitterwarnung am Tourtag', subject: 'Wetter: Gewitterwarnung für den Tourtag aus dem Vorhersagedienst, Push um 07:00' },
-      { hash: '5d90a17', kind: 'feature', to: 'Startet schneller', subject: 'perf: Startseite liest Touren aus IndexedDB vor dem Netz (TTI 1.2 s → 0.4 s, iPhone 13, 4× CPU)', body: 'Release: patch' },
-      { hash: 'f08c3e2', kind: 'feature', to: 'Startet schneller', subject: 'server: /api/tiles mit Cache-Control immutable, 304 bei If-None-Match' },
+      { hash: '5d90a17', kind: 'feature', to: 'Schnellerer Start', subject: 'perf: Startseite liest Touren aus IndexedDB vor dem Netz (TTI 1.2 s → 0.4 s, iPhone 13, 4× CPU)', body: 'Release: patch' },
+      { hash: 'f08c3e2', kind: 'feature', to: 'Schnellerer Start', subject: 'server: /api/tiles mit Cache-Control immutable, 304 bei If-None-Match' },
       { hash: 'b2c7e19', kind: 'fix', to: 'Gehzeit', subject: 'fix: Dauer-Schätzung rechnete Abstieg wie Aufstieg (DIN 33466: 300 Hm/h hoch, 500 Hm/h runter)' },
       { hash: '73e0d5a', kind: 'fix', to: 'Wegpunkte', subject: 'Planen: Wegpunkte per Langdruck verschieben statt Doppeltipp' },
       { hash: 'a90f6c4', kind: 'fix', to: 'Fotos', subject: 'fix(photos): EXIF-Orientation beim Upload anwenden, Hochkant-Fotos lagen quer' },

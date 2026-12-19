@@ -65,9 +65,9 @@ function AppMark({ app, size = 'md' }: { app: AppId; size?: 'sm' | 'md' | 'lg' }
 }
 
 // ------------------------------------------------------------------ the note itself (sheet body, card details, preview)
-function FeatureRows({ features }: { features: Feature[] }) {
+function FeatureRows({ features, label = 'Neuerungen' }: { features: Feature[]; label?: string }) {
   return (
-    <Group label="Neuerungen" className="wn-features">
+    <Group label={label} className="wn-features">
       {features.map((f, i) => (
         <Row key={f.title} title={f.title} subtitle={f.text} subtitleWrap wrap lead={<IconChip icon={f.icon} color={((i % 4) + 1) as ChipColor} size="md" />} leadAlign="start" />
       ))}
@@ -95,7 +95,7 @@ function NoteBody({ app, releases, onHistory, en }: { app: AppId; releases: Rele
   const lead = shown.find((f) => f.visual);
   const meta = releases.length > 1
     ? `${releases.length} Updates seit deinem letzten Besuch · bis ${newest.date}`
-    : en ? `${newest.label.replace('Version', 'Version')} · December 18` : `${newest.label} · ${newest.date}`;
+    : en ? `${newest.label} · 18 December` : `${newest.label} · ${newest.date}`;
   return (
     <div className="wn-note">
       <header className="wn-note__head">
@@ -106,10 +106,10 @@ function NoteBody({ app, releases, onHistory, en }: { app: AppId; releases: Rele
         </div>
       </header>
       {lead?.visual && <FeatureVisual kind={lead.visual} />}
-      <FeatureRows features={shown} />
+      <FeatureRows features={shown} label={en ? 'New features' : undefined} />
       {rest > 0 && <p className="wn-more">{en ? `${rest} more in the history` : `Dazu ${rest} weitere ${rest === 1 ? 'Neuerung' : 'Neuerungen'} im Verlauf`}</p>}
       <Fixes fixes={fixes} title={en ? 'Smaller improvements' : undefined} />
-      {onHistory && <TextAction icon="clock" onClick={onHistory}>Alle Neuigkeiten</TextAction>}
+      {onHistory && <TextAction icon="clock" onClick={onHistory}>{en ? 'All updates' : 'Alle Neuigkeiten'}</TextAction>}
     </div>
   );
 }
