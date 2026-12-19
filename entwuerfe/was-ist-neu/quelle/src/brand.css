@@ -1,0 +1,38 @@
+/* Three invented apps, each with its own palette (brand inputs only; everything else is the module's). */
+@layer design.brand {
+  :root {
+    --brand-font: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  }
+  /* Touren: a deep pine green, cool page */
+  :root[data-brand='touren'] {
+    --brand-core: #0b7a5f;
+    --brand-partner: #5cc4a2;
+    --brand-partner-end: #8fd9c0;
+    --brand-text: #08664f;
+    --brand-soft: #dff2eb;
+    --brand-page: #f2f5f3;
+    --brand-surface: #ffffff;
+  }
+  /* Vorrat: warm amber, sand page, dark glyphs on the light core */
+  :root[data-brand='vorrat'] {
+    --brand-core: #e48a12;
+    --brand-partner: #ffc46b;
+    --brand-partner-end: #ffb98a;
+    --brand-text: #9a5800;
+    --brand-on-core: #24180a;
+    --brand-indicator: #b06800;
+    --brand-soft: #fcefd9;
+    --brand-page: #f5f1ea;
+    --brand-surface: #ffffff;
+  }
+  /* Fotobuch: berry red, neutral page */
+  :root[data-brand='fotobuch'] {
+    --brand-core: #b4306b;
+    --brand-partner: #f07aa8;
+    --brand-partner-end: #ffa3c2;
+    --brand-text: #9c2459;
+    --brand-soft: #f9e3ec;
+    --brand-page: #f4f3f5;
+    --brand-surface: #ffffff;
+  }
+}

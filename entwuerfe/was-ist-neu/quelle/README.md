@@ -1,0 +1,1 @@
+Quelle des Entwurfs. Bauen: das Fundament-Verzeichnis src/foundation aus app-foundation examples/design-lab/src/foundation kopieren (ohne DesignForm, DesignKit, DesignCalendar), dann pnpm install und vite build; dist/ nach entwuerfe/was-ist-neu/ kopieren.
