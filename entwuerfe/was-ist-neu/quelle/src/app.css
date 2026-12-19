@@ -126,7 +126,7 @@
 .wn-preview { padding: var(--ds-space-16); border-radius: var(--ds-group-radius); background: var(--ds-color-bg-surface); box-shadow: var(--ds-group-ring), var(--ds-shadow-quiet); }
 .wn-preview .wn-features { box-shadow: none; background: var(--ds-color-bg-nested); }
 .wn-lang { justify-self: start; }
-.wn-json { margin: 0; overflow-x: auto; font-family: var(--ds-font-mono); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text); white-space: pre; }
+.wn-json { margin: 0; overflow-x: auto; font-family: var(--ds-font-mono); font-size: var(--ds-type-14); line-height: var(--ds-leading-14); color: var(--ds-color-text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .wn-rules { display: grid; gap: var(--ds-space-8); margin: 0; padding-left: var(--ds-space-20); font-size: var(--ds-type-16); line-height: var(--ds-leading-16); color: var(--ds-color-text); }
 
 /* ---------------------------------------------------------------- draft sheet */
@@ -137,4 +137,18 @@
 .wn-news .wn-visual, .wn-fillbox .wn-visual { background: var(--ds-group-bg); box-shadow: var(--ds-group-ring); }
 .wn-fillbox { margin-bottom: var(--ds-space-8); }
 .wn-ba__frame { padding: 0; background: none; }
-.wn-features { --ds-row-subtitle-lines: 4; }
+.wn-features { --ds-row-subtitle-lines: 6; }
+
+.wn-after { padding: 0 var(--ds-space-12) var(--ds-space-12); }
+.wn-card { position: relative; display: block; padding: 0; background: none; box-shadow: none; }
+.wn-card .ds-row { padding-right: calc(var(--ds-space-48) + var(--ds-space-8)); }
+.wn-card__close { position: absolute; top: 50%; right: var(--ds-space-8); transform: translateY(-50%); }
+.wn-faces .ds-initials + .ds-initials { margin-left: calc(var(--ds-space-4) * -1); }
+.wn-album__text .wn-muted { white-space: nowrap; }
+
+/* Phone: no timeline rail, the release head carries the "Neu" mark (more room for the rows) */
+@media (max-width: 743px) {
+  .wn-release { grid-template-columns: minmax(0, 1fr); }
+  .wn-release__rail { display: none; }
+  .wn-news__end { margin-left: 0; }
+}

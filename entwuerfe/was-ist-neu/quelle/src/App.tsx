@@ -65,60 +65,65 @@ function AppMark({ app, size = 'md' }: { app: AppId; size?: 'sm' | 'md' | 'lg' }
 }
 
 // ------------------------------------------------------------------ the note itself (sheet body, card details, preview)
-function FeatureRows({ features, label = 'Neuerungen' }: { features: Feature[]; label?: string }) {
+// One colour for every feature chip (the brand accent): colour says "new", not the position
+function FeatureRows({ features, label = 'Neuerungen', visual = false }: { features: Feature[]; label?: string; visual?: boolean }) {
+  const lead = visual ? features.findIndex((f) => f.visual) : -1;
   return (
     <Group label={label} className="wn-features">
       {features.map((f, i) => (
-        <Row key={f.title} title={f.title} subtitle={f.text} subtitleWrap wrap lead={<IconChip icon={f.icon} color={((i % 4) + 1) as ChipColor} size="md" />} leadAlign="start" />
+        <Row key={f.title} title={f.title} subtitle={f.text} subtitleWrap wrap lead={<IconChip icon={f.icon} color="accent" size="md" />} leadAlign="start"
+          after={i === lead && f.visual ? <div className="wn-after"><FeatureVisual kind={f.visual} /></div> : undefined} />
       ))}
     </Group>
   );
 }
 
-function Fixes({ fixes, title = 'Kleinere Verbesserungen' }: { fixes: string[]; title?: string }) {
+function Fixes({ fixes, en }: { fixes: string[]; en?: boolean }) {
   if (!fixes.length) return null;
   return (
-    <Disclosure title={title} summary={`${fixes.length} ${fixes.length === 1 ? 'Korrektur' : 'Korrekturen'}`} icon="check">
+    <Disclosure title={en ? 'Fixes' : 'Korrekturen'} summary={en ? `${fixes.length} small fixes` : `${fixes.length} kleine ${fixes.length === 1 ? 'Korrektur' : 'Korrekturen'}`} icon="check">
       <ul className="wn-fixes">{fixes.map((f) => <li key={f}><Icon name="check" />{f}</li>)}</ul>
     </Disclosure>
   );
 }
 
 /** One or more unseen releases merged into one note: newest features first, at most four. */
-function NoteBody({ app, releases, onHistory, en }: { app: AppId; releases: Release[]; onHistory?: () => void; en?: boolean }) {
+function NoteBody({ app, releases, onHistory, en, head = true }: { app: AppId; releases: Release[]; onHistory?: () => void; en?: boolean; head?: boolean }) {
   const newest = releases[0]!;
   const src = en && newest.id === 't214' ? { ...newest, ...TOUREN_214_EN } : newest;
   const all = en && newest.id === 't214' ? src.features : releases.flatMap((r) => r.features);
   const shown = all.slice(0, 4);
   const rest = all.length - shown.length;
   const fixes = en && newest.id === 't214' ? src.fixes : releases.flatMap((r) => r.fixes);
-  const lead = shown.find((f) => f.visual);
   const meta = releases.length > 1
     ? `${releases.length} Updates seit deinem letzten Besuch · bis ${newest.date}`
     : en ? `${newest.label} · 18 December` : `${newest.label} · ${newest.date}`;
   return (
     <div className="wn-note">
-      <header className="wn-note__head">
+      {head && <header className="wn-note__head">
         <AppMark app={app} size="lg" />
         <div>
           <p className="wn-note__over">{meta}</p>
           <h3 className="wn-note__title">{src.title}</h3>
         </div>
-      </header>
-      {lead?.visual && <FeatureVisual kind={lead.visual} />}
+      </header>}
+      {shown.find((f) => f.visual)?.visual && <FeatureVisual kind={shown.find((f) => f.visual)!.visual!} />}
       <FeatureRows features={shown} label={en ? 'New features' : undefined} />
       {rest > 0 && <p className="wn-more">{en ? `${rest} more in the history` : `Dazu ${rest} weitere ${rest === 1 ? 'Neuerung' : 'Neuerungen'} im Verlauf`}</p>}
-      <Fixes fixes={fixes} title={en ? 'Smaller improvements' : undefined} />
+      <Fixes fixes={fixes} en={en} />
       {onHistory && <TextAction icon="clock" onClick={onHistory}>{en ? 'All updates' : 'Alle Neuigkeiten'}</TextAction>}
     </div>
   );
 }
 
 function NoteSheet({ open, app, releases, onClose, onHistory }: { open: boolean; app: AppId; releases: Release[]; onClose: () => void; onHistory: () => void }) {
+  const newest = releases[0];
+  const sub = !newest ? undefined : releases.length > 1 ? `${releases.length} Updates bis ${newest.date}` : `${newest.label} · ${newest.date}`;
+  // The sheet's own head carries app, title and version; the body starts with the features
   return (
-    <Sheet open={open && releases.length > 0} onClose={onClose} title={`Neu in ${APPS[app].name}`} closeLabel="Schliessen" tall
-      foot={<Button variant="primary" block onClick={onClose}>Weiter</Button>}>
-      {releases.length > 0 && <NoteBody app={app} releases={releases} onHistory={onHistory} />}
+    <Sheet open={open && releases.length > 0} onClose={onClose} title={`Neu in ${APPS[app].name}`} subtitle={sub} lead={<AppMark app={app} size="md" />} closeLabel="Schliessen" tall
+      foot={<Button variant="primary" block onClick={onClose}>Fertig</Button>}>
+      {releases.length > 0 && <NoteBody app={app} releases={releases} onHistory={onHistory} head={false} />}
     </Sheet>
   );
 }
@@ -135,26 +140,16 @@ function InlineCard({ app, releases, onOpen, onDismiss }: { app: AppId; releases
     setTimeout(onDismiss, 260);
   };
   if (!newest || !lead) return null;
+  const more = features.length - 1;
+  // One compact row: the start page's own content stays above the fold; the picture comes in the sheet
   return (
     <div className="wn-cardwrap" data-closing={closing ? '' : undefined}>
-      <section className="wn-card" aria-label={`Neu in ${APPS[app].name}`}>
-        <div className="wn-card__head">
-          <AppMark app={app} size="sm" />
-          <p className="wn-card__over">Neu in {newest.label}</p>
-          <CloseButton label="Ausblenden" onClick={dismiss} />
-        </div>
-        <button type="button" className="wn-card__main" onClick={onOpen}>
-          <span className="wn-card__title">{lead.title}</span>
-          <span className="wn-card__text">{lead.text}</span>
-        </button>
-        {lead.visual && <FeatureVisual kind={lead.visual} compact />}
-        <div className="wn-card__foot">
-          <span className="wn-card__chips" aria-hidden="true">
-            {features.slice(1, 4).map((f, i) => <IconChip key={f.title} icon={f.icon} color={((i + 1) % 4 + 1) as ChipColor} size="sm" />)}
-          </span>
-          <Button variant="secondary" size="small" onClick={onOpen}>{features.length > 1 ? `Alle ${features.length} ansehen` : 'Ansehen'}</Button>
-        </div>
-      </section>
+      <div className="wn-card">
+        <Group label={`Neu in ${APPS[app].name}`}>
+          <Row title={`Neu in ${newest.label}`} subtitle={more > 0 ? `${lead.title} und ${more} weitere` : lead.title} lead={<AppMark app={app} size="md" />} onClick={onOpen} />
+        </Group>
+        <CloseButton label="Ausblenden" onClick={dismiss} className="wn-card__close" />
+      </div>
     </div>
   );
 }
@@ -196,7 +191,7 @@ function Home({ app }: { app: AppId }) {
   }
   return (
     <>
-      <SectionHead title="Zuletzt hinzugefügt" count={3} />
+      <SectionHead title="Zuletzt hinzugefügt" count={4} />
       <TileGrid label="Alben">
         <MediaTile art={<Scene variant={1} />} ratio={4 / 3} title="Sommer am See" subtitle="312 Fotos" />
         <MediaTile art={<Scene variant={2} />} ratio={4 / 3} title="Herbstferien" subtitle="148 Fotos" />
@@ -231,7 +226,6 @@ function News({ app, fresh }: { app: AppId; fresh: Set<string> }) {
   return (
     <div className="wn-news">
       {releases.map((r, i) => {
-        const lead = r.features.find((f) => f.visual);
         return (
           <section key={r.id} className="wn-release" aria-labelledby={`rel-${r.id}`}>
             <div className="wn-release__rail" aria-hidden="true"><span className="wn-release__dot" data-fresh={fresh.has(r.id) ? '' : undefined} /></div>
@@ -241,7 +235,7 @@ function News({ app, fresh }: { app: AppId; fresh: Set<string> }) {
                 {fresh.has(r.id) && <Status tone="accent" pill>Neu</Status>}
               </p>
               <h2 id={`rel-${r.id}`} className="wn-release__title">{r.title}</h2>
-              {r.beforeAfter === 'fill' ? <BeforeAfter /> : lead?.visual && i < 2 && <FeatureVisual kind={lead.visual} />}
+              {r.beforeAfter === 'fill' ? <BeforeAfter /> : i === 0 && r.features.find((f) => f.visual)?.visual && <FeatureVisual kind={r.features.find((f) => f.visual)!.visual!} />}
               <FeatureRows features={r.features} />
               <Fixes fixes={r.fixes} />
             </div>
@@ -261,10 +255,10 @@ const KIND: Record<Commit['kind'], { icon: string; color: ChipColor; word: strin
   internal: { icon: 'eyeOff', color: 'neutral', word: 'intern, ausgeblendet' },
 };
 
-function Pipeline({ total, hidden, out, runKey }: { total: number; hidden: number; out: string; runKey: string }) {
+function Pipeline({ total, hidden, out, runKey, deliveries }: { total: number; hidden: number; out: string; runKey: string; deliveries: number }) {
   const steps = [
-    { icon: 'gitCommit', title: 'Commits', text: `${total} seit dem letzten Hinweis` },
-    { icon: 'filter', title: 'Filter', text: `${hidden} intern ausgeblendet` },
+    { icon: 'gitCommit', title: 'Commits', text: `${total} seit dem letzten Hinweis, ${deliveries} ${deliveries === 1 ? 'Auslieferung' : 'Auslieferungen'}` },
+    { icon: 'filter', title: 'Filter', text: `${hidden} ausgeblendet (Abhängigkeiten, intern)` },
     { icon: 'cpu', title: 'Modell', text: 'Haiku über llm-gateway' },
     { icon: 'checkCircle', title: 'Prüfen', text: 'Quellen, Länge, Wörter' },
     { icon: 'package', title: 'In der App', text: out },
@@ -286,8 +280,8 @@ function noteJson(r: Release, app: AppId): string {
   return JSON.stringify({
     id: r.id, app, label: r.label, date: '2026-12-18', lang: app === 'touren' ? ['de', 'en'] : ['de'],
     title: r.title, show: 'sheet',
-    features: r.features.map((f) => ({ icon: f.icon, title: f.title, text: f.text, from: f.from })),
-    fixes: r.fixes, edited: false,
+    features: r.features.map((f, i) => ({ icon: f.icon, title: f.title, text: f.text, from: f.from, ...(app === 'touren' ? { en: { title: TOUREN_214_EN.features[i]?.title, text: TOUREN_214_EN.features[i]?.text } } : {}) })),
+    fixes: r.fixes, ...(app === 'touren' ? { fixes_en: TOUREN_214_EN.fixes } : {}), edited: false,
   }, null, 2);
 }
 
@@ -339,13 +333,7 @@ function TextPage({ desk, onApp }: { desk: boolean; onApp: (a: AppId) => void })
     <>
       <Segment label="Beispiel" value={caseId} onChange={(v) => { setCaseId(v); setLang('de'); onApp(TEXT_CASES.find((t) => t.id === v)!.app); }} options={TEXT_CASES.map((t) => ({ value: t.id, label: t.label }))} className="wn-cases" />
       <p className="wn-why">{c.why}</p>
-      <StatBand items={[
-        { label: 'Commits', value: String(total) },
-        { label: c.deliveries > 1 ? 'Auslieferungen' : 'Auslieferung', value: String(c.deliveries) },
-        { label: 'Neuerungen', value: String(release?.features.length ?? 0), tone: release ? 'positive' : undefined },
-        { label: 'Ausgeblendet', value: String(hidden) },
-      ]} />
-      <Pipeline total={total} hidden={hidden} out={release ? `${release.features.length} Neuerungen, ${release.fixes.length} Korrekturen` : 'nichts, nur der Stand'} runKey={caseId} />
+      <Pipeline deliveries={c.deliveries} total={total} hidden={hidden} out={release ? `${release.features.length} Neuerungen, ${release.fixes.length} Korrekturen` : 'nichts, nur der Stand'} runKey={caseId} />
       {desk ? <div className="wn-split">{input}{output}</div> : (
         <>
           <Tabs label="Ansicht" value={tab} onChange={setTab} items={[{ id: 'in', label: 'Commits', count: total }, { id: 'out', label: 'Hinweis' }]} />
@@ -420,7 +408,7 @@ export function App() {
 
   const tabs: TabItem[] = def.tabs.map((t) => ({ id: t.id, label: t.label, icon: t.icon, onClick: () => go(t.id) }));
   const tiles: MoreTile[] = [
-    { id: 'news', label: 'Neuigkeiten', icon: 'bell', badge: hasNew ? { count: 1, label: dotLabel, dot: true } : undefined, onClick: openNews },
+    { id: 'news', label: 'Neuigkeiten', icon: 'bell', onClick: openNews },
     { id: 'text', label: 'Aus Commits', icon: 'sparkle', onClick: () => { setMore(false); go('text'); } },
     { id: 'settings', label: 'Einstellungen', icon: 'settings', onClick: () => toast('Im Entwurf nicht ausgebaut') },
     { id: 'help', label: 'Hilfe', icon: 'help', onClick: () => toast('Im Entwurf nicht ausgebaut') },
@@ -429,7 +417,7 @@ export function App() {
 
   const draftButton = <Button variant="secondary" size="small" icon="sliders" onClick={() => setDraft(true)}>Richtung {dir}</Button>;
   const profile = (
-    <HeadButton label={hasNew ? `Profil und Mehr, ${dotLabel}` : 'Profil und Mehr'} onClick={() => setMore(true)} badge={dir === 'B' && hasNew ? { count: unseen.length, label: dotLabel } : undefined}>
+    <HeadButton label={hasNew ? `Profil und Mehr, ${dotLabel}` : 'Profil und Mehr'} onClick={() => setMore(true)} >
       <Avatar name="Mara Keller" />
     </HeadButton>
   );
@@ -452,7 +440,7 @@ export function App() {
     <>
       <AppShell
         topBar={<TopBar title={title} collapsed={collapsed} />}
-        nav={<TabBar label="Navigation" items={tabs} current={fromMore ? null : route} more={{ label: 'Mehr', icon: 'grid', onClick: () => setMore(true), active: fromMore, badge: dir === 'B' && hasNew ? { count: 1, label: dotLabel, dot: true } : undefined }} />}
+        nav={<TabBar label="Navigation" items={tabs} current={fromMore ? null : route} more={{ label: 'Mehr', icon: 'grid', onClick: () => setMore(true), active: fromMore, badge: dir !== 'A' && hasNew ? { count: 1, label: dotLabel, dot: true } : undefined }} />}
         sidebar={(
           <Sidebar label="Seiten" brand={{ logo, name: def.name }}
             sections={[
@@ -461,7 +449,7 @@ export function App() {
                 { id: 'news', label: 'Neuigkeiten', icon: 'bell', current: route === 'news', onClick: openNews, ...(hasNew ? { dot: { label: dotLabel, tone: 'accent' as const } } : {}) },
               ] },
               { id: 'draft', title: 'Entwurf', items: [
-                ...DIRS.map((d) => ({ id: `dir-${d.id}`, label: `${d.id} · ${d.short}`, icon: d.id === dir ? 'checkCircle' : 'arrowRight', current: false, onClick: () => { setDir(d.id); go('home'); } })),
+                ...DIRS.map((d) => ({ id: `dir-${d.id}`, label: `${d.id} · ${d.short}`, icon: d.id === dir ? 'checkCircle' : 'arrowRight', current: d.id === dir && route === 'home', onClick: () => { setDir(d.id); go('home'); } })),
                 { id: 'text', label: 'Aus Commits', icon: 'sparkle', current: route === 'text', onClick: () => go('text') },
                 { id: 'sim', label: 'Update simulieren', icon: 'refresh', onClick: simulate },
               ] },

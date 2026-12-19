@@ -61,9 +61,9 @@ export function FeatureVisual({ kind, compact }: { kind: Visual; compact?: boole
     case 'elevation':
       return (
         <div className="wn-visual" data-kind="elevation">
-          <div className="wn-visual__cap"><span>Runde am Hirschsee</span><span className="wn-muted">14.2 km</span></div>
+          <div className="wn-visual__cap"><span>Runde am Hirschsee</span><span className="wn-muted">{'14.2\u00a0km'}</span></div>
           <Spark className="wn-elev" values={PROFILE} area dot={false} label="Höhenprofil: von 612 auf 1’252 m und zurück" />
-          {!compact && <Figs items={[{ label: 'Aufstieg', value: '↑ 640 m' }, { label: 'Abstieg', value: '↓ 640 m' }, { label: 'Gehzeit', value: '4:50 h' }]} />}
+          {!compact && <Figs items={[{ label: 'Aufstieg', value: '↑ 640\u00a0m' }, { label: 'Abstieg', value: '↓ 640\u00a0m' }, { label: 'Gehzeit', value: '4:50 h' }]} />}
         </div>
       );
     case 'offline':
@@ -71,9 +71,9 @@ export function FeatureVisual({ kind, compact }: { kind: Visual; compact?: boole
     case 'fill':
       return (
         <div className="wn-visual" data-kind="fill">
-          <Progress value={1.2} max={2} label="Mehl" text={<><span>Mehl</span><span>{nf.format(1.2)} von 2 kg</span></>} />
-          <Progress value={0.4} max={2} tone="negative" label="Reis, auf der Einkaufsliste" text={<><span>Reis</span><span>{nf.format(0.4)} von 2 kg</span></>} />
-          {!compact && <Progress value={0.6} max={1} label="Olivenöl" text={<><span>Olivenöl</span><span>{nf.format(0.6)} von 1 l</span></>} />}
+          <Progress value={1.2} max={2} label="Mehl" text={<><span>Mehl</span><span>{nf.format(1.2)}{'\u00a0von 2\u00a0kg'}</span></>} />
+          <Progress value={0.4} max={2} tone="negative" label="Reis, auf der Einkaufsliste" text={<><span>Reis</span><span>{nf.format(0.4)}{'\u00a0von 2\u00a0kg'}</span></>} />
+          {!compact && <Progress value={0.3} max={1} tone="warning" label="Olivenöl" text={<><span>Olivenöl</span><span>{nf.format(0.3)}{'\u00a0von 1\u00a0l'}</span></>} />}
         </div>
       );
     case 'album':
@@ -131,7 +131,7 @@ export function BeforeAfter() {
   const [side, setSide] = useState<'before' | 'after'>('after');
   return (
     <div className="wn-ba">
-      <Segment label="Vergleich" small value={side} onChange={setSide} options={[{ value: 'before', label: 'Vorher' }, { value: 'after', label: 'Nachher' }]} />
+      <Segment label="Vergleich" value={side} onChange={setSide} options={[{ value: 'before', label: 'Vorher' }, { value: 'after', label: 'Nachher' }]} />
       <div className="wn-ba__frame">
         {side === 'before' ? (
           <Group label="Vorrat vorher">
