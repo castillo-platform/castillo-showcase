@@ -1,0 +1,124 @@
+/* The lab's brands: one block of brand inputs per app on :root[data-brand], in the layer
+   design.brand (after the module's defaults, before user settings and the components). A real
+   app has one block on :root (or its platform sets /brand.json at run time). Only brand files
+   may carry raw colours and font names (design-check). Dark tones come from the module unless a
+   brand sets the -dark keys; the lab brands set them where their colour needs a lighter tone. */
+@layer design.brand {
+  /* Paper: a warm page tone with white boxes (box ≥ 3.5 L* over the page: 4.9). */
+  :root[data-brand='paper'] {
+    --brand-core: #d9381e;
+    --brand-partner: #ff8a7a;
+    --brand-partner-end: #fc619e;
+    --brand-text: #b42a12;
+    --brand-soft: #fbe7e2;
+    --brand-negative: #8f001c;
+    --brand-page: #f3f1ea;
+    --brand-surface: #ffffff;
+    /* Dark: the core stays (white on it 4.6:1), the indicator and text get lighter tones. */
+    --brand-text-dark: #ff8f7c;
+    --brand-indicator-dark: #f0553b;
+  }
+  :root[data-brand='finance'] {
+    --brand-core: #1f6feb;
+    --brand-partner: #9aa6ff;
+    --brand-partner-end: #6fd3ff;
+    --brand-text: #1557c9;
+    --brand-soft: #e3edfd;
+    --brand-text-dark: #7fb0ff;
+  }
+  /* Omni, close to the app today: warm neutrals, a sand page, warm dark tones and the amber accent
+     in dark. A light core: dark glyphs on it, a darker text tone and indicator in light. */
+  :root[data-brand='omni'] {
+    --brand-core: #e9a114;
+    --brand-partner: #ffc46b;
+    --brand-partner-end: #ffb98a;
+    --brand-text: #986100;
+    --brand-on-core: #1e1915;
+    --brand-indicator: #b47b00; /* 3.2:1 on the sand page, 3.6:1 on white */
+    --brand-soft: #fcf1dc;
+    --brand-page: #f3efe7;
+    --brand-surface: #ffffff;
+    --brand-ink: #1e1915;
+    --brand-ink-muted: #6f655a;
+    --brand-ink-subtle: #9a8f82;
+    --brand-line: #ece5da;
+    --brand-fill: #efe9df;
+    --brand-core-dark: #f0b23a;
+    --brand-text-dark: #f0b23a;
+    --brand-indicator-dark: #f0b23a;
+    --brand-on-core-dark: #1e1915;
+    --brand-soft-dark: #3f372a;
+    /* The page a step darker: the box 6.6 L* over it (round 2: ≥ 6) */
+    --brand-page-dark: #232321;
+    --brand-surface-dark: #31312f;
+    --brand-raised-dark: #3a3a37;
+    --brand-ink-dark: #ecebe6;
+    --brand-ink-muted-dark: #b1aea5;
+    --brand-ink-subtle-dark: #8c8a83;
+    --brand-line-dark: #3d3c39;
+    --brand-fill-dark: #3a3a37;
+    /* The warm dark box and the raised layer (#3a3a37) are lighter than the module's: a lighter red
+       and green keep 4.5:1 on them, as text and as a trend pill (F177: #ff7a70 was 4.17:1 as a pill,
+       the module's green 4.34:1). */
+    --brand-negative-dark: #ff9088;
+    --brand-positive-dark: #60d27e;
+    /* The module's amber warning equals the amber accent here (ΔE 0.5 in dark, 3.0 in light): a
+       burnt orange in light (6.3:1, ΔE 9.8 to the accent text, 10.8 to red) and a yellow in dark
+       (7.8:1, ΔE 8.3 to the accent, 19.7 to red) */
+    --brand-warning: #983803;
+    --brand-warning-dark: #efd551;
+    /* Field borders and the switch's ring at 3:1 on the lighter warm grounds (the module's grey
+       was 2.81:1 on the box): 3.44 on the box, 3.01 on the raised layer */
+    --brand-line-input-dark: #86837b;
+    /* Desktop like the app today: a floating top bar instead of the sidebar, the content centred
+       on 1376, each block's head inside its box; the chosen tab an ink pill with the amber icon. */
+    --brand-nav: top;
+    --brand-head: inside;
+    --brand-content-max: 1376px;
+    /* Rounder than the others, as the app today (panels 18, buttons 12): the soft preset 14 / 10 */
+    --brand-shape: soft;
+    /* The app's own faces, self-hosted (src/fonts.css, OFL): Manrope for text, Bricolage
+       Grotesque for titles and figures; the platform stack behind them. */
+    --brand-font: 'Manrope Variable', Manrope, -apple-system, 'Segoe UI', Roboto, 'Inter Variable', 'Liberation Sans', sans-serif;
+    --brand-font-display: 'Bricolage Grotesque Variable', 'Manrope Variable', -apple-system, 'Segoe UI', Roboto, 'Liberation Sans', sans-serif;
+    --brand-font-numeric: var(--brand-font-display);
+    /* App look over component tokens (no raw values): 40 px icon tiles, the ink pill. */
+    --ds-ichip-size: var(--ds-ichip-size-md);
+    /* 40 px tiles fill the row: the same air round them to the hover surface on every side
+       (the row pads air + the surface's block inset, a wrapped row keeps the tile at its top) */
+    --ds-lead-block: calc(var(--ds-lead-air) + var(--ds-hover-inset-block));
+    --ds-lead-align: start;
+    --ds-section-weight: var(--ds-weight-bold);
+    --ds-nav-active-bg: var(--ds-color-text);
+    --ds-nav-active-fg: var(--ds-color-bg-surface);
+    --ds-nav-active-icon: light-dark(var(--ds-color-accent), var(--ds-color-text-on-accent));
+    /* Rows as Omni today looks (desktop-ref shots): titles 600, unread 700, sub-lines 500, meta
+       600; Manrope keeps its own spacing (tracking 0: the module's tight tracking runs words
+       together at 100 % zoom). The chosen entry as everywhere (a quiet tint, no ring). */
+    --brand-tracking: var(--ds-tracking-none);
+    --ds-text-word-space: 0.06em;
+    --ds-row-title-weight: var(--ds-weight-semibold);
+    --ds-row-title-weight-unread: var(--ds-weight-bold);
+    --ds-row-subtitle-weight: var(--ds-weight-medium);
+    --ds-row-meta-weight: var(--ds-weight-semibold);
+    /* Panels as in the app: 20 inside the box's sides */
+    --ds-row-pad: var(--ds-space-20);
+  }
+  /* An example brand with its own fonts: a humanist text face, a serif for titles and hero
+     figures, monospaced figures. Fonts the device lacks fall back to the system stack. */
+  :root[data-brand='acme'] {
+    --brand-core: #0f7b6c;
+    --brand-partner: #7fd6c2;
+    --brand-partner-end: #9fc3ff;
+    --brand-text: #0b6457;
+    --brand-soft: #dcf1ec;
+    --brand-indicator-dark: #2fb8a4;
+    --brand-text-dark: #5fd3c0;
+    --brand-font: 'Avenir Next', Avenir, 'Nunito Sans', 'Segoe UI', Roboto, 'Inter Variable', 'Liberation Sans', sans-serif;
+    --brand-font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Liberation Serif', serif;
+    --brand-font-numeric: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+  }
+  /* The lab's tab-bar switch (Mehr › Tab-Leiste): the component token wins over the brand's choice. */
+  :root[data-tabbar='capsule'] { --ds-tabbar-style: capsule; }
+  :root[data-tabbar='docked'] { --ds-tabbar-style: docked; }
+}

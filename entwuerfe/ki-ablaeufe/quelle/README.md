@@ -1,0 +1,1 @@
+Quelle des Entwurfs. Bauen: examples/design-lab aus app-foundation v1.49.0 kopieren, index.html und src/ hiermit überschreiben, dann pnpm install und vite build; dist/ (index.html, profile-theme.js, assets/) nach entwuerfe/ki-ablaeufe/ kopieren.
