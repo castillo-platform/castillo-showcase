@@ -432,7 +432,7 @@
   const sceneHTML = (g) => {
     const s = g.scene, a = byId[s.app];
     const text = `<div class="big-text"><p class="kicker"><i>${mark(a)}</i>${esc(a.name)}</p><h2>${esc(s.title)}</h2><div class="big-steps">${s.steps.map((t, k) => `<p class="${k ? '' : 'on'}">${esc(t)}</p>`).join('')}</div></div>`;
-    if (s.kind === 'haus') return `<div class="big big-haus" data-scene="haus"><div class="big-pin"><canvas role="img" aria-label="Das Hausmodell dreht sich beim Scrollen"></canvas>${text}<div class="big-prog" aria-hidden="true"><i></i></div></div></div>`;
+    if (s.kind === 'haus') return `<div class="big big-haus" data-scene="haus"><div class="big-pin"><canvas role="img" aria-label="Das Hausmodell dreht sich, danach werden die Wände durchsichtig"></canvas>${text}<div class="big-prog" aria-hidden="true"><i></i></div></div></div>`;
     if (s.kind === 'geld') return `<div class="big big-geld" data-scene="geld"><div class="big-pin">${text}<div class="big-stage"><div class="big-win"><div class="bar"><i></i><i></i><i></i></div><img data-src="scenes/finance-desktop.webp" width="3600" height="2250" alt="Finance am Desktop: Übersicht mit Treppe, Vermögen und nächsten Zahlungen"></div><div class="big-tab"><div class="screen"><img data-src="shots/finance-overview-tablet.webp" width="1640" height="2360" alt="Finance auf dem iPad: die Treppe von den Einnahmen zum Gesparten">${osBar('tablet')}</div></div><div class="big-ph"><div class="screen"><img data-src="scenes/finance-phone.webp" width="1376" height="2982" alt="Finance auf dem iPhone: die Treppe von den Einnahmen zum Gesparten">${osBar('phone')}</div></div></div></div></div>`;
     return `<div class="big big-fest" data-scene="fest"><div class="big-pin"><picture><source media="(max-aspect-ratio: 1/1)" srcset="scenes/nacht-hoch.webp"><img src="scenes/nacht-quer.webp" alt="Eine Sandburg am nächtlichen Strand" loading="lazy" decoding="async"></picture><div class="big-glow" aria-hidden="true"></div><canvas aria-hidden="true"></canvas>${text}<button type="button" class="big-fire"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.rocket}</svg>Rakete starten</button></div></div>`;
   };
@@ -931,13 +931,14 @@
   const scenes = [...document.querySelectorAll('[data-scene]')];
   const between = (a, b, k) => a + (b - a) * k, unit = (k) => Math.min(1, Math.max(0, k)), soft = (k) => k * k * (3 - 2 * k);
   // free: where it matches, the scene scrolls past like everything else and plays by itself once
-  const pinned = (el, draw, free) => {
+  const pinned = (el, draw, ms) => {
     const pin = $('.big-pin', el), steps = [...el.querySelectorAll('.big-steps p')], prog = $('.big-prog i', el);
     let at = -1, raf = 0, on = false, began = 0;
+    const free = matchMedia('(max-width: 960px), (hover: none)');
     const goal = () => unit((parseFloat(getComputedStyle(pin).top) - el.getBoundingClientRect().top) / Math.max(1, el.offsetHeight - pin.offsetHeight));
     const frame = () => {
       raf = 0;
-      const own = free?.matches, was = at, to = own ? (began ? unit((performance.now() - began) / 4600) : 0) : goal();
+      const own = free.matches, was = at, to = own ? (began ? unit((performance.now() - began) / ms) : 0) : goal();
       at = own || at < 0 || Math.abs(to - at) < 0.0008 ? to : at + (to - at) * 0.22; // glide after the finger
       if (at !== was) { draw(at); if (prog) prog.style.transform = `scaleX(${at.toFixed(4)})`; const s = Math.min(steps.length - 1, Math.floor(at * steps.length * 1.02)); steps.forEach((p, k) => p.classList.toggle('on', k === s)); }
       if ((at !== to || (own && began && at < 1)) && on) raf = requestAnimationFrame(frame);
@@ -946,7 +947,8 @@
     if (still) { steps.forEach((p) => p.classList.add('on')); draw(null); return () => draw(null); }
     new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) ask(); }).observe(el);
     addEventListener('scroll', () => { if (on) ask(); }, { passive: true });
-    if (free) { new IntersectionObserver(([e], o) => { if (e.isIntersecting && free.matches) { o.disconnect(); began = performance.now(); ask(); } }, { threshold: 0.6 }).observe(pin); free.addEventListener('change', ask); }
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting && free.matches) { o.disconnect(); began = performance.now(); ask(); } }, { threshold: 0.6 }).observe(pin);
+    free.addEventListener('change', ask);
     return () => { draw(at < 0 ? 0 : at); ask(); };
   };
   const soon = (el, fn) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: '1400px 0px' }).observe(el);
@@ -977,7 +979,7 @@
       const next = () => { const k = order.shift(); if (k === undefined || mine !== kind) return; const im = new Image(); pics[k] = im; im.onload = () => { im.ready = true; if (mine === kind) paint(); next(); }; im.onerror = next; im.src = `scenes/haus-${mine}/${String(k).padStart(2, '0')}.webp`; };
       for (let k = 0; k < 6; k++) next();
     };
-    const again = pinned(haus, paint);
+    const again = pinned(haus, paint, 9000);
     soon(haus, () => { size(); again(); new ResizeObserver(() => { size(); again(); }).observe(cv); });
   }
 
@@ -997,7 +999,7 @@
       dev.style.transformOrigin = `${(cx - dev.offsetLeft).toFixed(1)}px ${(cy - dev.offsetTop).toFixed(1)}px`;
       dev.style.transform = e === 1 ? 'none' : `translate(${((stage.clientWidth / 2 - cx) * (1 - e)).toFixed(1)}px, ${((stage.clientHeight / 2 - cy) * (1 - e)).toFixed(1)}px) scale(${s.toFixed(4)})`;
     };
-    const again = pinned(geld, draw, matchMedia('(max-width: 960px), (hover: none)'));
+    const again = pinned(geld, draw, 4600);
     soon(geld, () => { geld.querySelectorAll('img[data-src]').forEach((im) => { if (!im.closest('.big-win, .big-tab, .big-ph').offsetWidth) return; im.src = im.dataset.src; im.removeAttribute('data-src'); }); again(); });
     new ResizeObserver(() => { geld.querySelectorAll('img[data-src]').forEach((im) => { if (im.closest('.big-win, .big-tab, .big-ph').offsetWidth && geld.querySelector('img[src]')) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }); again(); }).observe(stage);
   }
