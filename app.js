@@ -930,21 +930,23 @@
   // The big stages. p runs from 0 to 1 while the stage is pinned.
   const scenes = [...document.querySelectorAll('[data-scene]')];
   const between = (a, b, k) => a + (b - a) * k, unit = (k) => Math.min(1, Math.max(0, k)), soft = (k) => k * k * (3 - 2 * k);
-  const pinned = (el, draw) => {
+  // free: where it matches, the scene scrolls past like everything else and plays by itself once
+  const pinned = (el, draw, free) => {
     const pin = $('.big-pin', el), steps = [...el.querySelectorAll('.big-steps p')], prog = $('.big-prog i', el);
-    let at = -1, raf = 0, on = false;
+    let at = -1, raf = 0, on = false, began = 0;
     const goal = () => unit((parseFloat(getComputedStyle(pin).top) - el.getBoundingClientRect().top) / Math.max(1, el.offsetHeight - pin.offsetHeight));
     const frame = () => {
       raf = 0;
-      const to = goal(), was = at;
-      at = at < 0 || Math.abs(to - at) < 0.0008 ? to : at + (to - at) * 0.22; // glide after the finger
+      const own = free?.matches, was = at, to = own ? (began ? unit((performance.now() - began) / 4600) : 0) : goal();
+      at = own || at < 0 || Math.abs(to - at) < 0.0008 ? to : at + (to - at) * 0.22; // glide after the finger
       if (at !== was) { draw(at); if (prog) prog.style.transform = `scaleX(${at.toFixed(4)})`; const s = Math.min(steps.length - 1, Math.floor(at * steps.length * 1.02)); steps.forEach((p, k) => p.classList.toggle('on', k === s)); }
-      if (at !== to && on) raf = requestAnimationFrame(frame);
+      if ((at !== to || (own && began && at < 1)) && on) raf = requestAnimationFrame(frame);
     };
     const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
     if (still) { steps.forEach((p) => p.classList.add('on')); draw(null); return () => draw(null); }
     new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) ask(); }).observe(el);
     addEventListener('scroll', () => { if (on) ask(); }, { passive: true });
+    if (free) { new IntersectionObserver(([e], o) => { if (e.isIntersecting && free.matches) { o.disconnect(); began = performance.now(); ask(); } }, { threshold: 0.6 }).observe(pin); free.addEventListener('change', ask); }
     return () => { draw(at < 0 ? 0 : at); ask(); };
   };
   const soon = (el, fn) => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, { rootMargin: '1400px 0px' }).observe(el);
@@ -995,7 +997,7 @@
       dev.style.transformOrigin = `${(cx - dev.offsetLeft).toFixed(1)}px ${(cy - dev.offsetTop).toFixed(1)}px`;
       dev.style.transform = e === 1 ? 'none' : `translate(${((stage.clientWidth / 2 - cx) * (1 - e)).toFixed(1)}px, ${((stage.clientHeight / 2 - cy) * (1 - e)).toFixed(1)}px) scale(${s.toFixed(4)})`;
     };
-    const again = pinned(geld, draw);
+    const again = pinned(geld, draw, matchMedia('(max-width: 960px), (hover: none)'));
     soon(geld, () => { geld.querySelectorAll('img[data-src]').forEach((im) => { if (!im.closest('.big-win, .big-tab, .big-ph').offsetWidth) return; im.src = im.dataset.src; im.removeAttribute('data-src'); }); again(); });
     new ResizeObserver(() => { geld.querySelectorAll('img[data-src]').forEach((im) => { if (im.closest('.big-win, .big-tab, .big-ph').offsetWidth && geld.querySelector('img[src]')) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }); again(); }).observe(stage);
   }
