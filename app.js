@@ -248,12 +248,13 @@
   const castle = $('#castle');
   castle.addEventListener('pointermove', (e) => {
     const t = e.target.closest('.tw');
-    if (!t) { tip.classList.remove('on'); return; }
+    if (!t || e.pointerType !== 'mouse') { tip.classList.remove('on'); return; } // a finger opens the app at once and never leaves the tower
     tip.innerHTML = `<i style="--c:${t.style.getPropertyValue('--c')}"></i>${esc(t.dataset.name)}`;
     tip.style.left = `${e.clientX}px`; tip.style.top = `${e.clientY}px`;
     tip.classList.add('on');
   });
   castle.addEventListener('pointerleave', () => tip.classList.remove('on'));
+  addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
   // A click: the tower shoots up with its windows lit, then the page travels to its app
   const enter = (id) => {
     const t = castle.querySelector(`.tw[data-id="${id}"]`);
