@@ -76,7 +76,7 @@ if (DIR_ONLY.length) DIRS.splice(0, DIRS.length, ...DIRS.filter((d) => DIR_ONLY.
     }
   }
   /* Statusleiste wie im Kit-Rahmen (9:41, Insel) samt Safe Area oben 62 und Home-Indikator 34: ohne sie klebt der Inhalt
-     optisch am oberen Bildrand und die Proportionen wirken falsch (Rückmeldung Nik, Runde 9) */
+     optisch am oberen Bildrand und die Proportionen wirken falsch (Rückmeldung, Runde 9) */
   const kitHtml = fs.readFileSync(path.join(DIR, 'kit', 'index.html'), 'utf8');
   const STATUS = (kitHtml.match(/<div class="mk-status"[\s\S]*?<\/div>\s*<div class="mk-island"[^>]*><\/div>/) || [''])[0];
   if (!STATUS) throw new Error('Statusleiste im Kit nicht gefunden');

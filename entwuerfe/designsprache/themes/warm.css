@@ -81,7 +81,7 @@
     /* Farbstufe ausgewogen und kräftig: Auswahl bleibt gefüllt (B ist schon farbig) */
     --cs-chip-bg-selected-color: var(--cs-color-bg-accent);
     --cs-chip-text-selected-color: var(--cs-color-text-on-accent);
-    /* Radien straff (Rückmeldung Nik, Runde 9): Flächen ≤ 12, Knöpfe statt Pillen; rund nur Avatar, Badge, Schalter */
+    /* Radien straff (Rückmeldung, Runde 9): Flächen ≤ 12, Knöpfe statt Pillen; rund nur Avatar, Badge, Schalter */
     --cs-capsule-radius: var(--cs-radius-control);
     --cs-font-family-display: 'Bricolage Grotesque', var(--cs-font-family-system);
   }

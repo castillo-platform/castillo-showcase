@@ -8,7 +8,7 @@
    2. Überlauf: Text, der seinen Block breiter macht als dessen Box (scrollWidth > clientWidth), ohne Ellipse,
       Zeilenbegrenzung oder Scroller; und Text, der von einem Vorfahren mit overflow hidden ungewollt
       abgeschnitten wird (nicht in Scrollern, nicht in Ellipse-Zeilen).
-   3. Innenabstand (Runde 9, Rückmeldung Nik „zahle zu nahe“): Die Glyphen eines Textes liegen mindestens 8 px vom
+   3. Innenabstand (Runde 9, Rückmeldung „zahle zu nahe“): Die Glyphen eines Textes liegen mindestens 8 px vom
       Innenrand des nächsten Vorfahren mit sichtbarer Fläche (Hintergrund, der sich vom Grund dahinter abhebt) oder
       sichtbarem Rahmen (Border, Kontur per box-shadow). Abstandsraster 4/8. Ausnahmen nur Badges, Zähler-Blasen und
       Segment-Labels.
@@ -190,7 +190,7 @@ function layoutChecks() {
     }
     if (worst != null) out.push(`Text zu nah am Rand (${worst.toFixed(1)} px < 8) von ${name(box.n)}: ${name(el)}`);
   }
-  /* 4. Radien (Runde 9, Rückmeldung Nik „nicht alles so rund“, Radius-Skala 0/4/6/10/12): kein border-radius über
+  /* 4. Radien (Runde 9, Rückmeldung „nicht alles so rund“, Radius-Skala 0/4/6/10/12): kein border-radius über
      12 px an Flächen breiter als 64 px, in allen Richtungen. Ausnahmen Avatar, Badge, Schalter, Sheet (Oberkante 16,
      Unterkante konzentrisch zum Display) und die ausdrücklichen Vorbilder: schwebende Tab-Leiste von D/E samt Tabs
      und der Extended-FAB von E, in D die Glas-Kopfknöpfe als Kapsel (Kopfaktionen, Zurück) wie in iOS 26 (Phase C). */

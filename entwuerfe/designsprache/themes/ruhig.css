@@ -78,7 +78,7 @@
     --cs-chip-text: var(--cs-color-text-default);
     --cs-chip-bg-selected: var(--cs-color-text-default);
     --cs-chip-text-selected: var(--cs-color-bg-surface);
-    /* Radien straff (Rückmeldung Nik, Runde 9): Flächen ≤ 12, Knöpfe statt Pillen; rund nur Avatar, Badge, Schalter */
+    /* Radien straff (Rückmeldung, Runde 9): Flächen ≤ 12, Knöpfe statt Pillen; rund nur Avatar, Badge, Schalter */
     --cs-capsule-radius: var(--cs-radius-control);
   }
 }

@@ -80,7 +80,7 @@ export function FeatureVisual({ kind, compact }: { kind: Visual; compact?: boole
       return (
         <div className="wn-visual wn-album" data-kind="album">
           <span className="wn-faces" aria-hidden="true">
-            {['Mara Keller', 'Jonas Brandt', 'Elif Aydin', 'Ben Roth'].map((n, i) => <Initials key={n} name={n} fill={`var(--ds-color-data-${i + 1})`} on="var(--ds-color-text-on-color)" />)}
+            {['Mara Keller', 'Jonas Brandt', 'Elif Aydin', 'Till Roth'].map((n, i) => <Initials key={n} name={n} fill={`var(--ds-color-data-${i + 1})`} on="var(--ds-color-text-on-color)" />)}
           </span>
           <div className="wn-album__text"><span className="wn-strong">Sommer am See</span><span className="wn-muted">{'4 Personen · 312\u00a0Fotos'}</span></div>
         </div>

@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 """Builds views.js from the helpers' views-*.json: per app its 3–4 views with title, text and the
 desktop, tablet and phone screenshot paths (shots/<prefix>-<view>-<device>.webp). Missing files
-are left out, so a view without a tablet shot shows no tablet; a view or app without any shot is dropped."""
+are left out (the first view may also have <…>-<device>-dark.webp), so a view without a tablet shot shows no tablet; a view or app without any shot is dropped."""
 import json, pathlib, sys
+from PIL import Image
+
+def dark_top(path, share):
+    """True when the strip under the status bar is dark, so clock and signs must be white."""
+    im = Image.open(path).convert('L')
+    strip = im.crop((0, 0, im.width, int(im.height * share))).resize((8, 1))
+    return sum(strip.tobytes()) / 8 < 125
+
 root = pathlib.Path(__file__).resolve().parent.parent
 if len(sys.argv) != 2:
     sys.exit('usage: views.py <folder with views-*.json>')
@@ -18,6 +26,16 @@ for f in sorted(src.glob('views-*.json')):
                 p = root / 'shots' / f"{prefix}-{v['view']}-{dev}.webp"
                 if p.exists():
                     row[dev] = f'shots/{p.name}'
+            light = [dev for dev, share in (('tablet', 24 / 1180), ('phone', 59 / 852)) if dev in row and dark_top(root / row[dev], share)]
+            light = v.get('light', light)  # the list may overrule the measure
+            if light:
+                row['light'] = light  # devices whose status bar is white over this view
+            if v.get('veil'):
+                row['veil'] = v['veil']  # devices with a pale strip under the clock
+            dark = {dev: f'shots/{q.name}' for dev in ('desktop', 'tablet', 'phone')
+                    if (q := root / 'shots' / f"{prefix}-{v['view']}-{dev}-dark.webp").exists()}
+            if not rows and len(dark) == 3:  # the first view in the dark, for the lamp on the devices
+                row['dark'] = dark
             if len(row) > 2:  # a view without any screenshot is left out
                 rows.append(row)
         if rows:

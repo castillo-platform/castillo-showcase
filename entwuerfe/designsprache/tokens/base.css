@@ -203,7 +203,7 @@
     --cs-sheet-radius-floating: calc(var(--cs-display-radius) - var(--cs-sheet-inset));
     /* Oberkante 16 (einzige Stelle mit 16), Unterkante konzentrisch zum Display; D rundum konzentrisch (components.css) */
     --cs-sheet-radius-top: var(--cs-radius-sheet-top);
-    /* Proportionen nach iOS 26/27 auf dem iPhone 17 Pro (Rückmeldung Nik, Runde 9): Logo 36, Kopfaktionen 36 sichtbar
+    /* Proportionen nach iOS 26/27 auf dem iPhone 17 Pro (Rückmeldung, Runde 9): Logo 36, Kopfaktionen 36 sichtbar
        bei 44 Trefffläche, Avatar 36, Suche 44, Chips 36, Tab-Symbole 26 mit 4 px Abstand zum Text,
        Grundlinie des grossen Titels 52 px unter safe-top */
     --cs-logo-size: 36px;

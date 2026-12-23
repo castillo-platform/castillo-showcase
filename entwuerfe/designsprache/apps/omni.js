@@ -62,7 +62,7 @@
   ];
   const HOUSE = [
     { id: 'h1', title: 'Kühlschrank abtauen und Gefrierfach ausräumen', sub: '45 Min · seit drei Wochen fällig', when: 'Heute', tone: 'warning', isNew: true },
-    { id: 'h2', title: 'Geschenk für Kindergeburtstag besorgen', sub: 'von Noah · Frist Samstag', when: 'Diese Woche' },
+    { id: 'h2', title: 'Geschenk für Kindergeburtstag besorgen', sub: 'von Martin · Frist Samstag', when: 'Diese Woche' },
     { id: 'h3', title: 'Fenster putzen', sub: 'Saison Frühling', when: 'Passt' },
   ];
   const DAY = [

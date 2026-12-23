@@ -1,6 +1,6 @@
 /* Öffentliche URLs der Designsprache (veröffentlicht unter
    https://castillo-platform.github.io/castillo-showcase/entwuerfe/designsprache/).
-   Diese Links sind verteilt (Nik, Home-Bildschirm-Icons). Nichts davon darf umbenannt oder entfernt werden;
+   Diese Links sind verteilt (Home-Bildschirm-Icons). Nichts davon darf umbenannt oder entfernt werden;
    Neues darf dazukommen. tests/accept.js (Aufgabe „Links“) lädt jede URL und prüft, dass sie richtig rendert.
    Pfade relativ zu entwuerfe/designsprache/. */
 const PUBLISHED = 'https://castillo-platform.github.io/castillo-showcase/entwuerfe/designsprache/';

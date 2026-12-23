@@ -67,7 +67,7 @@
     .cs-sheet__grab span { width: 32px; height: 4px; background: var(--cs-color-text-muted); opacity: .4; }
     .cs-sheet .cs-group { background: var(--cs-color-bg-surface); }
     .cs-scrim { background: rgb(0 0 0 / .32); }
-    /* Knöpfe: Radius 12 (Radius-Skala, Rückmeldung Nik), beim Drücken eckiger (Form-Morph 12 → 6) und federt zurück; Zustands-Layer statt Ripple */
+    /* Knöpfe: Radius 12 (Radius-Skala, Rückmeldung), beim Drücken eckiger (Form-Morph 12 → 6) und federt zurück; Zustands-Layer statt Ripple */
     .cs-btn { border-radius: var(--cs-button-radius); transition: transform var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial), border-radius var(--cs-motion-duration-spatial-fast) var(--cs-motion-easing-spatial), background-color var(--cs-motion-spring-effects); }
     .cs-btn.is-pressed { border-radius: 6px; transform: scale(.97); }
     .cs-chip.is-pressed .cs-chip__pill { border-radius: var(--cs-radius-tag); }
@@ -226,7 +226,7 @@
     .cs-app > * {
       /* Tonale Rollen aus der App-Palette (Kern- und Partnerfarbe), hell genug für Text-2 und Akzent-Text (AA) */
       /* Tonale Rollen aus dem HELLEN PARTNER (Hue-Shift) auf kühlem Grau, nicht aus der Kernfarbe: Omni-Amber ergäbe
-         Creme/Beige (die „Claude“-Anmutung, Rückmeldung Nik). Die Kernfarbe bleibt Formen, Haken, FAB und Logo. */
+         Creme/Beige (die „Claude“-Anmutung, Rückmeldung). Die Kernfarbe bleibt Formen, Haken, FAB und Logo. */
       /* Runde 9 Korrektur (Owner, EI 1, AK 5, DE 2): Flächen neutral. Segmente und Karten weiss auf #F3F4F7, hoher
          Container #EDF0F6; Container der App (Indikator, gewählte Kachel) aus der Kernfarbe, nie aus dem Partner */
       --cs-e-surface: var(--cs-color-bg-surface);   /* surface-container-lowest */
