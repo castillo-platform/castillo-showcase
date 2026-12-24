@@ -14,14 +14,14 @@ window.CASTILLO = {
   ],
   // Recent changes, newest first; each links to its app
   news: [
+    { date: '24.12.', app: 'pizzeria', text: 'Pizzeria hat eine neue Grafik: Teig, Käse und Glut sehen aus wie echt, und das Restaurant steht auf einer gepflasterten Piazza.' },
     { date: '24.12.', app: 'rettungsinsel', text: 'Neues Spiel: Auf der Rettungsinsel warten acht Einsätze, vom Waldbrand bis zur Kuh, die den Verkehr aufhält.' },
     { date: '24.12.', app: 'baustelle', text: 'Baustelle hat eine neue Grafik: echte Wiesen, Häuser mit Ziegeldächern und eine Stadt, die nachts leuchtet.' },
     { date: '24.12.', app: 'color', text: 'Color hat fünf neue Themen, von Robotern bis Drachen. Alle älteren Figuren sind neu gezeichnet, und die Anleitungen beginnen jetzt unten am Boden.' },
     { date: '23.12.', app: 'finance', text: 'Finance zeigt, welche Firmen in den Fonds stecken und was eine Krise wie 2008 heute kosten würde.' },
     { date: '23.12.', app: 'console', text: 'Nach einem Alarm legt ein Agent einen Reparaturplan vor. Jeder Schritt wartet auf die Freigabe.' },
     { date: '22.12.', app: 'designsystem', text: 'Neue Bausteine für die Arbeit mit KI: Arbeitsplan, Freigabe und Änderungsliste.' },
-    { date: '21.12.', app: 'paper', text: 'Paper und fast alle anderen Apps zeigen jetzt selbst, was in jeder Version neu ist.' },
-    { date: '20.12.', app: 'finance', text: 'Finance gibt es auch in Dunkel, passend zur Einstellung des Geräts.' }
+    { date: '21.12.', app: 'paper', text: 'Paper und fast alle anderen Apps zeigen jetzt selbst, was in jeder Version neu ist.' }
   ],
   // Silent loops, in this order (clips/<clip>.mp4 with clips/<clip>.webp as its still)
   films: [

@@ -241,14 +241,10 @@ window.CASTILLO_VIEWS = {
  "pizzeria": [
   {
    "title": "Belegen",
-   "text": "Jedes Stück wird von Hand gelegt.",
+   "text": "Jedes Stück Käse und Salami wird von Hand gelegt.",
    "desktop": "shots/pizzeria-belegen-desktop.webp",
    "tablet": "shots/pizzeria-belegen-tablet.webp",
-   "phone": "shots/pizzeria-belegen-phone.webp",
-   "veil": [
-    "phone",
-    "tablet"
-   ]
+   "phone": "shots/pizzeria-belegen-phone.webp"
   },
   {
    "title": "Holzofen",
@@ -262,13 +258,29 @@ window.CASTILLO_VIEWS = {
    ]
   },
   {
+   "title": "Teller",
+   "text": "Die fertige Margherita, frisch aus dem Ofen und mit Basilikum.",
+   "desktop": "shots/pizzeria-teller-desktop.webp",
+   "tablet": "shots/pizzeria-teller-tablet.webp",
+   "phone": "shots/pizzeria-teller-phone.webp",
+   "light": [
+    "phone"
+   ]
+  },
+  {
    "title": "Markt",
-   "text": "Einkaufen nach Zettel und mit Münzen bezahlen.",
+   "text": "Bei Nonna Rosa gibt es Basilikum und Knoblauch, bezahlt wird mit Münzen.",
    "desktop": "shots/pizzeria-markt-desktop.webp",
    "tablet": "shots/pizzeria-markt-tablet.webp",
-   "phone": "shots/pizzeria-markt-phone.webp",
-   "veil": [
-    "phone",
+   "phone": "shots/pizzeria-markt-phone.webp"
+  },
+  {
+   "title": "Grill",
+   "text": "Die Spiesse müssen gewendet werden, ein Haken zeigt, welche fertig sind.",
+   "desktop": "shots/pizzeria-grill-desktop.webp",
+   "tablet": "shots/pizzeria-grill-tablet.webp",
+   "phone": "shots/pizzeria-grill-phone.webp",
+   "light": [
     "tablet"
    ]
   },
