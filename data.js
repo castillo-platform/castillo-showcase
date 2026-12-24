@@ -14,13 +14,13 @@ window.CASTILLO = {
   ],
   // Recent changes, newest first; each links to its app
   news: [
+    { date: '24.12.', app: 'color', text: 'Color hat fünf neue Themen, von Robotern bis Drachen. Alle älteren Figuren sind neu gezeichnet, und die Anleitungen beginnen jetzt unten am Boden.' },
     { date: '23.12.', app: 'finance', text: 'Finance zeigt, welche Firmen in den Fonds stecken und was eine Krise wie 2008 heute kosten würde.' },
     { date: '23.12.', app: 'console', text: 'Nach einem Alarm legt ein Agent einen Reparaturplan vor. Jeder Schritt wartet auf die Freigabe.' },
     { date: '22.12.', app: 'designsystem', text: 'Neue Bausteine für die Arbeit mit KI: Arbeitsplan, Freigabe und Änderungsliste.' },
     { date: '21.12.', app: 'paper', text: 'Paper und fast alle anderen Apps zeigen jetzt selbst, was in jeder Version neu ist.' },
     { date: '20.12.', app: 'finance', text: 'Finance gibt es auch in Dunkel, passend zur Einstellung des Geräts.' },
     { date: '14.12.', app: 'pizzeria', text: 'Pasta, Grill, ein Markt und das eigene Restaurant: Die Pizzeria ist gross geworden, und alle Gäste sprechen.' },
-    { date: '14.12.', app: 'haus', text: 'Das Haus zeigt frühere Stunden im Rückblick und sucht mit, wenn etwas nicht geht.' },
   ],
   // Silent loops, in this order (clips/<clip>.mp4 with clips/<clip>.webp as its still)
   films: [
@@ -119,7 +119,7 @@ window.CASTILLO = {
       sub: 'Zwei Apps, die Kinder selbst bedienen. Gemalt wird auf echtem Papier, gehört wird nur, was die Eltern freigegeben haben.', apps: [
       A('color', "Color", '#e0362c', 'brush', "Zeichenanleitungen für Kinder von 3 bis 7: Jedes Bild entsteht Schritt für Schritt aus einfachen Formen, gezeichnet wird mit Stiften auf Papier.", {
         who: "Für Kinder von 3 bis 7",
-        features: ["28 Themen, im Thema Baustelle allein 36 Bilder", "Jeder Schritt zeigt einen neuen Teil und nennt vorher die nötigen Stifte", "Ausmalbilder zum Drucken mit Farbhilfe", "109 grosse Szenen für A4 quer, bunt oder zum Ausmalen", "Malbuch als PDF: viele Bilder auf einmal drucken", "Mal-Würfel und Missionen als Ideen", "Zwei Stufen: klein (3–4 Jahre) und gross (5–7 Jahre)"],
+        features: ["33 Themen mit 776 Motiven, viele davon in einer leichten und einer schweren Fassung", "Die Anleitung beginnt unten am Boden und baut das Bild nach oben auf, so wie Kinder malen", "Vor dem ersten Schritt stehen alle nötigen Stifte bereit", "Ausmalbilder zum Drucken mit Farbhilfe", "109 grosse Szenen für A4 quer, bunt oder zum Ausmalen", "Malbuch als PDF: viele Bilder auf einmal drucken", "Mal-Würfel und Missionen als Ideen", "Zwei Stufen: klein (3–4 Jahre) und gross (5–7 Jahre)"],
         tags: ["Go", "SQLite", "React"] }),
       A('listen', 'Listen', '#244e43', 'music', 'Ein Musik- und Hörspielplayer für Kinder. Sie hören nur, was die Eltern vorher freigegeben haben, ohne freie Suche in Spotify.', {
         who: 'Kinder hören, Eltern geben frei',

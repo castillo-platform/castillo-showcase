@@ -405,14 +405,21 @@ window.CASTILLO_VIEWS = {
  "color": [
   {
    "title": "Themen",
-   "text": "28 Themen von Bauernhof bis Bäckerei.",
+   "text": "33 Themen, von Robotern und Monstern bis zur Müllabfuhr.",
    "desktop": "shots/color-themes-desktop.webp",
    "tablet": "shots/color-themes-tablet.webp",
    "phone": "shots/color-themes-phone.webp"
   },
   {
-   "title": "Schritt für Schritt",
-   "text": "Neu ist schwarz, schon gezeichnet ist grau.",
+   "title": "Neue Bilder",
+   "text": "Das Sockenmonster und seine Freunde: Jedes Bild zeigt vorher Schritte und Stifte.",
+   "desktop": "shots/color-monster-desktop.webp",
+   "tablet": "shots/color-monster-tablet.webp",
+   "phone": "shots/color-monster-phone.webp"
+  },
+  {
+   "title": "Boden zuerst",
+   "text": "Zuerst die Strasse, dann das Müllauto. Der blasse Schatten zeigt, wie viel Platz das Bild braucht.",
    "desktop": "shots/color-step-desktop.webp",
    "tablet": "shots/color-step-tablet.webp",
    "phone": "shots/color-step-phone.webp"
