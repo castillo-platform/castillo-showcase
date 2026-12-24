@@ -15,6 +15,7 @@ window.CASTILLO = {
   // Recent changes, newest first; each links to its app
   news: [
     { date: '24.12.', app: 'rettungsinsel', text: 'Neues Spiel: Auf der Rettungsinsel warten acht Einsätze, vom Waldbrand bis zur Kuh, die den Verkehr aufhält.' },
+    { date: '24.12.', app: 'baustelle', text: 'Baustelle hat eine neue Grafik: echte Wiesen, Häuser mit Ziegeldächern und eine Stadt, die nachts leuchtet.' },
     { date: '24.12.', app: 'color', text: 'Color hat fünf neue Themen, von Robotern bis Drachen. Alle älteren Figuren sind neu gezeichnet, und die Anleitungen beginnen jetzt unten am Boden.' },
     { date: '23.12.', app: 'finance', text: 'Finance zeigt, welche Firmen in den Fonds stecken und was eine Krise wie 2008 heute kosten würde.' },
     { date: '23.12.', app: 'console', text: 'Nach einem Alarm legt ein Agent einen Reparaturplan vor. Jeder Schritt wartet auf die Freigabe.' },
@@ -28,7 +29,7 @@ window.CASTILLO = {
     { app: 'pizzeria', clip: 'pizzeria-ofen', wide: true, text: 'Die Seite zum Feuer bräunt zuerst, also dreht das Kind die Pizza.' },
     { app: 'designsystem', clip: 'designsystem-aussehen', dusk: [3.9, 7.1], text: 'Ein Tipp auf eine Farbe, und die ganze Seite wechselt mit, hell wie dunkel.' },
     { app: 'garage', clip: 'garage-island', wide: true, text: 'Mit dem Feuerwehrauto über die Insel, Münzen sammeln und Aufgaben finden.' },
-    { app: 'baustelle', clip: 'baustelle-dig', wide: true, text: 'Der Bagger füllt den Kipplaster, bis die Grube tief genug ist.' },
+    { app: 'baustelle', clip: 'baustelle-dig', wide: true, text: 'Der Bagger füllt den Kipplaster. Ist er voll, fährt er los.' },
     { app: 'pizzeria', clip: 'pizzeria-markt', wide: true, text: 'Auf dem Markt zahlen die Kinder mit Münzen und bekommen Rückgeld.' },
   ],
   design: {

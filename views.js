@@ -343,21 +343,24 @@ window.CASTILLO_VIEWS = {
  "baustelle": [
   {
    "title": "Rohbau",
-   "text": "Der Kran hebt am Rohbau, als Nächstes kommt der Dachstuhl.",
+   "text": "Der Kran hebt Steine auf den Rohbau und mauert das nächste Stockwerk.",
    "desktop": "shots/baustelle-site-desktop.webp",
    "tablet": "shots/baustelle-site-tablet.webp",
-   "phone": "shots/baustelle-site-phone.webp",
-   "light": [
-    "tablet",
-    "phone"
-   ]
+   "phone": "shots/baustelle-site-phone.webp"
   },
   {
    "title": "Bagger",
    "text": "Der Bagger lädt die Grube auf den Kipplaster.",
    "desktop": "shots/baustelle-dig-desktop.webp",
    "tablet": "shots/baustelle-dig-tablet.webp",
-   "phone": "shots/baustelle-dig-phone.webp",
+   "phone": "shots/baustelle-dig-phone.webp"
+  },
+  {
+   "title": "Insel",
+   "text": "Die fertige Insel von oben, mit Strassen, Fuhrpark und Strand.",
+   "desktop": "shots/baustelle-stadt-desktop.webp",
+   "tablet": "shots/baustelle-stadt-tablet.webp",
+   "phone": "shots/baustelle-stadt-phone.webp",
    "light": [
     "tablet",
     "phone"
@@ -365,10 +368,17 @@ window.CASTILLO_VIEWS = {
   },
   {
    "title": "Stadt",
-   "text": "Die ganze Insel mit neun fertigen Gebäuden.",
-   "desktop": "shots/baustelle-stadt-desktop.webp",
-   "tablet": "shots/baustelle-stadt-tablet.webp",
-   "phone": "shots/baustelle-stadt-phone.webp",
+   "text": "Autos, Feuerwehr und Rettungswagen fahren durch die fertige Stadt.",
+   "desktop": "shots/baustelle-strasse-desktop.webp",
+   "tablet": "shots/baustelle-strasse-tablet.webp",
+   "phone": "shots/baustelle-strasse-phone.webp"
+  },
+  {
+   "title": "Nacht",
+   "text": "Nachts brennt Licht in den Fenstern, und die Laternen gehen an.",
+   "desktop": "shots/baustelle-nacht-desktop.webp",
+   "tablet": "shots/baustelle-nacht-tablet.webp",
+   "phone": "shots/baustelle-nacht-phone.webp",
    "light": [
     "tablet",
     "phone"
