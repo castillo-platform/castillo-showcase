@@ -155,7 +155,7 @@ window.CASTILLO = {
       A('pizzeria', 'Pizzeria', '#d8402f', 'pizza', 'Mit Koch Luigi Pizza, Pasta, Al Forno und vom Grill kochen und damit das eigene Restaurant einrichten. Stammgäste bestellen, und Luigi vergibt bis zu drei Sterne.', {
         who: 'iPhone und iPad',
         feature: true,
-        features: ['Teig kneten und in die Luft werfen, von Hand belegen und im Holzofen drehen', 'Auf dem Markt nach Zettel einkaufen und mit Münzen bezahlen', 'Acht Stammgäste mit eigenen Wünschen und 40 Stickern zum Sammeln', 'Luigi und die Gäste sprechen, 2292 Sätze sind aufgenommen'],
+        features: ['Teig kneten und in die Luft werfen, von Hand belegen und im Holzofen drehen', 'Auf dem Markt nach Zettel einkaufen und mit Münzen bezahlen', 'Acht Stammgäste mit eigenen Wünschen und 40 Stickern zum Sammeln', 'Luigi und die Gäste sprechen, mit 2987 Aufnahmen'],
         tags: ['Go', 'SQLite', 'Three.js'] }),
     ] },
 
