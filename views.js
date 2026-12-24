@@ -310,6 +310,36 @@ window.CASTILLO_VIEWS = {
    "phone": "shots/haus-schrank-phone.webp"
   }
  ],
+ "rettungsinsel": [
+  {
+   "title": "Einsätze",
+   "text": "Acht Einsätze zur Auswahl. Ein Stern zeigt, welche schon geschafft sind.",
+   "desktop": "shots/rettungsinsel-insel-desktop.webp",
+   "tablet": "shots/rettungsinsel-insel-tablet.webp",
+   "phone": "shots/rettungsinsel-insel-phone.webp"
+  },
+  {
+   "title": "Fahrzeugwahl",
+   "text": "Wer löscht das Dach? Fünf Fahrzeuge zur Wahl, danach kommen Team und Werkzeug.",
+   "desktop": "shots/rettungsinsel-wahl-desktop.webp",
+   "tablet": "shots/rettungsinsel-wahl-tablet.webp",
+   "phone": "shots/rettungsinsel-wahl-phone.webp"
+  },
+  {
+   "title": "Unterwegs",
+   "text": "Gelbe Pfeile und die Karte oben rechts zeigen den Weg zum Brand.",
+   "desktop": "shots/rettungsinsel-fahrt-desktop.webp",
+   "tablet": "shots/rettungsinsel-fahrt-tablet.webp",
+   "phone": "shots/rettungsinsel-fahrt-phone.webp"
+  },
+  {
+   "title": "Seenot",
+   "text": "Solange der Knopf gedrückt ist, zieht der Hubschrauber das Kind am Gurt aus dem Schlauchboot nach oben.",
+   "desktop": "shots/rettungsinsel-rettung-desktop.webp",
+   "tablet": "shots/rettungsinsel-rettung-tablet.webp",
+   "phone": "shots/rettungsinsel-rettung-phone.webp"
+  }
+ ],
  "baustelle": [
   {
    "title": "Rohbau",
@@ -348,7 +378,7 @@ window.CASTILLO_VIEWS = {
  "sandburg": [
   {
    "title": "Sandburg",
-   "text": "Ringmauer, Bergfried, Brunnen, dazu ein Ritter und eine Krabbe.",
+   "text": "Ringmauer, Bergfried, Brunnen und Windmühle, dazu Ritter, Prinzessin und eine Krabbe.",
    "desktop": "shots/sandburg-castle-desktop.webp",
    "tablet": "shots/sandburg-castle-tablet.webp",
    "phone": "shots/sandburg-castle-phone.webp"

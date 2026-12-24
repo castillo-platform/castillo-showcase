@@ -2,28 +2,29 @@
 // the views per app (desktop, tablet, phone) come from views.js (tools/views.py).
 (() => {
 // Apps with their own icon in icons/<id>.svg (copied from the app repos' pwa/icon.svg)
-const LOGOS = new Set(['omni', 'zuhause', 'ferien', 'cook', 'fit', 'read', 'chat', 'finance', 'paper', 'haus', 'sticker', 'color', 'listen', 'baustelle', 'sandburg', 'garage', 'pizzeria', 'console', 'directory', 'memory', 'designsystem']);
+const LOGOS = new Set(['omni', 'zuhause', 'ferien', 'cook', 'fit', 'read', 'chat', 'finance', 'paper', 'haus', 'sticker', 'color', 'listen', 'baustelle', 'sandburg', 'garage', 'pizzeria', 'rettungsinsel', 'console', 'directory', 'memory', 'designsystem']);
 const A = (id, name, color, icon, pitch, extra = {}) => ({ id, name, color, icon, pitch, logo: LOGOS.has(id) ? `icons/${id}.svg` : null, features: [], tags: [], shots: [], ...extra });
 
 window.CASTILLO = {
   ...window.CASTILLO_PLATFORM,
   stats: [
-    { n: '19', from: 'apps', label: 'Apps und Spiele', color: '#f2a93b' },
+    { n: '20', from: 'apps', label: 'Apps und Spiele', color: '#f2a93b' },
     { n: '6058', label: 'Commits in acht Wochen', color: '#4f8df5' },
     { n: '1', label: 'Mini-PC zu Hause', color: '#e8603c' },
   ],
   // Recent changes, newest first; each links to its app
   news: [
+    { date: '24.12.', app: 'rettungsinsel', text: 'Neues Spiel: Auf der Rettungsinsel warten acht Einsätze, vom Waldbrand bis zur Kuh, die den Verkehr aufhält.' },
     { date: '24.12.', app: 'color', text: 'Color hat fünf neue Themen, von Robotern bis Drachen. Alle älteren Figuren sind neu gezeichnet, und die Anleitungen beginnen jetzt unten am Boden.' },
     { date: '23.12.', app: 'finance', text: 'Finance zeigt, welche Firmen in den Fonds stecken und was eine Krise wie 2008 heute kosten würde.' },
     { date: '23.12.', app: 'console', text: 'Nach einem Alarm legt ein Agent einen Reparaturplan vor. Jeder Schritt wartet auf die Freigabe.' },
     { date: '22.12.', app: 'designsystem', text: 'Neue Bausteine für die Arbeit mit KI: Arbeitsplan, Freigabe und Änderungsliste.' },
     { date: '21.12.', app: 'paper', text: 'Paper und fast alle anderen Apps zeigen jetzt selbst, was in jeder Version neu ist.' },
-    { date: '20.12.', app: 'finance', text: 'Finance gibt es auch in Dunkel, passend zur Einstellung des Geräts.' },
-    { date: '14.12.', app: 'pizzeria', text: 'Pasta, Grill, ein Markt und das eigene Restaurant: Die Pizzeria ist gross geworden, und alle Gäste sprechen.' },
+    { date: '20.12.', app: 'finance', text: 'Finance gibt es auch in Dunkel, passend zur Einstellung des Geräts.' }
   ],
   // Silent loops, in this order (clips/<clip>.mp4 with clips/<clip>.webp as its still)
   films: [
+    { app: 'rettungsinsel', clip: 'rettungsinsel-loeschen', wide: true, text: 'Solange das Kind den Knopf hält, löscht die Feuerwehr das Dach.' },
     { app: 'pizzeria', clip: 'pizzeria-ofen', wide: true, text: 'Die Seite zum Feuer bräunt zuerst, also dreht das Kind die Pizza.' },
     { app: 'designsystem', clip: 'designsystem-aussehen', dusk: [3.9, 7.1], text: 'Ein Tipp auf eine Farbe, und die ganze Seite wechselt mit, hell wie dunkel.' },
     { app: 'garage', clip: 'garage-island', wide: true, text: 'Mit dem Feuerwehrauto über die Insel, Münzen sammeln und Aufgaben finden.' },
@@ -129,7 +130,12 @@ window.CASTILLO = {
 
     { id: 'spiele', nav: 'Spiele', kicker: 'Spielen', title: 'Die Spiele',
       scene: { kind: 'fest', app: 'sandburg', title: 'Tippe in den Himmel', steps: ['Steht die Sandburg, wird gefeiert. Jeder Tipp ist eine Rakete.'] },
-      sub: 'Vier selbst gebaute Spiele ohne Werbung, ohne Käufe und ohne Verlieren, gespielt auf dem iPad und dem iPhone.', games: [
+      sub: 'Fünf selbst gebaute Spiele ohne Werbung, ohne Käufe und ohne Verlieren, gespielt auf dem iPad und dem iPhone.', games: [
+      A('rettungsinsel', 'Rettungsinsel', '#d3170f', 'car', 'Acht Einsätze auf einer Spielzeuginsel in 3D. Das Kind wählt Fahrzeug, Team und Werkzeug, fährt zum Einsatzort und hilft.', {
+        who: 'iPhone und iPad',
+        feature: true,
+        features: ['Waldbrand, Seenot, Unfall, Verfolgungsjagd, Bergrettung und eine Katze, die nicht mehr vom Baum kommt', 'Feuerwehr, Polizei, Rettungswagen, Hubschrauber und Boot; auch freies Herumfahren ohne Einsatz geht', 'Passt eine Wahl nicht, sagt die Leitstelle, warum: „Das Boot kommt nicht in den Wald.“', 'Alle Ansagen sind gesprochen, und jeder geschaffte Einsatz gibt einen Stern'],
+        tags: ['Go', 'SQLite', 'Three.js'] }),
       A('baustelle', "Baustelle XXL", '#f5b700', 'crane', "Eine Stadt bauen mit Bagger, Kran und Betonmischer. Ein grosser Knopf macht immer den nächsten Arbeitsschritt.", {
         who: "iPhone und iPad",
         feature: true,
