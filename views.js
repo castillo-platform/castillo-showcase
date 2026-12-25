@@ -427,7 +427,7 @@ window.CASTILLO_VIEWS = {
  "garage": [
   {
    "title": "Garage",
-   "text": "Vier Fahrzeuge und drei Tore: Bauen, Fahren, Waschen.",
+   "text": "Das Feuerwehrauto auf der Drehscheibe. Von hier geht es zum Bauen, Fahren und Waschen.",
    "desktop": "shots/garage-workshop-desktop.webp",
    "tablet": "shots/garage-workshop-tablet.webp",
    "phone": "shots/garage-workshop-phone.webp"
@@ -437,7 +437,11 @@ window.CASTILLO_VIEWS = {
    "text": "Räder, Aufbau, Anhänger, Farbe und Deko tauschen.",
    "desktop": "shots/garage-bauen-desktop.webp",
    "tablet": "shots/garage-bauen-tablet.webp",
-   "phone": "shots/garage-bauen-phone.webp"
+   "phone": "shots/garage-bauen-phone.webp",
+   "light": [
+    "tablet",
+    "phone"
+   ]
   },
   {
    "title": "Insel",
@@ -445,6 +449,13 @@ window.CASTILLO_VIEWS = {
    "desktop": "shots/garage-island-desktop.webp",
    "tablet": "shots/garage-island-tablet.webp",
    "phone": "shots/garage-island-phone.webp"
+  },
+  {
+   "title": "Stadt",
+   "text": "Über die Brücke geht es in die Stadt, mit Autos, Zebrastreifen und eigenen Aufgaben.",
+   "desktop": "shots/garage-stadt-desktop.webp",
+   "tablet": "shots/garage-stadt-tablet.webp",
+   "phone": "shots/garage-stadt-phone.webp"
   },
   {
    "title": "Waschanlage",

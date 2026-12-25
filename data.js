@@ -14,21 +14,21 @@ window.CASTILLO = {
   ],
   // Recent changes, newest first; each links to its app
   news: [
+    { date: '25.12.', app: 'garage', text: 'Garage hat eine neue Grafik: Lack und Chrom spiegeln, auf der Insel wächst Gras, und in der Waschanlage nehmen die Bürsten den Schaum mit.' },
     { date: '24.12.', app: 'pizzeria', text: 'Pizzeria hat eine neue Grafik: Teig, Käse und Glut sehen aus wie echt, und das Restaurant steht auf einer gepflasterten Piazza.' },
     { date: '24.12.', app: 'rettungsinsel', text: 'Neues Spiel: Auf der Rettungsinsel warten acht Einsätze, vom Waldbrand bis zur Kuh, die den Verkehr aufhält.' },
     { date: '24.12.', app: 'baustelle', text: 'Baustelle hat eine neue Grafik: echte Wiesen, Häuser mit Ziegeldächern und eine Stadt, die nachts leuchtet.' },
     { date: '24.12.', app: 'color', text: 'Color hat fünf neue Themen, von Robotern bis Drachen. Alle älteren Figuren sind neu gezeichnet, und die Anleitungen beginnen jetzt unten am Boden.' },
     { date: '23.12.', app: 'finance', text: 'Finance zeigt, welche Firmen in den Fonds stecken und was eine Krise wie 2008 heute kosten würde.' },
     { date: '23.12.', app: 'console', text: 'Nach einem Alarm legt ein Agent einen Reparaturplan vor. Jeder Schritt wartet auf die Freigabe.' },
-    { date: '22.12.', app: 'designsystem', text: 'Neue Bausteine für die Arbeit mit KI: Arbeitsplan, Freigabe und Änderungsliste.' },
-    { date: '21.12.', app: 'paper', text: 'Paper und fast alle anderen Apps zeigen jetzt selbst, was in jeder Version neu ist.' }
+    { date: '22.12.', app: 'designsystem', text: 'Neue Bausteine für die Arbeit mit KI: Arbeitsplan, Freigabe und Änderungsliste.' }
   ],
   // Silent loops, in this order (clips/<clip>.mp4 with clips/<clip>.webp as its still)
   films: [
     { app: 'rettungsinsel', clip: 'rettungsinsel-loeschen', wide: true, text: 'Solange das Kind den Knopf hält, löscht die Feuerwehr das Dach.' },
     { app: 'pizzeria', clip: 'pizzeria-ofen', wide: true, text: 'Die Seite zum Feuer bräunt zuerst, also dreht das Kind die Pizza.' },
     { app: 'designsystem', clip: 'designsystem-aussehen', dusk: [3.9, 7.1], text: 'Ein Tipp auf eine Farbe, und die ganze Seite wechselt mit, hell wie dunkel.' },
-    { app: 'garage', clip: 'garage-island', wide: true, text: 'Mit dem Feuerwehrauto über die Insel, Münzen sammeln und Aufgaben finden.' },
+    { app: 'garage', clip: 'garage-island', wide: true, text: 'Das Feuerwehrauto fährt über die Insel und löscht das brennende Haus.' },
     { app: 'baustelle', clip: 'baustelle-dig', wide: true, text: 'Der Bagger füllt den Kipplaster. Ist er voll, fährt er los.' },
     { app: 'pizzeria', clip: 'pizzeria-markt', wide: true, text: 'Auf dem Markt zahlen die Kinder mit Münzen und bekommen Rückgeld.' },
   ],
